@@ -27,9 +27,29 @@ render.experimental.xml
 # Keystore files
 *.jks
 *.keystore
+*.p12
+*.pem
+*.key
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
+**/google-services.json
+
+# Local secrets and API keys (jangan pernah di-commit)
+local.properties
+**/local.properties
+keystore.properties
+secrets.properties
+api-keys.properties
+apikey.properties
+.env
+.env.*
+*.secret
+serviceAccountKey.json
+firebase-admin.json
+
+# Screenshots / local dumps
+screenshots/
 
 # Android Profiling
 *.hprof

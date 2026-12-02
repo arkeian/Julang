@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Panah 3D perspektif mengarah ke DEPAN (bukan ke atas).
+    Dibuat dengan teknik perspektif: tubuh panah mengecil ke ujung,
+    kepala panah melebar di bawah, memberi ilusi kedalaman 3D.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="96dp"
+    android:viewportWidth="64"
+    android:viewportHeight="96">
+
+    <!-- Shadow / ground effect -->
+    <path
+        android:fillColor="#40000000"
+        android:pathData="M20,90 Q32,93 44,90 Q38,86 32,85 Q26,86 20,90 Z" />
+
+    <!-- Tubuh panah 3D - sisi kanan (shading gelap) -->
+    <path
+        android:fillColor="#1A9E7A"
+        android:pathData="M32,8 L40,20 L38,75 L32,78 Z" />
+
+    <!-- Tubuh panah 3D - sisi kiri (terang) -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M32,8 L24,20 L26,75 L32,78 Z" />
+
+    <!-- Garis tengah tubuh (highlight) -->
+    <path
+        android:strokeColor="#7FFFF0"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M32,10 L32,76" />
+
+    <!-- Kepala panah 3D - sisi kanan (gelap) -->
+    <path
+        android:fillColor="#1A9E7A"
+        android:pathData="M32,2 L52,30 L40,26 L38,20 Z" />
+
+    <!-- Kepala panah 3D - sisi kiri (terang) -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M32,2 L12,30 L24,26 L26,20 Z" />
+
+    <!-- Kepala panah - tengah (highlight paling terang) -->
+    <path
+        android:fillColor="#4DFFF0"
+        android:pathData="M32,2 L38,20 L26,20 Z" />
+
+    <!-- Panah bawah / perspektif ujung jauh -->
+    <path
+        android:fillColor="#0D7A5E"
+        android:pathData="M26,75 L38,75 L44,85 L32,88 L20,85 Z" />
+
+    <!-- Panah bawah - highlight tengah -->
+    <path
+        android:fillColor="#1A9E7A"
+        android:pathData="M29,75 L35,75 L32,85 Z" />
+
+    <!-- Label Ka'bah kecil di ujung -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.6"
+        android:pathData="M28,80 L36,80 L36,84 L28,84 Z" />
+
+</vector>

@@ -1,0 +1,67 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Outer decorative ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#2A2DD4BF"
+        android:strokeWidth="1.5"
+        android:pathData="M100,8 A92,92 0 1,1 99.9,8 Z" />
+
+    <!-- Main ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#3A2DD4BF"
+        android:strokeWidth="2"
+        android:pathData="M100,15 A85,85 0 1,1 99.9,15 Z" />
+
+    <!-- Inner ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#1A2DD4BF"
+        android:strokeWidth="1"
+        android:pathData="M100,30 A70,70 0 1,1 99.9,30 Z" />
+
+    <!-- Cardinal direction labels: N -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M97,22 L97,12 L103,22 L103,12" />
+
+    <!-- S marker (small rectangle) -->
+    <path
+        android:fillColor="#7A7F9A"
+        android:pathData="M98,178 L102,178 L102,188 L98,188 Z" />
+
+    <!-- E marker -->
+    <path
+        android:fillColor="#7A7F9A"
+        android:pathData="M178,98 L188,98 L188,102 L178,102 Z" />
+
+    <!-- W marker -->
+    <path
+        android:fillColor="#7A7F9A"
+        android:pathData="M12,98 L22,98 L22,102 L12,102 Z" />
+
+    <!-- Tick marks at 45-degree intervals -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#2A2DD4BF"
+        android:strokeWidth="1"
+        android:pathData="M160,40 L155,45 M40,40 L45,45 M160,160 L155,155 M40,160 L45,155" />
+
+    <!-- Center cross -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#1A2DD4BF"
+        android:strokeWidth="1"
+        android:pathData="M100,30 L100,170 M30,100 L170,100" />
+
+    <!-- Center dot -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M96,96 A4,4 0 1,0 104,96 A4,4 0 1,0 96,96 Z" />
+
+</vector>

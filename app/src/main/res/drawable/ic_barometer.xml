@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Barometer / pressure icon -->
+    <!-- Outer circle (gauge) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:pathData="M12,3 A9,9 0 1,1 11.99,3 Z" />
+    <!-- Tick marks -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M12,5 L12,7 M7,7 L8.5,8.5 M5,12 L7,12 M19,12 L17,12 M17,7 L15.5,8.5" />
+    <!-- Needle pointing to ~high pressure (right-of-center) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,12 L16,8"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8" />
+    <!-- Center pivot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10.8,10.8 A1.2,1.2 0 1,0 13.2,10.8 A1.2,1.2 0 1,0 10.8,10.8 Z" />
+    <!-- hPa label base line -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:pathData="M8,17 L16,17" />
+</vector>

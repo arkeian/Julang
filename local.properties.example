@@ -1,0 +1,14 @@
+# Salin nilai yang diperlukan ke local.properties (jangan commit file aslinya).
+# Ganti <username> dengan nama pengguna komputer kamu.
+# Windows:
+sdk.dir=C\:\\Users\\<username>\\AppData\\Local\\Android\\Sdk
+# macOS/Linux (hapus tanda # dan sesuaikan):
+# sdk.dir=/home/<username>/Android/Sdk
+
+# Opsional: API key Gemini untuk fitur AI online.
+# Bisa juga dimasukkan lewat Tentang -> Atur Gemini API Key di aplikasi.
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+
+# Firebase tidak memakai nilai di file ini.
+# Untuk diskusi online, letakkan google-services.json di folder app/.

@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+
+    <!-- North needle (red/teal) pointing UP -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M80,10 L88,80 L80,72 L72,80 Z" />
+
+    <!-- South needle (dim) pointing DOWN -->
+    <path
+        android:fillColor="#3A4050"
+        android:pathData="M80,150 L88,80 L80,88 L72,80 Z" />
+
+    <!-- Center circle (connector) -->
+    <path
+        android:fillColor="#F0F2FF"
+        android:pathData="M76,76 A4,4 0 1,0 84,76 A4,4 0 1,0 76,76 Z" />
+
+    <!-- Center inner dot -->
+    <path
+        android:fillColor="#0F1117"
+        android:pathData="M78.5,78.5 A1.5,1.5 0 1,0 81.5,78.5 A1.5,1.5 0 1,0 78.5,78.5 Z" />
+
+</vector>

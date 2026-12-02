@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#101816</color>
+    <color name="surface">#18231F</color>
+    <color name="surface_dim">#22302B</color>
+    <color name="surface_high">#24332D</color>
+    <color name="text">#E6EFE9</color>
+    <color name="text_muted">#A9B8AF</color>
+    <color name="outline">#61736A</color>
+
+    <color name="primary">#7DD6CC</color>
+    <color name="on_primary">#003733</color>
+    <color name="primary_container">#0E4E49</color>
+    <color name="on_primary_container">#A9F2E8</color>
+    <color name="primary_light">#9BE8DE</color>
+    <color name="primary_dark">#052B28</color>
+
+    <color name="secondary">#E8C17A</color>
+    <color name="on_secondary">#412D00</color>
+    <color name="secondary_container">#5C4213</color>
+    <color name="on_secondary_container">#FFE2A8</color>
+    <color name="gold">#E8C17A</color>
+    <color name="gold_light">#5C4213</color>
+
+    <color name="tertiary">#FFB4A0</color>
+    <color name="on_tertiary">#561F12</color>
+    <color name="tertiary_container">#73341F</color>
+    <color name="on_tertiary_container">#FFDAD1</color>
+    <color name="terracotta">#FFB4A0</color>
+
+    <color name="error">#FFB4AB</color>
+    <color name="on_error">#690005</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+
+    <color name="success">#8FD8B4</color>
+    <color name="success_container">#174B35</color>
+    <color name="warning">#F0C27A</color>
+    <color name="warning_container">#4D3600</color>
+    <color name="info">#A3CBE8</color>
+    <color name="info_container">#17384F</color>
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="scrim">#B3000000</color>
+    <color name="scrim_light">#80000000</color>
+
+    <color name="map_marker_candi">#D99A72</color>
+    <color name="map_marker_rumah">#E8C17A</color>
+    <color name="map_marker_situs">#A6C27F</color>
+    <color name="map_marker_desa">#8FD8B4</color>
+    <color name="map_marker_alam">#A3CBE8</color>
+    <color name="map_marker_pura">#E3A6C4</color>
+    <color name="map_marker_masjid">#9FC5DE</color>
+    <color name="map_marker_default">#7DD6CC</color>
+
+    <color name="weather_sunny_start">#7C5B21</color>
+    <color name="weather_sunny_end">#4C2B17</color>
+    <color name="weather_cloud_start">#3C5561</color>
+    <color name="weather_cloud_end">#1F3038</color>
+    <color name="weather_rain_start">#334C5E</color>
+    <color name="weather_rain_end">#172A36</color>
+    <color name="weather_night_start">#1C2942</color>
+    <color name="weather_night_end">#0B111D</color>
+
+    <color name="chart_line">#7DD6CC</color>
+    <color name="chart_fill">#407DD6CC</color>
+    <color name="divider">#3D3F5A52</color>
+</resources>
