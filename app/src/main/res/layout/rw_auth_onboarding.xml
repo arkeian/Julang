@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_auth_onboarding_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rw_design_canvas"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/rw_design_space_lg">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_badge_tv"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/rw_auth_onboarding_badge" />
+
+            <Button
+                android:id="@+id/rw_auth_onboarding_skip_btn"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/rw_design_touch_target_min"
+                android:text="@string/rw_auth_onboarding_skip" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rw_auth_onboarding_hero_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_sm"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_lg">
+
+            <ImageView
+                android:id="@+id/rw_auth_onboarding_hero_icon"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/rw_design_ic_nav_discover_filled" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_title_tv"
+                style="@style/RwDesign_TextDisplay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_md"
+                android:text="@string/rw_auth_onboarding_title" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_subtitle_tv"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm"
+                android:text="@string/rw_auth_onboarding_subtitle" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rw_auth_onboarding_tour_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_lg">
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_tour_heading"
+                style="@style/RwDesign_TextHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rw_auth_onboarding_step_tour_title" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_tour_1"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm"
+                android:text="@string/rw_auth_onboarding_tour_map" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_tour_2"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs"
+                android:text="@string/rw_auth_onboarding_tour_discover" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_tour_3"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs"
+                android:text="@string/rw_auth_onboarding_tour_community" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rw_auth_onboarding_a11y_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_lg">
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_a11y_heading"
+                style="@style/RwDesign_TextHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rw_auth_onboarding_a11y_title" />
+
+            <TextView
+                android:id="@+id/rw_auth_onboarding_a11y_caption_tv"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs"
+                android:text="@string/rw_auth_onboarding_a11y_caption" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/rw_auth_onboarding_text_large_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm"
+                android:minHeight="@dimen/rw_design_touch_target_min"
+                android:text="@string/rw_auth_onboarding_text_large" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/rw_auth_onboarding_reduced_motion_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/rw_design_touch_target_min"
+                android:text="@string/rw_auth_onboarding_reduced_motion" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/rw_auth_onboarding_left_hand_switch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/rw_design_touch_target_min"
+                android:text="@string/rw_auth_onboarding_left_hand" />
+        </LinearLayout>
+
+        <com.example.julang.rework.design.JulangTactileButton
+            android:id="@+id/rw_auth_onboarding_account_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_lg" />
+
+        <com.example.julang.rework.design.JulangTactileButton
+            android:id="@+id/rw_auth_onboarding_guest_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_sm"
+            android:layout_marginBottom="@dimen/rw_design_space_lg" />
+    </LinearLayout>
+</ScrollView>

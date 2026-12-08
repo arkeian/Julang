@@ -1,0 +1,16 @@
+{
+ "provenance":"SYNTHETIC",
+ "accounts":["u_fixture_alice","u_fixture_bob"],
+ "threads":[
+  {"_id":"legacy_1","user":"u_fixture_alice","title":"Ada Hot Wheels di Indomaret Surabaya Selatan?","content":"PERTANYAAN SINTETIS untuk pengujian. Bukan laporan stok atau ulasan nyata.","kind":"QUESTION","community":"region_surabaya_selatan","placeIds":[],"upvotes":["u_fixture_bob"],"downvotes":[],"createdAtEpochMs":1730000000000},
+  {"_id":"legacy_2","user":"u_fixture_bob","title":"Cerita perjalanan sintetis","content":"Contoh percakapan untuk menguji pencarian dan simpan.","kind":"DISCUSSION","community":"topic_wisata","placeIds":[],"upvotes":[],"downvotes":[],"createdAtEpochMs":1730000000100}
+ ],
+ "broadcasts":[
+  {"_id":"legacy_3","user":"u_fixture_alice","title":"Siaran sintetis menunggu tinjauan","content":"Contoh siaran. Tidak langsung terbit setelah migrasi.","kind":"BROADCAST","community":"region_surabaya_selatan","placeIds":[],"upvotes":[],"downvotes":[],"createdAtEpochMs":1730000000200}
+ ],
+ "comments":[
+  {"_id":"legacy_4","user":"u_fixture_bob","threadId":"legacy_1","parentId":null,"content":"Cabang uji ini hanya sintetis. Tag membuka PlaceRef dari adapter fixture.","placeIds":["indomaret_synthetic"],"upvotes":["u_fixture_alice"],"downvotes":[],"createdAtEpochMs":1730000000300},
+  {"_id":"legacy_5","user":"u_fixture_alice","threadId":"legacy_1","parentId":"legacy_4","content":"Terima kasih. Saya akan memeriksa direktori sebelum berangkat.","placeIds":[],"upvotes":[],"downvotes":[],"createdAtEpochMs":1730000000400}
+ ],
+ "bookmarks":[{"user":"u_fixture_alice","threadId":"legacy_2"}]
+}

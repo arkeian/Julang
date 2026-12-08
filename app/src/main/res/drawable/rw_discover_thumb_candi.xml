@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:name="bg" android:fillColor="@color/rw_design_primary_container" android:pathData="M0,0 L64,0 L64,64 L0,64 Z"/>
+    <path android:name="sun" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.90" android:pathData="M49.0,8.0 A7.0,7.0 0 1,1 48.9,8.0 Z"/>
+    <path android:name="hill" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.35" android:pathData="M0,48 C18,38 42,36 64,46 L64,64 L0,64 Z"/>
+    <path android:name="ground" android:fillColor="@color/rw_design_primary_lip" android:pathData="M0,52 L64,52 L64,64 L0,64 Z"/>
+    <path android:name="plinth" android:fillColor="@color/rw_design_surface" android:pathData="M16,46 L48,46 L50,52 L14,52 Z"/>
+    <path android:name="body" android:fillColor="@color/rw_design_canvas" android:pathData="M21,34 L43,34 L43,46 L21,46 Z"/>
+    <path android:name="tier1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M18,34 L32,25 L46,34 Z"/>
+    <path android:name="tier2" android:fillColor="@color/rw_design_primary" android:pathData="M22,26 L32,18 L42,26 Z"/>
+    <path android:name="tier3" android:fillColor="@color/rw_design_primary_lip" android:pathData="M26,19 L32,11 L38,19 Z"/>
+    <path android:name="finial" android:fillColor="@color/rw_design_accent_saffron" android:pathData="M30.5,8 L33.5,8 L34,12 L30,12 Z"/>
+    <path android:name="door" android:fillColor="@color/rw_design_primary_lip" android:pathData="M28,38 C28,35 36,35 36,38 L36,46 L28,46 Z"/>
+</vector>

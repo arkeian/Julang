@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="rw_design_canvasColor" format="color" />
+    <attr name="rw_design_surfaceColor" format="color" />
+    <attr name="rw_design_inkColor" format="color" />
+    <attr name="rw_design_inkMutedColor" format="color" />
+    <attr name="rw_design_outlineColor" format="color" />
+    <attr name="rw_design_primaryColor" format="color" />
+    <attr name="rw_design_primaryLipColor" format="color" />
+    <attr name="rw_design_onPrimaryColor" format="color" />
+    <attr name="rw_design_focusRingColor" format="color" />
+</resources>

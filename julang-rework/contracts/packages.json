@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "id": "W00",
+      "title": "Foundation, source audit and contracts",
+      "depends": [],
+      "owned": [
+        "**"
+      ],
+      "prompt": "prompts/W00.md",
+      "backend_required": false
+    },
+    {
+      "id": "W01",
+      "title": "Design, icons, settings and accessibility",
+      "depends": [
+        "W00"
+      ],
+      "owned": [
+        "docs/julang/packages/W01/**",
+        "app/src/main/java/com/example/julang/rework/design/**",
+        "app/src/test/java/com/example/julang/rework/design/**",
+        "app/src/androidTest/java/com/example/julang/rework/design/**",
+        "app/src/main/res/**/rw_design_*",
+        "app/src/main/assets/rework/design/**",
+        "assets/design/**",
+        "fixtures/design/**",
+        "feature-tools/design/**",
+        "app/src/main/java/com/example/julang/rework/settings/**",
+        "app/src/test/java/com/example/julang/rework/settings/**",
+        "app/src/androidTest/java/com/example/julang/rework/settings/**",
+        "app/src/main/res/**/rw_settings_*",
+        "app/src/main/assets/rework/settings/**",
+        "assets/settings/**",
+        "fixtures/settings/**",
+        "feature-tools/settings/**"
+      ],
+      "prompt": "prompts/W01.md",
+      "backend_required": false
+    },
+    {
+      "id": "W02",
+      "title": "Mascot, motion and startup",
+      "depends": [
+        "W00",
+        "W01"
+      ],
+      "owned": [
+        "docs/julang/packages/W02/**",
+        "app/src/main/java/com/example/julang/rework/mascot/**",
+        "app/src/test/java/com/example/julang/rework/mascot/**",
+        "app/src/androidTest/java/com/example/julang/rework/mascot/**",
+        "app/src/main/res/**/rw_mascot_*",
+        "app/src/main/assets/rework/mascot/**",
+        "assets/mascot/**",
+        "fixtures/mascot/**",
+        "feature-tools/mascot/**",
+        "app/src/main/java/com/example/julang/rework/startup/**",
+        "app/src/test/java/com/example/julang/rework/startup/**",
+        "app/src/androidTest/java/com/example/julang/rework/startup/**",
+        "app/src/main/res/**/rw_startup_*",
+        "app/src/main/assets/rework/startup/**",
+        "assets/startup/**",
+        "fixtures/startup/**",
+        "feature-tools/startup/**"
+      ],
+      "prompt": "prompts/W02.md",
+      "backend_required": false
+    },
+    {
+      "id": "W03",
+      "title": "Accounts, backend core and future server",
+      "depends": [
+        "W00"
+      ],
+      "owned": [
+        "docs/julang/packages/W03/**",
+        "app/src/main/java/com/example/julang/rework/auth/**",
+        "app/src/test/java/com/example/julang/rework/auth/**",
+        "app/src/androidTest/java/com/example/julang/rework/auth/**",
+        "app/src/main/res/**/rw_auth_*",
+        "app/src/main/assets/rework/auth/**",
+        "assets/auth/**",
+        "fixtures/auth/**",
+        "feature-tools/auth/**",
+        "app/src/main/java/com/example/julang/rework/server/**",
+        "app/src/test/java/com/example/julang/rework/server/**",
+        "app/src/androidTest/java/com/example/julang/rework/server/**",
+        "app/src/main/res/**/rw_server_*",
+        "app/src/main/assets/rework/server/**",
+        "assets/server/**",
+        "fixtures/server/**",
+        "feature-tools/server/**",
+        "backend/src/core/**",
+        "backend/src/auth/**",
+        "backend/src/config/**",
+        "backend/src/server.*",
+        "backend/src/app.*",
+        "backend/package*.json",
+        "backend/tsconfig*.json",
+        "backend/.gitignore",
+        "backend/.env.example",
+        "backend/test/auth/**",
+        "backend/test/core/**",
+        "infra/**"
+      ],
+      "prompt": "prompts/W03.md",
+      "backend_required": true
+    },
+    {
+      "id": "W04",
+      "title": "Map, navigation, sensors and weather",
+      "depends": [
+        "W00",
+        "W01"
+      ],
+      "owned": [
+        "docs/julang/packages/W04/**",
+        "app/src/main/java/com/example/julang/rework/map/**",
+        "app/src/test/java/com/example/julang/rework/map/**",
+        "app/src/androidTest/java/com/example/julang/rework/map/**",
+        "app/src/main/res/**/rw_map_*",
+        "app/src/main/assets/rework/map/**",
+        "assets/map/**",
+        "fixtures/map/**",
+        "feature-tools/map/**",
+        "app/src/main/java/com/example/julang/rework/weather/**",
+        "app/src/test/java/com/example/julang/rework/weather/**",
+        "app/src/androidTest/java/com/example/julang/rework/weather/**",
+        "app/src/main/res/**/rw_weather_*",
+        "app/src/main/assets/rework/weather/**",
+        "assets/weather/**",
+        "fixtures/weather/**",
+        "feature-tools/weather/**",
+        "app/src/main/java/com/example/julang/rework/sensors/**",
+        "app/src/test/java/com/example/julang/rework/sensors/**",
+        "app/src/androidTest/java/com/example/julang/rework/sensors/**",
+        "app/src/main/res/**/rw_sensors_*",
+        "app/src/main/assets/rework/sensors/**",
+        "assets/sensors/**",
+        "fixtures/sensors/**",
+        "feature-tools/sensors/**"
+      ],
+      "prompt": "prompts/W04.md",
+      "backend_required": false
+    },
+    {
+      "id": "W05",
+      "title": "Place directory, discovery and reviews",
+      "depends": [
+        "W00",
+        "W01",
+        "W03"
+      ],
+      "owned": [
+        "docs/julang/packages/W05/**",
+        "app/src/main/java/com/example/julang/rework/places/**",
+        "app/src/test/java/com/example/julang/rework/places/**",
+        "app/src/androidTest/java/com/example/julang/rework/places/**",
+        "app/src/main/res/**/rw_places_*",
+        "app/src/main/assets/rework/places/**",
+        "assets/places/**",
+        "fixtures/places/**",
+        "feature-tools/places/**",
+        "app/src/main/java/com/example/julang/rework/discover/**",
+        "app/src/test/java/com/example/julang/rework/discover/**",
+        "app/src/androidTest/java/com/example/julang/rework/discover/**",
+        "app/src/main/res/**/rw_discover_*",
+        "app/src/main/assets/rework/discover/**",
+        "assets/discover/**",
+        "fixtures/discover/**",
+        "feature-tools/discover/**",
+        "app/src/main/java/com/example/julang/rework/reviews/**",
+        "app/src/test/java/com/example/julang/rework/reviews/**",
+        "app/src/androidTest/java/com/example/julang/rework/reviews/**",
+        "app/src/main/res/**/rw_reviews_*",
+        "app/src/main/assets/rework/reviews/**",
+        "assets/reviews/**",
+        "fixtures/reviews/**",
+        "feature-tools/reviews/**",
+        "backend/src/places/**",
+        "backend/test/places/**"
+      ],
+      "prompt": "prompts/W05.md",
+      "backend_required": true
+    },
+    {
+      "id": "W06",
+      "title": "Discussion, migration and moderation",
+      "depends": [
+        "W00",
+        "W01",
+        "W03"
+      ],
+      "owned": [
+        "docs/julang/packages/W06/**",
+        "app/src/main/java/com/example/julang/rework/community/**",
+        "app/src/test/java/com/example/julang/rework/community/**",
+        "app/src/androidTest/java/com/example/julang/rework/community/**",
+        "app/src/main/res/**/rw_community_*",
+        "app/src/main/assets/rework/community/**",
+        "assets/community/**",
+        "fixtures/community/**",
+        "feature-tools/community/**",
+        "backend/src/community/**",
+        "backend/test/community/**",
+        "backend/migrations/community/**"
+      ],
+      "prompt": "prompts/W06.md",
+      "backend_required": true
+    },
+    {
+      "id": "W07",
+      "title": "AI retrieval and local inference",
+      "depends": [
+        "W00",
+        "W01",
+        "W02",
+        "W05",
+        "W06"
+      ],
+      "owned": [
+        "docs/julang/packages/W07/**",
+        "app/src/main/java/com/example/julang/rework/ai/**",
+        "app/src/test/java/com/example/julang/rework/ai/**",
+        "app/src/androidTest/java/com/example/julang/rework/ai/**",
+        "app/src/main/res/**/rw_ai_*",
+        "app/src/main/assets/rework/ai/**",
+        "assets/ai/**",
+        "fixtures/ai/**",
+        "feature-tools/ai/**",
+        "backend/src/ai/**",
+        "backend/test/ai/**"
+      ],
+      "prompt": "prompts/W07.md",
+      "backend_required": true
+    },
+    {
+      "id": "W08",
+      "title": "Prerendered 3D and asset delivery",
+      "depends": [
+        "W00"
+      ],
+      "owned": [
+        "docs/julang/packages/W08/**",
+        "app/src/main/java/com/example/julang/rework/landmarks/**",
+        "app/src/test/java/com/example/julang/rework/landmarks/**",
+        "app/src/androidTest/java/com/example/julang/rework/landmarks/**",
+        "app/src/main/res/**/rw_landmarks_*",
+        "app/src/main/assets/rework/landmarks/**",
+        "assets/landmarks/**",
+        "fixtures/landmarks/**",
+        "feature-tools/landmarks/**",
+        "app/src/main/java/com/example/julang/rework/downloads/**",
+        "app/src/test/java/com/example/julang/rework/downloads/**",
+        "app/src/androidTest/java/com/example/julang/rework/downloads/**",
+        "app/src/main/res/**/rw_downloads_*",
+        "app/src/main/assets/rework/downloads/**",
+        "assets/downloads/**",
+        "fixtures/downloads/**",
+        "feature-tools/downloads/**",
+        "backend/src/assets/**",
+        "backend/test/assets/**"
+      ],
+      "prompt": "prompts/W08.md",
+      "backend_required": false
+    },
+    {
+      "id": "W09",
+      "title": "Integration, security and release",
+      "depends": [
+        "W00",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08"
+      ],
+      "owned": [
+        "**"
+      ],
+      "prompt": "prompts/W09.md",
+      "backend_required": true
+    }
+  ]
+}

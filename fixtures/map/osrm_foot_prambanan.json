@@ -1,0 +1,41 @@
+{
+  "code": "Ok",
+  "routes": [
+    {
+      "distance": 1450.0,
+      "duration": 1080.0,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [110.4850, -7.7550],
+          [110.4915, -7.7520]
+        ]
+      },
+      "legs": [
+        {
+          "distance": 1450.0,
+          "duration": 1080.0,
+          "steps": [
+            {
+              "name": "Jalur Pedestrian Candi",
+              "distance": 1450.0,
+              "maneuver": {
+                "type": "depart",
+                "modifier": "straight",
+                "location": [110.4850, -7.7550]
+              }
+            },
+            {
+              "name": "Gerbang Utama Prambanan",
+              "distance": 0.0,
+              "maneuver": {
+                "type": "arrive",
+                "location": [110.4915, -7.7520]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_settings_row_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/rw_design_space_sm"
+    android:background="@drawable/rw_design_bg_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/rw_design_touch_target_min"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/rw_design_space_md"
+    android:paddingVertical="@dimen/rw_design_space_md">
+
+    <ImageView
+        android:id="@+id/rw_settings_row_icon"
+        android:layout_width="@dimen/rw_design_icon_size"
+        android:layout_height="@dimen/rw_design_icon_size"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/rw_settings_row_text_col"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/rw_design_space_md"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/rw_settings_row_title"
+            style="@style/RwDesign_TextBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/rw_settings_row_subtitle"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" />
+
+        <TextView
+            android:id="@+id/rw_settings_row_status"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/rw_settings_row_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/rw_design_touch_target_min"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/rw_settings_row_chevron"
+        android:layout_width="@dimen/rw_design_icon_size"
+        android:layout_height="@dimen/rw_design_icon_size"
+        android:importantForAccessibility="no"
+        android:src="@drawable/rw_design_ic_chevron_right"
+        android:visibility="gone" />
+</LinearLayout>

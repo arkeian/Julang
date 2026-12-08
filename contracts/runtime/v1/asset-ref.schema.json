@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/asset-ref.schema.json",
+  "title": "AssetRef v1",
+  "type": "object",
+  "required": ["assetId", "placeId", "sceneType", "version", "uriOrLocalPath", "byteLength", "sha256", "license", "capabilities", "updatedAtEpochMs"],
+  "properties": {
+    "assetId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "placeId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "sceneType": { "type": "string", "enum": ["PANORAMA_360", "LINKED_VIEWPOINTS", "BAKED_MESH", "MODEL_PACK"] },
+    "version": { "type": "string", "minLength": 1 },
+    "uriOrLocalPath": { "type": "string", "minLength": 1 },
+    "byteLength": { "type": "integer", "minimum": 1 },
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "license": { "type": "string", "minLength": 1 },
+    "capabilities": { "type": "array", "items": { "type": "string" } },
+    "updatedAtEpochMs": { "type": "integer", "minimum": 0 }
+  }
+}

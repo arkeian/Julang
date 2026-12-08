@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/thread-ref.schema.json",
+  "title": "ThreadRef v1",
+  "type": "object",
+  "required": ["threadId", "visibility", "moderationState", "authorUserId", "authorDisplayName", "title", "createdAtEpochMs", "placeIds"],
+  "properties": {
+    "threadId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "visibility": { "type": "string", "enum": ["PUBLIC", "AUTHENTICATED", "PRIVATE"] },
+    "moderationState": { "type": "string", "enum": ["ACTIVE", "HIDDEN", "DELETED", "FLAGGED"] },
+    "authorUserId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "authorDisplayName": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "createdAtEpochMs": { "type": "integer", "minimum": 0 },
+    "updatedAtEpochMs": { "type": ["integer", "null"], "minimum": 0 },
+    "placeIds": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" }
+    },
+    "cursor": { "type": ["string", "null"] }
+  }
+}

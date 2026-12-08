@@ -1,0 +1,49 @@
+# Package handoff — W03
+
+- **Base commit / contract version**: `julang-rework/W03` branched from integrated W00+W01 checkpoint / Contract `v1` (`contracts/runtime/v1`)
+- **Requirement IDs and completion status**:
+  - `W03` owns 42 requirements (`22 U`, `20 SV`) tracked in `docs/julang/packages/W03/requirements.json`.
+  - `PASS`: **38** requirements verified directly (`U001`, `U003`–`U020`, `SV001`–`SV017`, `SV019`–`SV020`) via `backend/` build + `node --test` integration tests (19/19), `:app:assembleDebug` + `:app:lintDebug` + `:app:testDebugUnitTest` (37/37 total, 13 new W03 tests), `gitleaks`, and reviewed `infra/fedora/` + ADR deliverables.
+  - `NOT RUN`: **0** requirements.
+  - `BLOCKED`: **4** external-credential/hardware requirements (`U002`, `U021` on `DEC-05` OAuth setup + Credential Manager dependency integration; `U022` on missing AVD/device TalkBack testing; `SV018` on dedicated Fedora laptop hardware specs).
+- **Changes and rationale (include rejected alternatives)**:
+  - **Backend (`backend/`)**: Built a clean Express 5 + TypeScript modular monolith (`src/config/env.ts`, `src/core/*`, `src/auth/*`, `src/app.ts`, `src/server.ts`) with fail-closed config validation (`JWT_SECRET` >= 32 bytes, placeholder rejection, explicit `CORS_ALLOWED_ORIGINS`), `api-envelope.schema.json` `v1` responses, `helmet`, `64kb` body limit, structured JSON log redaction, sliding-window per-IP/per-account rate limiting (`429` + `Retry-After`), cursor pagination (`limit <= 50`), `Idempotency-Key` middleware, frozen `JulangModuleRegistrar` / `ExpressRouterRegistry` extension seam for W05–W08, `node:crypto` `scrypt` password hashing, HS256 JWTs (`jti` + `sid`), SHA-256-hashed refresh token rotation with **session-family replay detection**, anti-enumeration registration/login/recovery, strict `toSelfUser()`/`toPublicUser()` projections, and `ClaimValidatingGoogleVerifier` + fail-closed `UnconfiguredGoogleVerifier` (`503`).
+  - **Android (`rework/server/`, `rework/auth/`, `rw_auth_*`)**: Built pure-Java Gson `ApiEnvelopeParser`, `BackendEndpointConfig` (forbidding release cleartext and restricting debug HTTP to `10.0.2.2`/`127.0.0.1`/`localhost`), `LogRedactor`, `HttpAuthApiClient`, `AndroidSecureTokenStore` (Android Keystore AES-256-GCM `minSdk 24` compatible) + `InMemoryTokenStore`, `GoogleSignInBridge` (fail-closed `UnconfiguredGoogleSignInClient`), `AuthSessionManager` (guest vs authenticated `AccountRef` without tokens, expiry refresh, revocation wipe, switching, deletion, `ReleaseSafetyGuard`), `AccountSettingsAdapter` (`AdapterSlot.ACCOUNT_SESSION`), and Duolingo-inspired Bahasa Indonesia Fragments/layouts (`OnboardingWelcomeFragment`, `AccountSignInFragment`, `AccountProfileFragment`) integrating `JulangTokens`, `JulangThemeResolver`, `JulangTactileButton`, `JulangStateView`, `AccessibilityEffectApplier`, and `JulangPreferencesStore`.
+  - **Fedora Readiness (`infra/fedora/`)**: Created reviewed templates (`Containerfile`, rootless Podman Quadlet `julang-backend.container`, `Caddyfile.example`, `firewalld-selinux.md`, `backup-restore.sh`, `FEDORA_SERVER_PLAN.md`) without mutating host firewall/systemd/router state.
+  - **Rejected alternatives**: Copying `its-now-main/backend` directly (carries empty JWT fallback, unauthenticated `data:` upload echo, password-hash leakage, native C++ `bcrypt`, and Mongo startup coupling); using `org.json` in testable pure-Java classes; faking Google Sign-In in release builds.
+- **Owned files / integration requests**:
+  - All modified/untracked files lie strictly within W03 `owned` paths in `julang-rework/contracts/packages.json`.
+  - Submitted `docs/julang/packages/W03/INTEGRATION_REQUEST.md` for `backup_rules.xml`/`data_extraction_rules.xml` (`rw_auth_secure_tokens.xml`, `rw_auth_accounts.xml`), `network_security_config.xml`, optional `credentials`/`googleid` Gradle dependencies (`DEC-05`), and `MainActivity`/`JulangApplication` shell wiring.
+- **Build / test commands, environment, timestamp, exit code, actual output path**:
+  - Environment: Fedora Linux `7.3.4-200.fc44.x86_64`, Node `v22.22.2`, npm `10.9.7`, Gitleaks `v8.30.1`.
+  - Backend build & test: `cd backend && npm run build && npm test` -> exit `0` (**19/19 tests passed**, 3 suites, 0 failed, 0 skipped, ~1.17s).
+  - Secret scan: `/home/fedora/.local/bin/gitleaks dir --redact --no-banner` across `app/src`, `backend/src`, `backend/test`, `backend/.env.example`, `backend/package.json`, `backend/tsconfig.json`, `contracts`, `docs`, `feature-tools`, `infra`, `julang-rework` -> exit `0` (`no leaks found`).
+  - Android Gradle build/lint/test: `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain` -> exit `0` (`37/37` unit tests passed, `0` failed, `0` skipped; `0` lint errors).
+- **Feature-specific negative tests and retests**:
+  - Config fail-closed (`config.test.ts`): missing/empty/short/placeholder `JWT_SECRET`, wildcard `*` CORS, missing issuer/audience.
+  - Core negative tests (`coreMiddleware.test.ts`): disallowed CORS origin (`403`), >64kb payload (`413`), cursor `limit > 50` / invalid cursor (`400`), `Idempotency-Key` body mismatch (`409`), duplicate/invalid `JulangModuleRegistrar` mount.
+  - Auth negative tests (`authLifecycle.test.ts`): duplicate email/username uniform `409`, wrong password/missing email uniform `401`, `PATCH /users/me` `role`/`badge` elevation (`403`), `javascript:` avatar (`400`), cross-account `PRIVATE` profile IDOR (`403`), refresh token replay revoking entire session family (`401`), logout/delete invalidating JWTs (`401`), expired & wrong-issuer JWTs (`401`), rate limit `429` + `Retry-After`, unconfigured Google (`503`), wrong `aud`/`iss`/`email_verified=false` Google claims (`401`/`403`).
+  - Android negative tests ready in `app/src/test/java/com/example/julang/rework/{auth,server}/`: release cleartext rejection, debug non-loopback HTTP rejection, `FIXTURE` identity rejection in release, revoked refresh revert-to-guest, offline `AppResult.State.OFFLINE`, unconfigured Google fail-closed.
+- **Visual/device/asset evidence (real artifact paths, redacted)**:
+  - Layout XMLs & strings inspected for `minSdk 24` compatibility (`tools:targetApi="o"` on autofill attributes, `ViewCompat.setAccessibilityHeading` in Java, `>= 48dp` targets, zero raw emojis). Emulator/device visual capture is `BLOCKED` (0 AVDs).
+- **Threat model / applicable security controls and results**:
+  - `[SEC007]`–`[SEC008]`: `BackendEndpointConfig` + debug-only cleartext policy.
+  - `[SEC010]`: `AndroidSecureTokenStore` AES-256-GCM Keystore encryption + backup exclusion request.
+  - `[SEC011]`–`[SEC014]`: `scrypt`, HS256 JWTs, refresh rotation + replay detection, fail-closed `env.ts`, strict Zod schemas, `role`/`badge` elevation block, `PRIVATE` IDOR block.
+  - `[SEC018]`: `StructuredLogger` + `LogRedactor` tested on Bearer/JWT/secret fields and rounded coordinates.
+- **Accessibility and theme checks**:
+  - Fragments observe `JulangPreferencesStore`, apply `JulangTokens` + `JulangThemeResolver` + `AccessibilityEffectApplier` (up to 200% font scaling, 48dp/56dp targets, reduced motion, sound/haptics), use `ViewCompat.setAccessibilityHeading`, and separate mandatory Terms/UGC consent from optional Remote AI consent. Live TalkBack/Switch Access on device remains `BLOCKED`.
+- **Migration, fallback and rollback**:
+  - Backend is additive in `backend/` with `its-now-main/` untouched as reference; Android `rw_auth_*` prefs/classes are isolated from legacy `julang_prefs.xml` until coordinator/W09 wiring.
+- **Licenses, provider terms, data provenance**:
+  - Backend runtime dependencies: `express` (MIT), `cors` (MIT), `helmet` (MIT), `jsonwebtoken` (MIT), `zod` (MIT), `dotenv` (BSD-2-Clause), `typescript` (Apache-2.0). All `backend/src`, `rework/auth`, `rework/server`, and `infra/fedora` files are original project code; `infra/` references official Podman (Apache-2.0) and Caddy (Apache-2.0).
+- **Unresolved blockers, skipped tests and residual risks**:
+  - `DEC-05` owner Google OAuth setup required before live Google Sign-In verification (`U002`, `U021`).
+  - No physical Android device or AVD configured for emulator UI/TalkBack verification (`U022`).
+  - Dedicated Fedora laptop hardware/storage specs pending from project owner (`SV018`).
+- **Mentor decisions needed (only consequential)**:
+  - Existing `DEC-02` (final `applicationId`), `DEC-03` (guest browsing confirmation), and `DEC-05` (Google Cloud OAuth Client IDs) in `docs/julang/DECISIONS_QUEUE.md`.
+- **Reproduction steps for next agent**:
+  - `cd backend && npm ci && npm run build && npm test`
+  - `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain`
+  - `python3 julang-rework/tools/traceability.py report`

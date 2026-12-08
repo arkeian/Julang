@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rw_discover_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/rw_discover_browse_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/rw_discover_browse_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp">
+
+            <TextView
+                android:id="@+id/rw_discover_title"
+                style="@style/RwDesign_TextDisplay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/quicksand_bold"
+                android:text="@string/rw_discover_heading"
+                android:textColor="@color/rw_design_ink" />
+
+            <TextView
+                android:id="@+id/rw_discover_subtitle"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="12dp"
+                android:fontFamily="@font/quicksand_medium"
+                android:text="@string/rw_discover_intro"
+                android:textColor="@color/rw_design_ink_muted" />
+
+            <!-- Nusantara Canopy Craft Editorial Hero Card -->
+            <FrameLayout
+                android:id="@+id/rw_discover_hero_card"
+                android:layout_width="match_parent"
+                android:layout_height="156dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/rw_discover_card_bg"
+                android:padding="2dp">
+
+                <ImageView
+                    android:id="@+id/rw_discover_hero_art"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/rw_discover_illustration_alt"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/rw_discover_journey" />
+
+                <LinearLayout
+                    android:id="@+id/rw_discover_hero_cta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/rw_discover_search_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/rw_design_touch_target_min"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp">
+
+                    <ImageView
+                        android:id="@+id/rw_discover_hero_cta_icon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="8dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/rw_design_ic_camera" />
+
+                    <TextView
+                        android:id="@+id/rw_discover_hero_cta_text"
+                        style="@style/RwDesign_TextCaption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/quicksand_bold"
+                        android:text="@string/rw_discover_recognize" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Search bar outside RecyclerView so keyboard focus stays rock-solid -->
+            <LinearLayout
+                android:id="@+id/rw_discover_search_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/rw_discover_search_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="2dp">
+
+                <ImageView
+                    android:id="@+id/rw_discover_search_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/rw_design_ic_search" />
+
+                <EditText
+                    android:id="@+id/rw_discover_search_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/quicksand_medium"
+                    android:hint="@string/rw_discover_search"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:minHeight="@dimen/rw_design_touch_target_min"
+                    android:singleLine="true"
+                    android:textColor="@color/rw_design_ink"
+                    android:textColorHint="@color/rw_design_ink_muted"
+                    android:textSize="15sp"
+                    tools:ignore="LabelFor,UnusedAttribute" />
+            </LinearLayout>
+
+            <!-- Segmented Browse / Saved Mode Row -->
+            <LinearLayout
+                android:id="@+id/rw_discover_modes_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal" />
+
+            <!-- Horizontal Category Chips -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/rw_discover_category_row"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:id="@+id/rw_discover_saved_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/rw_discover_result_heading"
+                style="@style/RwDesign_TextHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="@font/quicksand_bold"
+                android:textColor="@color/rw_design_ink" />
+
+            <!-- Empty state card with live Julang hornbill mascot -->
+            <LinearLayout
+                android:id="@+id/rw_discover_empty_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/rw_discover_card_bg"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:visibility="gone">
+
+                <com.example.julang.rework.mascot.JulangMascotView
+                    android:id="@+id/rw_discover_empty_mascot"
+                    android:layout_width="84dp"
+                    android:layout_height="84dp"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/rw_discover_empty_body"
+                    style="@style/RwDesign_TextBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/quicksand_medium"
+                    android:gravity="center"
+                    android:textColor="@color/rw_design_ink_muted" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rw_discover_recycler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <LinearLayout
+                android:id="@+id/rw_discover_missing_saved_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Place Detail view container -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/rw_discover_detail_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/rw_discover_detail_host"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="28dp" />
+    </androidx.core.widget.NestedScrollView>
+
+</FrameLayout>

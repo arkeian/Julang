@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Arah mata angin dan kompas</title>
+  <path d="M3.20,12.00 A8.80,8.80 0 1 0 20.80,12.00 A8.80,8.80 0 1 0 3.20,12.00 Z" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15.6,8.4 L13.4,13.4 L8.4,15.6 L10.6,10.6 Z" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/account-ref.schema.json",
+  "title": "AccountRef v1",
+  "type": "object",
+  "required": ["userId", "role", "guest", "displayName"],
+  "properties": {
+    "userId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "role": { "type": "string", "enum": ["GUEST", "MEMBER", "MODERATOR", "ADMIN"] },
+    "guest": { "type": "boolean" },
+    "sessionContextId": { "type": ["string", "null"] },
+    "displayName": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

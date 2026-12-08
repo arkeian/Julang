@@ -1,0 +1,32 @@
+{
+  "latitude": -7.75,
+  "longitude": 110.49,
+  "elevation": 154.0,
+  "timezone": "Asia/Jakarta",
+  "current": {
+    "time": "2026-12-08T09:00",
+    "temperature_2m": 30.2,
+    "apparent_temperature": 33.4,
+    "relative_humidity_2m": 66,
+    "precipitation": 0.0,
+    "weather_code": 0,
+    "wind_speed_10m": 8.5,
+    "surface_pressure": 1011.2,
+    "is_day": 1
+  },
+  "hourly": {
+    "time": ["2026-12-08T09:00", "2026-12-08T10:00", "2026-12-08T11:00"],
+    "temperature_2m": [30.2, 31.1, 32.0],
+    "weather_code": [0, 1, 2],
+    "precipitation_probability": [5, 10, 15]
+  },
+  "daily": {
+    "time": ["2026-12-08", "2026-12-09"],
+    "weather_code": [0, 2],
+    "temperature_2m_max": [33.0, 32.5],
+    "temperature_2m_min": [23.8, 23.5],
+    "precipitation_probability_max": [15, 25],
+    "sunrise": ["2026-12-08T05:18", "2026-12-09T05:19"],
+    "sunset": ["2026-12-08T17:44", "2026-12-09T17:45"]
+  }
+}

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_discover_place_card_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/rw_discover_card_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <!-- Nusantara illustrated category thumbnail -->
+    <ImageView
+        android:id="@+id/rw_discover_card_thumb"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/rw_discover_search_bg"
+        android:importantForAccessibility="no"
+        android:padding="2dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/rw_discover_thumb_candi" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/rw_discover_card_badge"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:fontFamily="@font/quicksand_bold"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp" />
+
+            <TextView
+                android:id="@+id/rw_discover_card_region"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/quicksand_medium"
+                android:maxLines="1"
+                android:textColor="@color/rw_design_ink_muted" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rw_discover_card_title"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/quicksand_bold"
+            android:textColor="@color/rw_design_ink" />
+
+        <TextView
+            android:id="@+id/rw_discover_card_excerpt"
+            style="@style/RwDesign_TextBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/quicksand_medium"
+            android:maxLines="2"
+            android:textColor="@color/rw_design_ink_muted" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rw_discover_card_save_chip"
+        style="@style/RwDesign_TextCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/quicksand_bold"
+        android:gravity="center"
+        android:minHeight="@dimen/rw_design_touch_target_min"
+        android:minWidth="@dimen/rw_design_touch_target_min"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp" />
+
+    <ImageView
+        android:id="@+id/rw_discover_card_chevron"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="4dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/rw_design_ic_chevron_right" />
+</LinearLayout>

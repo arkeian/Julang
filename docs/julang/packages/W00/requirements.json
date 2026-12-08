@@ -1,0 +1,1572 @@
+[
+  {
+    "id": "M001",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M002",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M003",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M004",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M005",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M006",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M007",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M008",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M009",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M010",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M011",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M013",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M014",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M015",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SRS.md"
+    ],
+    "notes": "Bahasa Indonesia default copy specified and enforced in shell/contract messages.",
+    "decision": ""
+  },
+  {
+    "id": "M016",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md"
+    ],
+    "notes": "Java 11 + XML Views + Material 3 preserved.",
+    "decision": ""
+  },
+  {
+    "id": "M017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M020",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "M022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "B001",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Original .zip archives and julang-color-v27.svg absent from JULANG_INPUTS; extracted Julang/ and its-now-main/ audited.",
+    "decision": ""
+  },
+  {
+    "id": "B002",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Archive-level SHA-256 verification blocked while .zip files missing; no hashes fabricated.",
+    "decision": ""
+  },
+  {
+    "id": "B003",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Tree, Gradle wrapper, libs.versions.toml, AndroidManifest, assets, and repositories audited.",
+    "decision": ""
+  },
+  {
+    "id": "B004",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/baseline/BASELINE_REPORT.md"
+    ],
+    "notes": "Verified Java 11, minSdk 24, compile/target 37 compatibility with SDK 37.0 and Temurin JDK 25.0.3.",
+    "decision": ""
+  },
+  {
+    "id": "B005",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md"
+    ],
+    "notes": "minSdk 24 and targetSdk 37 preserved without downgrade.",
+    "decision": ""
+  },
+  {
+    "id": "B006",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited Peta, Jelajah, Cuaca, Diskusi, and Tentang implementations vs README claims.",
+    "decision": ""
+  },
+  {
+    "id": "B007",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited SensorHub, CompassSensor, BarometerSensor, LocationTracker, and CameraX flows.",
+    "decision": ""
+  },
+  {
+    "id": "B008",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md",
+      "app/src/test/java/com/example/julang/rework/core/ExistingCatalogIntegrityTest.java"
+    ],
+    "notes": "Verified 16 culture_places.json entries and CREDITS.md.",
+    "decision": ""
+  },
+  {
+    "id": "B009",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Inventoried route HUD, simulation, styles, markers, weather cache, and chat entry points.",
+    "decision": ""
+  },
+  {
+    "id": "B010",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/baseline/BASELINE_REPORT.md"
+    ],
+    "notes": "Baseline :app:assembleDebug, :app:lintDebug, and :app:testDebugUnitTest passed (5/5 tests, exit 0).",
+    "decision": ""
+  },
+  {
+    "id": "B011",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/baseline/BASELINE_REPORT.md"
+    ],
+    "notes": "Blocked on host: 0 AVDs configured and no connected physical Android device.",
+    "decision": ""
+  },
+  {
+    "id": "B012",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited its-now-main backend routes, middleware, models, controllers, and frontend reference.",
+    "decision": ""
+  },
+  {
+    "id": "B013",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SRS.md"
+    ],
+    "notes": "its-now-main frontend classified as behavioral reference only; native Java UI specified.",
+    "decision": ""
+  },
+  {
+    "id": "B014",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited Express 5/TS/Mongoose dependencies and absent test script.",
+    "decision": ""
+  },
+  {
+    "id": "B015",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md",
+      "contracts/runtime/v1/backend-extension-points.md"
+    ],
+    "notes": "Documented fail-open JWT_SECRET defect and mandated fail-closed W03 backend config.",
+    "decision": ""
+  },
+  {
+    "id": "B016",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md",
+      "app/src/main/java/com/example/julang/rework/core/contracts/MediaRef.java"
+    ],
+    "notes": "Replaced data-URI upload model in MediaRef contract and flagged uploadRoutes.ts for W05/W03.",
+    "decision": ""
+  },
+  {
+    "id": "B017",
+    "status": "PASS",
+    "evidence": [
+      "app/build.gradle.kts",
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited BuildConfig/backup rules and forced release GEMINI_API_KEY to empty string.",
+    "decision": ""
+  },
+  {
+    "id": "B018",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Audited Firebase anonymous auth and conditional google-services.json setup.",
+    "decision": ""
+  },
+  {
+    "id": "B019",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "Completed feature parity matrix with retain/redesign/replace/deprecate/owner-decision statuses.",
+    "decision": ""
+  },
+  {
+    "id": "B020",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/HANDOFF.md"
+    ],
+    "notes": "Original baseline preserved untouched on main (e61fdd0); work isolated on julang/rework-integration and worktrees.",
+    "decision": ""
+  },
+  {
+    "id": "B021",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md"
+    ],
+    "notes": "No student PII or secrets exported into repository docs.",
+    "decision": ""
+  },
+  {
+    "id": "B022",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md",
+      "docs/julang/RISK_REGISTER.md"
+    ],
+    "notes": "Missing julang-color-v27.svg explicitly blocks W02 mascot rig; not fabricated.",
+    "decision": ""
+  },
+  {
+    "id": "B023",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SOURCE_AUDIT.md",
+      "docs/julang/DECISIONS_QUEUE.md"
+    ],
+    "notes": "Identified missing top-level LICENSE and queued owner/Commons confirmation.",
+    "decision": ""
+  },
+  {
+    "id": "B024",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md",
+      "docs/julang/DECISIONS_QUEUE.md"
+    ],
+    "notes": "Kept com.example.julang during dev; Play ID queued in DEC-02.",
+    "decision": ""
+  },
+  {
+    "id": "R001",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R002",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R003",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R004",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R005",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R006",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R007",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R008",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R009",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R010",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R011",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R013",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R014",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R015",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R016",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R020",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "R023",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G001",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/SRS.md",
+      "docs/julang/RISK_REGISTER.md"
+    ],
+    "notes": "Living SRS, ADRs, risk register, and decision queue created.",
+    "decision": ""
+  },
+  {
+    "id": "G002",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G003",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G004",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/requirements.json"
+    ],
+    "notes": "Requirements ledger initialized and linked to real evidence.",
+    "decision": ""
+  },
+  {
+    "id": "G005",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G006",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G007",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G008",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G009",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G010",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md",
+      "docs/julang/ADRs/ADR-002-canonical-contracts-and-fixture-isolation.md",
+      "docs/julang/ADRs/ADR-003-design-token-and-resource-prefix-contract.md",
+      "docs/julang/ADRs/ADR-004-backend-extension-points.md"
+    ],
+    "notes": "Architectural decisions recorded in ADR-001..004.",
+    "decision": ""
+  },
+  {
+    "id": "G011",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/RISK_REGISTER.md"
+    ],
+    "notes": "Ranked risk register maintained with mitigations and triggers.",
+    "decision": ""
+  },
+  {
+    "id": "G012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G013",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G014",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G015",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G016",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G018",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/baseline/BASELINE_REPORT.md",
+      "docs/julang/packages/W00/TEST_EVIDENCE.md"
+    ],
+    "notes": "Real versions, commands, timestamps, exit codes recorded.",
+    "decision": ""
+  },
+  {
+    "id": "G019",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/requirements.json"
+    ],
+    "notes": "PASS, BLOCKED, and NOT RUN strictly separated.",
+    "decision": ""
+  },
+  {
+    "id": "G020",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "G022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P001",
+    "status": "PASS",
+    "evidence": [
+      "julang-rework/contracts/packages.json"
+    ],
+    "notes": "Ten-package breakdown W00-W09 verified against source seams.",
+    "decision": ""
+  },
+  {
+    "id": "P002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/HANDOFF.md"
+    ],
+    "notes": "W00 baseline, contracts, fixtures, and shell seams completed before parallel coding.",
+    "decision": ""
+  },
+  {
+    "id": "P003",
+    "status": "PASS",
+    "evidence": [
+      "contracts/runtime/v1/api-envelope.schema.json"
+    ],
+    "notes": "Contract v1 frozen with JSON schemas and Java contracts.",
+    "decision": ""
+  },
+  {
+    "id": "P004",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/HANDOFF.md"
+    ],
+    "notes": "Isolated git worktree branch julang-rework/W00 used.",
+    "decision": ""
+  },
+  {
+    "id": "P005",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P006",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P007",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/fixtures/SyntheticFixtures.java",
+      "app/src/main/java/com/example/julang/rework/core/contracts/DataProvenance.java"
+    ],
+    "notes": "Deterministic synthetic fixtures labeled FIXTURE with ReleaseSafetyGuard.",
+    "decision": ""
+  },
+  {
+    "id": "P009",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P010",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P011",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P013",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P014",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P015",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P016",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P020",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P023",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "P024",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T001",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/SKILLS_MANIFEST.json",
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "All 10 skill repos fetched, audited, and installed locally without MCP.",
+    "decision": ""
+  },
+  {
+    "id": "T002",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/brainstorming/SKILL.md"
+    ],
+    "notes": "obra/superpowers pure-markdown skills installed after stripping scripts/hooks.",
+    "decision": ""
+  },
+  {
+    "id": "T003",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/ponytail/SKILL.md"
+    ],
+    "notes": "DietrichGebert/ponytail skills installed.",
+    "decision": ""
+  },
+  {
+    "id": "T004",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/impeccable/SKILL.md"
+    ],
+    "notes": "pbakaus/impeccable markdown guides installed; binary launcher excluded.",
+    "decision": ""
+  },
+  {
+    "id": "T005",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/mobile-native/SKILL.md"
+    ],
+    "notes": "All 21 emilkowalski/skills installed.",
+    "decision": ""
+  },
+  {
+    "id": "T006",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/edge-to-edge/SKILL.md"
+    ],
+    "notes": "Selected non-Compose android/skills installed.",
+    "decision": ""
+  },
+  {
+    "id": "T007",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/differential-review/SKILL.md"
+    ],
+    "notes": "Selected trailofbits/skills installed (pure markdown, CC-BY-SA-4.0 LICENSE preserved, symlinks excluded).",
+    "decision": ""
+  },
+  {
+    "id": "T008",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/motion-design/SKILL.md"
+    ],
+    "notes": "LottieFiles/motion-design-skill installed.",
+    "decision": ""
+  },
+  {
+    "id": "T009",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/accessibility-engineering/SKILL.md"
+    ],
+    "notes": "Selected addyosmani/agent-skills installed (symlink excluded).",
+    "decision": ""
+  },
+  {
+    "id": "T010",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/caveman/SKILL.md"
+    ],
+    "notes": "JuliusBrussee/caveman markdown skills installed (hooks/binaries excluded).",
+    "decision": ""
+  },
+  {
+    "id": "T011",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/humanizer/SKILL.md",
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "blader/humanizer v4.0.0 MIT verified and installed.",
+    "decision": ""
+  },
+  {
+    "id": "T012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T013",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Inspected licenses, symlinks, scripts, and hooks across all 10 repos.",
+    "decision": ""
+  },
+  {
+    "id": "T014",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/SKILLS_MANIFEST.json"
+    ],
+    "notes": "Pinned skills@1.10.1 integrity and exact commit SHAs recorded.",
+    "decision": ""
+  },
+  {
+    "id": "T015",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/SKILLS_MANIFEST.json"
+    ],
+    "notes": "Project-local pure-markdown installation; 0 global hooks or binaries.",
+    "decision": ""
+  },
+  {
+    "id": "T016",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Recorded skills.py symlink block on addyosmani & trailofbits and documented manual clean install.",
+    "decision": ""
+  },
+  {
+    "id": "T017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T020",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Probed Git, Python, Node/npm, JDK, Gradle, SDK, ADB, ImageMagick, Podman.",
+    "decision": ""
+  },
+  {
+    "id": "T021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T023",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Verified Temurin JDK 25.0.3 daemon compatibility with Gradle 9.5.0 while preserving Java 11 source/target.",
+    "decision": ""
+  },
+  {
+    "id": "T024",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T025",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/TEST_EVIDENCE.md"
+    ],
+    "notes": "JUnit 4 unit test runner verified.",
+    "decision": ""
+  },
+  {
+    "id": "T026",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T027",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "T028",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Reproducible toolchain manifest created.",
+    "decision": ""
+  },
+  {
+    "id": "A001",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md"
+    ],
+    "notes": "Modular native Java package seams established.",
+    "decision": ""
+  },
+  {
+    "id": "A002",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A003",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/ADRs/ADR-001-rework-package-seams-and-shell.md"
+    ],
+    "notes": "Single :app module with clear package seams; avoided needless Gradle modules.",
+    "decision": ""
+  },
+  {
+    "id": "A004",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/PlaceRef.java",
+      "app/src/test/java/com/example/julang/rework/core/ContractFlowTest.java"
+    ],
+    "notes": "Canonical PlaceRef ID contract verified across Map -> Forum -> AI.",
+    "decision": ""
+  },
+  {
+    "id": "A005",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/PlaceRef.java"
+    ],
+    "notes": "Separates internal placeId from sourceNamespace and sourceProviderId.",
+    "decision": ""
+  },
+  {
+    "id": "A006",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/PlaceRef.java"
+    ],
+    "notes": "Includes coordinates, category, region, provenance, updated/verified timestamps, timezone.",
+    "decision": ""
+  },
+  {
+    "id": "A007",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/ReviewRef.java",
+      "app/src/main/java/com/example/julang/rework/core/contracts/WeatherSnapshot.java"
+    ],
+    "notes": "Explicit missing/null and staleness checks tested in ContractFlowTest.",
+    "decision": ""
+  },
+  {
+    "id": "A008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/SourceRef.java"
+    ],
+    "notes": "All 8+ canonical runtime contract types implemented and tested.",
+    "decision": ""
+  },
+  {
+    "id": "A009",
+    "status": "PASS",
+    "evidence": [
+      "contracts/runtime/v1/api-envelope.schema.json",
+      "contracts/runtime/v1/backend-extension-points.md"
+    ],
+    "notes": "Versioned v1 JSON schemas and backend extension seam defined.",
+    "decision": ""
+  },
+  {
+    "id": "A010",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/AppResult.java"
+    ],
+    "notes": "Typed 9-state AppResult envelope implemented and tested.",
+    "decision": ""
+  },
+  {
+    "id": "A011",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A013",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/fixtures/SyntheticFixtures.java"
+    ],
+    "notes": "Synthetic fixtures isolated from production data via DataProvenance.FIXTURE.",
+    "decision": ""
+  },
+  {
+    "id": "A014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/DataProvenance.java"
+    ],
+    "notes": "ReleaseSafetyGuard forbids FIXTURE provenance in release mode.",
+    "decision": ""
+  },
+  {
+    "id": "A015",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A016",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A017",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A020",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/core/ContractFlowTest.java"
+    ],
+    "notes": "Feature-independent test fixtures and contract tests passing.",
+    "decision": ""
+  },
+  {
+    "id": "A021",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/shell/ReworkDeepLink.java",
+      "app/src/test/java/com/example/julang/rework/core/ReworkDeepLinkTest.java"
+    ],
+    "notes": "Typed ReworkDeepLink URI validation tested against malformed/traversal inputs.",
+    "decision": ""
+  },
+  {
+    "id": "A022",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/shell/FeatureRegistry.java",
+      "app/src/main/java/com/example/julang/rework/core/contracts/PreferencesContract.java"
+    ],
+    "notes": "Explicit FeatureRegistry and PreferencesStore/MascotEvent seams.",
+    "decision": ""
+  },
+  {
+    "id": "A023",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "A024",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS001",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Verified Node v22.22.2 and pinned skills@1.10.1 integrity.",
+    "decision": ""
+  },
+  {
+    "id": "OPS002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Executed skills CLI with DISABLE_TELEMETRY=1 and DO_NOT_TRACK=1.",
+    "decision": ""
+  },
+  {
+    "id": "OPS003",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/SKILLS_MANIFEST.json"
+    ],
+    "notes": "Skill snapshots committed as immutable pure-markdown files available to all worktrees.",
+    "decision": ""
+  },
+  {
+    "id": "OPS004",
+    "status": "PASS",
+    "evidence": [
+      ".agents/skills/SKILLS_MANIFEST.json"
+    ],
+    "notes": "Removed skills-lock.json containing local cache paths; no private paths exposed.",
+    "decision": ""
+  },
+  {
+    "id": "OPS005",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS006",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS007",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS008",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/TOOLCHAIN.md"
+    ],
+    "notes": "Tool versions, checksums, and licenses recorded.",
+    "decision": ""
+  },
+  {
+    "id": "OPS009",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS010",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS011",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS012",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS013",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS014",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS015",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS016",
+    "status": "PASS",
+    "evidence": [
+      ".gitignore",
+      "app/build.gradle.kts"
+    ],
+    "notes": "Private inputs/secrets ignored; release GEMINI_API_KEY forced empty.",
+    "decision": ""
+  },
+  {
+    "id": "OPS017",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W00/TEST_EVIDENCE.md"
+    ],
+    "notes": "gitleaks v8.30.1 verified clean on W00 source subtrees.",
+    "decision": ""
+  },
+  {
+    "id": "OPS018",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS019",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS020",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS021",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS022",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS023",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS024",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS025",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS026",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/core/contracts/DataProvenance.java"
+    ],
+    "notes": "Fixture identities labeled FIXTURE and blocked in release mode via ReleaseSafetyGuard.",
+    "decision": ""
+  },
+  {
+    "id": "OPS027",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS028",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS029",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS030",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS031",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  },
+  {
+    "id": "OPS032",
+    "status": "NOT RUN",
+    "evidence": [],
+    "notes": "",
+    "decision": ""
+  }
+]

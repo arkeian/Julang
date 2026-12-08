@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:name="bg" android:fillColor="@color/rw_design_primary_container" android:pathData="M0,0 L64,0 L64,64 L0,64 Z"/>
+    <path android:name="sun" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.85" android:pathData="M16.0,10.0 A6.0,6.0 0 1,1 15.9,10.0 Z"/>
+    <path android:name="ground" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.90" android:pathData="M0,51 C20,46 44,46 64,51 L64,64 L0,64 Z"/>
+    <path android:name="step" android:fillColor="@color/rw_design_surface" android:pathData="M12,47 L52,47 L54,52 L10,52 Z"/>
+    <path android:name="wall" android:fillColor="@color/rw_design_canvas" android:pathData="M16,30 L48,30 L48,47 L16,47 Z"/>
+    <path android:name="roof-main" android:fillColor="@color/rw_design_primary_lip" android:pathData="M11,30 L32,17 L53,30 Z"/>
+    <path android:name="roof-ridge" android:fillColor="@color/rw_design_primary" android:pathData="M22,19 L32,12 L42,19 Z"/>
+    <path android:name="pillar-l" android:fillColor="@color/rw_design_primary_lip" android:pathData="M20,31 L23,31 L23,47 L20,47 Z"/>
+    <path android:name="pillar-r" android:fillColor="@color/rw_design_primary_lip" android:pathData="M41,31 L44,31 L44,47 L41,47 Z"/>
+    <path android:name="arch" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.95" android:pathData="M28,36 C28,33 36,33 36,36 L36,47 L28,47 Z"/>
+</vector>

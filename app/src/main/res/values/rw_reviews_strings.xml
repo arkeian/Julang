@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_reviews_heading">Cerita pengunjung</string>
+    <string name="rw_reviews_reload">Muat ulang</string>
+    <string name="rw_reviews_own_heading">Bagikan pengalamanmu</string>
+    <string name="rw_reviews_rating_prompt">Ketuk bintang untuk memberi nilai (1&#8211;5)</string>
+    <plurals name="rw_reviews_star_pick">
+        <item quantity="other">Beri %1$d dari 5 bintang</item>
+    </plurals>
+    <plurals name="rw_reviews_star_selected">
+        <item quantity="other">Terpilih %1$d dari 5 bintang</item>
+    </plurals>
+    <string name="rw_reviews_comment_hint">Ceritakan hal paling berkesan saat berkunjung (maks. 2.000 karakter)</string>
+    <string name="rw_reviews_save">Simpan ulasan</string>
+    <string name="rw_reviews_delete_own">Hapus ulasan</string>
+    <string name="rw_reviews_correction_action">Koreksi info tempat</string>
+    <string name="rw_reviews_unconfigured">Layanan ulasan dan foto belum tersambung saat ini.</string>
+    <string name="rw_reviews_loading">Memuat cerita pengunjung&#8230;</string>
+    <string name="rw_reviews_empty">Belum ada ulasan. Jadilah yang pertama berbagi cerita!</string>
+    <string name="rw_reviews_opinion">Pengalaman pengunjung merupakan pandangan pribadi penulis.</string>
+    <string name="rw_reviews_report_review">Laporkan</string>
+    <string name="rw_reviews_next">Lihat ulasan lain</string>
+    <string name="rw_reviews_rating_required">Ketuk minimal 1 bintang sebelum menyimpan.</string>
+    <string name="rw_reviews_saved">Terima kasih! Ulasanmu tersimpan.</string>
+    <string name="rw_reviews_own_missing">Kamu belum menulis ulasan di tempat ini.</string>
+    <string name="rw_reviews_delete_title">Hapus ulasanmu?</string>
+    <string name="rw_reviews_delete_body">Nilai dan cerita yang kamu tulis di tempat ini akan dihapus.</string>
+    <string name="rw_reviews_delete">Hapus</string>
+    <string name="rw_reviews_report_reason">Alasan laporan</string>
+    <string name="rw_reviews_report_title">Laporkan konten</string>
+    <string name="rw_reviews_report_send">Kirim laporan</string>
+    <string name="rw_reviews_report_received">Terima kasih, laporanmu telah diteruskan ke moderator.</string>
+    <string name="rw_reviews_correction_hint">Bagian info yang perlu diperbaiki</string>
+    <string name="rw_reviews_correction_title">Ajukan koreksi informasi</string>
+    <string name="rw_reviews_correction_body">Tim pengelola akan memeriksa masukanmu sebelum memperbarui data tempat.</string>
+    <string name="rw_reviews_send">Kirim</string>
+    <string name="rw_reviews_correction_received">Masukan koreksi diterima.</string>
+    <string name="rw_reviews_photos_heading">Foto pengunjung</string>
+    <string name="rw_reviews_photos_help">Foto dari pengenalan yang kamu bagikan akan tampil setelah diperiksa moderator.</string>
+    <string name="rw_reviews_photos_empty">Belum ada foto komunitas untuk tempat ini.</string>
+    <string name="rw_reviews_photo_pending">Menunggu pemeriksaan</string>
+    <string name="rw_reviews_photo_public">Terverifikasi komunitas</string>
+    <string name="rw_reviews_photo_delete">Hapus foto</string>
+    <string name="rw_reviews_photo_delete_title">Hapus foto ini?</string>
+    <string name="rw_reviews_photo_report">Laporkan foto</string>
+    <string name="rw_reviews_photos_next">Lihat foto lain</string>
+    <string name="rw_reviews_response_error">Gagal memproses data ulasan. Silakan muat ulang.</string>
+    <plurals name="rw_reviews_aggregate">
+        <item quantity="other">&#9733; %1$s dari 5 · %2$d ulasan</item>
+    </plurals>
+    <string name="rw_reviews_stars_badge">&#9733; %1$d/5</string>
+    <string name="rw_reviews_rating_only">Memberi nilai bintang tanpa catatan tertulis.</string>
+    <string name="rw_reviews_photo_meta">%1$s · Oleh %4$s (%3$s · %2$s)</string>
+    <string name="rw_reviews_photo_error">%1$s · Gagal memuat foto</string>
+    <string name="rw_reviews_photo_error_visible">Foto belum dapat dimuat.</string>
+    <string name="rw_reviews_signin">Masuk untuk menulis ulasan atau membagikan foto.</string>
+    <string name="rw_reviews_offline">Tidak ada koneksi internet. Coba kembali saat jaringan tersedia.</string>
+    <string name="rw_reviews_cached">Menampilkan salinan tersimpan.</string>
+    <string name="rw_reviews_media_type">Format foto tidak didukung.</string>
+    <string name="rw_reviews_photo_large">Ukuran foto melebihi batas.</string>
+</resources>

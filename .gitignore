@@ -53,3 +53,9 @@ screenshots/
 
 # Android Profiling
 *.hprof
+
+# Julang rework private inputs
+julang-rework/inputs/
+!.env.example
+!.env.sample
+!.env.template

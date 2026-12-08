@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mandatory Julang environmental anchor -->
+    <color name="rw_design_brand_anchor">#009353</color>
+
+    <!-- Light: Nusantara Canopy Craft -->
+    <color name="rw_design_canvas">#F7F5EE</color>
+    <color name="rw_design_surface">#FFFFFF</color>
+    <color name="rw_design_surface_elevated">#F0EDE2</color>
+    <color name="rw_design_ink">#13241D</color>
+    <color name="rw_design_ink_muted">#43574E</color>
+    <color name="rw_design_outline">#C7D0C9</color>
+
+    <color name="rw_design_primary">#007A45</color>
+    <color name="rw_design_primary_lip">#005A32</color>
+    <color name="rw_design_on_primary">#FFFFFF</color>
+    <color name="rw_design_primary_container">#D4F3E3</color>
+    <color name="rw_design_on_primary_container">#073B23</color>
+
+    <color name="rw_design_accent_saffron">#9A5B00</color>
+    <color name="rw_design_on_accent_saffron">#FFFFFF</color>
+    <color name="rw_design_accent_terracotta">#B8452A</color>
+    <color name="rw_design_on_accent_terracotta">#FFFFFF</color>
+
+    <color name="rw_design_success">#007A45</color>
+    <color name="rw_design_on_success">#FFFFFF</color>
+    <color name="rw_design_warning">#8F5300</color>
+    <color name="rw_design_on_warning">#FFFFFF</color>
+    <color name="rw_design_error">#B42318</color>
+    <color name="rw_design_on_error">#FFFFFF</color>
+    <color name="rw_design_info">#175CD3</color>
+    <color name="rw_design_on_info">#FFFFFF</color>
+
+    <color name="rw_design_focus_ring">#0F4C81</color>
+    <color name="rw_design_disabled_bg">#E2E6E2</color>
+    <color name="rw_design_disabled_ink">#48554F</color>
+</resources>

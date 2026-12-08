@@ -1,0 +1,242 @@
+[
+  {
+    "id": "F001",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W06/SOURCE_AUDIT.md"
+    ],
+    "notes": "Independent route-by-route inspection of 106 ITS Now archive files, 27 API routes, and four Mongoose models against native expectations.",
+    "decision": ""
+  },
+  {
+    "id": "F002",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/community/routes.ts",
+      "backend/src/community/store.ts"
+    ],
+    "notes": "Modular Express/TypeScript registrar reused behind strict Zod validation and SQLite storage; zero WebView frontend reuse.",
+    "decision": ""
+  },
+  {
+    "id": "F003",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/res/layout/rw_community_fragment.xml",
+      "app/src/main/res/layout/rw_community_post_card.xml",
+      "app/src/main/java/com/example/julang/rework/community/CommunityFeedAdapter.java",
+      "app/src/main/java/com/example/julang/rework/community/ReworkCommunityFragment.java"
+    ],
+    "notes": "Rebuilt native feed & thread UI with XML layouts, ListAdapter+DiffUtil tactile 3D cards, avatar chips, semantic badges, nested emerald reply rail, and live JulangMascotView; 0 SARIF issues.",
+    "decision": ""
+  },
+  {
+    "id": "F004",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "app/src/main/java/com/example/julang/rework/community/ReworkCommunityFragment.java"
+    ],
+    "notes": "Supports topic/city/place communities, DISCUSSION/QUESTION/BROADCAST kinds, approvals, and bounded feed queries.",
+    "decision": ""
+  },
+  {
+    "id": "F005",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRepositoryTest.java"
+    ],
+    "notes": "Create/reply, nested structured comments, per-account voting, search, cursor pagination, and private bookmarks tested cleanly.",
+    "decision": ""
+  },
+  {
+    "id": "F006",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "backend/test/community/http.test.ts"
+    ],
+    "notes": "Owner-authorized edit and delete with tombstone preservation verified at store and localhost HTTP levels.",
+    "decision": ""
+  },
+  {
+    "id": "F007",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/canonical-places.test.ts",
+      "app/src/test/java/com/example/julang/rework/community/CommunityPlaceJourneyTest.java"
+    ],
+    "notes": "Structured PlaceRef tags validated against canonical place directory on backend and Android.",
+    "decision": ""
+  },
+  {
+    "id": "F008",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/community/CommunityPlaceJourneyTest.java",
+      "docs/julang/packages/W06/INTEGRATION_REQUEST.md"
+    ],
+    "notes": "PlaceRef extraction & deep-link contract tested in JVM unit test; full interactive shell navigation across community -> place detail -> route awaits MainActivity wiring and emulator verification.",
+    "decision": ""
+  },
+  {
+    "id": "F009",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/community/CommunityRulesTest.java",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRepositoryTest.java"
+    ],
+    "notes": "Deep-link validation, permission gates, and safe recovery copy when parent or place is deleted/unavailable verified.",
+    "decision": ""
+  },
+  {
+    "id": "F010",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/concurrency.test.ts",
+      "backend/test/community/domain.test.ts"
+    ],
+    "notes": "Concurrent SQLite connections verify atomic per-account vote replacement with zero duplicates.",
+    "decision": ""
+  },
+  {
+    "id": "F011",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts"
+    ],
+    "notes": "Downvotes do not delete content; transparent moderation rules, scoped notes, and author appeals verified.",
+    "decision": ""
+  },
+  {
+    "id": "F012",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRulesTest.java"
+    ],
+    "notes": "Reporting, user blocking, moderation queue, and UGC policy acknowledgment enforced server-side and client-side.",
+    "decision": ""
+  },
+  {
+    "id": "F013",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "backend/test/community/http.test.ts"
+    ],
+    "notes": "MODERATOR/ADMIN authorization, reporter-privacy boundaries, and durable SQLite write rate limits verified.",
+    "decision": ""
+  },
+  {
+    "id": "F014",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/community/store.ts",
+      "backend/test/community/domain.test.ts"
+    ],
+    "notes": "Rich text and unsafe markup sanitized server-side while preserving ordinary Indonesian/Latin punctuation; native UI renders plain TextViews.",
+    "decision": ""
+  },
+  {
+    "id": "F015",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "backend/test/community/http.test.ts"
+    ],
+    "notes": "Strict Zod validation rejects forged IDs, cross-root ancestry, oversized text/tags, and unauthorized mutations.",
+    "decision": ""
+  },
+  {
+    "id": "F016",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "backend/test/community/retrieval.test.ts"
+    ],
+    "notes": "Private, blocked, hidden, and deleted content fail closed across API and retrieval.",
+    "decision": ""
+  },
+  {
+    "id": "F017",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/community/CommunityLocalStore.java",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRepositoryTest.java"
+    ],
+    "notes": "Account-scoped local cache, idempotent retry keys, and explicit sync/offline states tested in JVM.",
+    "decision": ""
+  },
+  {
+    "id": "F018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/community/ReworkCommunityFragment.java",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRepositoryTest.java"
+    ],
+    "notes": "Account-scoped caches and draft/navigation keys reset when account switches or signs out.",
+    "decision": ""
+  },
+  {
+    "id": "F019",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W06/SOURCE_AUDIT.md"
+    ],
+    "notes": "Legacy room/Firebase migration notes documented; live instrumented device fallback check remains unrun.",
+    "decision": ""
+  },
+  {
+    "id": "F020",
+    "status": "PASS",
+    "evidence": [
+      "backend/migrations/community/fixture-migration.cjs",
+      "backend/test/community/migration.test.ts"
+    ],
+    "notes": "Synthetic dry-run/import/rollback CLI verified; rejects real provenance, unsafe text, cross-root ancestry, and silent overwrites.",
+    "decision": ""
+  },
+  {
+    "id": "F021",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/community/retrieval.ts",
+      "backend/test/community/retrieval.test.ts"
+    ],
+    "notes": "Retrieval interface verified for W07 with untrusted marker, bounded snippets, active-account check, and JTI revocation.",
+    "decision": ""
+  },
+  {
+    "id": "F022",
+    "status": "BLOCKED",
+    "evidence": [
+      "backend/test/community/domain.test.ts",
+      "app/src/test/java/com/example/julang/rework/community/CommunityRepositoryTest.java"
+    ],
+    "notes": "Backend SQLite/HTTP/migration/retrieval suites and Android JVM tests pass (`0` failures), while live Android instrumentation/emulator journeys remain unrun.",
+    "decision": "Execute live Espresso/UI Automator community journeys once shell wiring is mounted."
+  },
+  {
+    "id": "F023",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W06/SOURCE_AUDIT.md"
+    ],
+    "notes": "Independent read-only audit matrix checked all README claims against real archive implementation.",
+    "decision": ""
+  },
+  {
+    "id": "F024",
+    "status": "PASS",
+    "evidence": [
+      "DESIGN.md",
+      "app/src/main/res/layout/rw_community_fragment.xml",
+      "app/src/main/res/layout/rw_community_post_card.xml",
+      "app/src/main/res/layout/rw_community_comment_card.xml"
+    ],
+    "notes": "Rebuilt community cards, avatars, semantic category pills, nested reply rails, and progressive detail actions to Duolingo craft standards in Bahasa Indonesia.",
+    "decision": ""
+  }
+]

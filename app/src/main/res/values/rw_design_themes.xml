@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="RwDesign_Theme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="fontFamily">@font/quicksand</item>
+        <item name="colorPrimary">@color/rw_design_primary</item>
+        <item name="colorOnPrimary">@color/rw_design_on_primary</item>
+        <item name="colorPrimaryContainer">@color/rw_design_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/rw_design_on_primary_container</item>
+        <item name="colorSurface">@color/rw_design_surface</item>
+        <item name="colorOnSurface">@color/rw_design_ink</item>
+        <item name="colorSurfaceVariant">@color/rw_design_surface_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/rw_design_ink_muted</item>
+        <item name="colorOutline">@color/rw_design_outline</item>
+        <item name="colorError">@color/rw_design_error</item>
+        <item name="colorOnError">@color/rw_design_on_error</item>
+        <item name="android:colorBackground">@color/rw_design_canvas</item>
+        <item name="android:windowBackground">@color/rw_design_canvas</item>
+        <item name="rw_design_canvasColor">@color/rw_design_canvas</item>
+        <item name="rw_design_surfaceColor">@color/rw_design_surface</item>
+        <item name="rw_design_inkColor">@color/rw_design_ink</item>
+        <item name="rw_design_inkMutedColor">@color/rw_design_ink_muted</item>
+        <item name="rw_design_outlineColor">@color/rw_design_outline</item>
+        <item name="rw_design_primaryColor">@color/rw_design_primary</item>
+        <item name="rw_design_primaryLipColor">@color/rw_design_primary_lip</item>
+        <item name="rw_design_onPrimaryColor">@color/rw_design_on_primary</item>
+        <item name="rw_design_focusRingColor">@color/rw_design_focus_ring</item>
+    </style>
+
+    <style name="RwDesign_TextDisplay" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/rw_design_ink</item>
+    </style>
+
+    <style name="RwDesign_TextHeading" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/rw_design_ink</item>
+    </style>
+
+    <style name="RwDesign_TextBody" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:textColor">@color/rw_design_ink</item>
+    </style>
+
+    <style name="RwDesign_TextCaption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:textColor">@color/rw_design_ink_muted</item>
+    </style>
+</resources>

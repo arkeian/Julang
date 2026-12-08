@@ -43,6 +43,8 @@ android {
 
     buildTypes {
         release {
+            // Jangan pernah menyertakan GEMINI_API_KEY dari local.properties ke dalam build release ([B017], [SEC009]).
+            buildConfigField("String", "GEMINI_API_KEY", "\"\"")
             optimization {
                 enable = false
             }

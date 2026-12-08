@@ -1,0 +1,8 @@
+Prior kit self-test execution (before adding traceability.py):
+PASS master line count, unique requirement IDs, package prompts 661 606
+PASS Python syntax
+PASS synthetic dependency gate, prepare, secret filename rejection, seal, wrong-SHA/fail rejection, review and integrate
+PASS synthetic concurrent worktree preparation, scope rejection, smoke failure, reopen invalidation
+All kit self-tests passed. Android builds, Codex execution, scanner installation, device tests and actual app implementation were NOT tested.
+Subsequent rerun was interrupted by execution timeout; no claim of a second pass.
+Separate traceability test: generated all 10 ledgers with 606 NOT RUN requirements; strict gate rejected unresolved requirements as expected.

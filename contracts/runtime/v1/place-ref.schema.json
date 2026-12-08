@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/place-ref.schema.json",
+  "title": "PlaceRef v1",
+  "type": "object",
+  "required": ["placeId", "sourceNamespace", "sourceProviderId", "displayName", "category", "provenance"],
+  "properties": {
+    "placeId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "sourceNamespace": { "type": "string", "minLength": 1 },
+    "sourceProviderId": { "type": "string", "minLength": 1 },
+    "latitude": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+    "longitude": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+    "displayName": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "region": { "type": ["string", "null"] },
+    "provenance": { "type": "string", "enum": ["VERIFIED_CATALOG", "COMMUNITY_UGC", "PROVIDER_LIVE", "PROVIDER_CACHED", "MODEL_INFERENCE", "FIXTURE"] },
+    "updatedAtEpochMs": { "type": ["integer", "null"], "minimum": 0 },
+    "verifiedAtEpochMs": { "type": ["integer", "null"], "minimum": 0 },
+    "ianaTimezone": { "type": ["string", "null"] }
+  }
+}

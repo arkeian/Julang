@@ -1,0 +1,12 @@
+# Direct source observations
+
+Inspected archives on 2026-12-08, not executed. Full path inventory and SHA-256 values are in `source-inventory.md`.
+
+- Julang README identifies Java/XML Views + Material 3, minSdk 24, compile/target SDK 37, AGP 9.3.3 and Gradle 9.5; `app/build.gradle.kts` confirms Java 11 source/target and SDK settings. Verify availability and compatibility with installed tools, not blindly upgrade or downgrade.
+- The project has `MainActivity`, `SplashActivity`, `MapFragment`, `ExploreFragment`, `DiscussionFragment`, `ChatActivity`, `WeatherFragment`, `AboutFragment`, sensor classes and data repositories. Existing weather is Open-Meteo; routing uses OSRM; maps MapLibre/OpenFreeMap. Cultural assets and 16 destinations documented. CameraX, ML Kit image labels, optional Gemini/Firebase and local SQLite discussion are present.
+- Build config reads a Gemini key from `local.properties` into `BuildConfig`; this would embed it in the APK if used. Release optimization is disabled. README says user key in SharedPreferences. Audit actual backup and key handling, remove shared production secrets and handle any existing users safely.
+- Unit sources visible: `WeatherCodesTest.java`, `GeoUtilsTest.java`. No instrumented test sources visible in archive. No verified test execution.
+- ITS Now backend uses Express 5, TypeScript, Mongoose, bcrypt, JWT, sanitize-html; scripts `dev`, `build`, `start`, no test script. Frontend is React/TS and is not to be ported as a WebView. README documents broadcasts, threads, votes, comments, categories and additional features. Verify actual endpoint behavior before promising exact parity.
+- `backend/src/configs/jwt.ts` passes `process.env.JWT_SECRET || ""` to JWT signing; fail closed on missing/weak config. `backend/src/routes/uploadRoutes.ts` accepts a data URI, checks declared MIME and echoes it, not secure durable media storage. Audit server mounting, middleware, authorization, CORS and limits before reuse; no live exploit testing.
+- Neither archive contains a standalone LICENSE file. ITS Now backend package declares ISC; this does not establish every file or third-party asset's rights. Preserve CREDITS, check authorship, avoid exporting personal identifiers in README or logs; owner must confirm reuse/release rights.
+- Original SVG is artwork, not a rig. Preserve byte-identical master separately; derive layered editable assets. The simplified prior illustrations are concept sketches only, not exact artwork.

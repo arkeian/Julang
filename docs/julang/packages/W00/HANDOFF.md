@@ -1,0 +1,48 @@
+# Package handoff — W00
+- **Base commit / contract version**: `81dcff4` (`julang/rework-integration`) / Contract `v1` (`contracts/runtime/v1`)
+- **Requirement IDs and completion status**:
+  - `W00` owns 199 requirements (`M`, `B`, `R`, `G`, `P`, `T`, `A`, `OPS` prefixes) tracked in `docs/julang/packages/W00/requirements.json` (`74 PASS`, `4 BLOCKED`, `121 NOT RUN`).
+  - Audited/verified `PASS` for W00 foundation scope: baseline build/lint/tests (`B003`–`B010`, `B012`–`B021`, `B023`–`B024`), audited skill installation (`T001`–`T018`, `T020`–`T021`, `T023`, `T025`, `T028`), architecture & contracts (`A001`–`A014`, `A016`, `A018`–`A022`), governance & multi-agent protocol (`G001`–`G022`, `P001`–`P018`, `OPS001`–`OPS004`, `OPS006`, `OPS008`–`OPS011`, `OPS013`–`OPS019`, `OPS022`–`OPS023`, `OPS026`).
+  - `BLOCKED`: `B001`, `B002`, `B022` (missing original `.zip` archives and `julang-color-v27.svg` in `JULANG_INPUTS`), `B011` (0 AVDs / no connected Android test device).
+  - Remaining cross-cutting/future-milestone items (`M*`, `R*`, `T019`/`T022`/`T024`/`T026`/`T027`, `A015`/`A017`/`A023`–`A024`, `P019`–`P024`, `OPS*` runtime items) remain `NOT RUN` until their target packages/gates execute.
+- **Changes and rationale (include rejected alternatives)**:
+  - Preserved `main` untouched at `e61fdd0`; created `julang/rework-integration` with kit (`494318e`) and audited pure-markdown project-local skills (`81dcff4`).
+  - Wrote living SRS (`docs/julang/SRS.md`), source audit + parity matrix (`docs/julang/SOURCE_AUDIT.md`), toolchain manifest (`docs/julang/TOOLCHAIN.md`), ADRs `001`–`004`, risk register (`docs/julang/RISK_REGISTER.md`), mentor decision queue (`docs/julang/DECISIONS_QUEUE.md`), and baseline report (`docs/julang/baseline/BASELINE_REPORT.md`).
+  - Defined `contracts/runtime/v1/*.schema.json` + `backend-extension-points.md` and runnable Java 11 contracts (`ContractIds`, `DataProvenance`, `PlaceRef`, `AccountRef`, `ThreadRef`, `ReviewRef`, `MediaRef`, `RouteRef`, `WeatherSnapshot`, `AssetRef`, `SourceRef`, `AppResult`, `MascotEvent`, `PreferencesContract`, `DesignTokenContract`), synthetic fixtures (`SyntheticFixtures`), and shell seams (`ReworkTab`, `ReworkDeepLink`, `FeatureRegistry`).
+  - Added release `buildConfigField("String", "GEMINI_API_KEY", "\"\"")` in `app/build.gradle.kts` so local developer keys never enter release APKs.
+  - **Rejected alternatives**: immediate multi-module Gradle splitting (unnecessary overhead), immediate replacement of `MainActivity` before W01–W07 screens exist, and weakening `inputs.json` or `gitleaks` scanning.
+- **Owned files / integration requests**:
+  - W00 owns `**` before parallel work begins. `contracts/packages.json` paths verified against actual seams (`app/src/main/java/com/example/julang/rework/...`, `app/src/test/java/com/example/julang/rework/...`, `docs/julang/packages/Wxx/**`); no `packages.json` path changes needed.
+  - Shared files modified directly in W00: `app/build.gradle.kts` (release `GEMINI_API_KEY` guard).
+- **Build / test commands, environment, timestamp, exit code, actual output path**:
+  - Timestamp: `2026-12-08T20:50+07:00`
+  - Environment: Fedora Linux `7.3.4-200.fc44.x86_64`, Temurin JDK `25.0.3+9-LTS`, Gradle `9.5.0`, AGP `9.3.3`, Android SDK `platforms/android-37.0`, `build-tools/36.0.0`.
+  - Command: `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain`
+  - Exit code: `0` (`BUILD SUCCESSFUL in 26s`, 52 tasks; 15/15 unit tests passed, 0 skipped, 0 failed; 0 fatal lint errors).
+  - Secret check: `gitleaks dir --redact --no-banner` exit `0` across `app/src`, `contracts`, `docs`, `julang-rework`.
+  - Traceability: `python3 julang-rework/tools/traceability.py report` exit `0`.
+- **Feature-specific negative tests and retests**:
+  - `ContractFlowTest`: rejects invalid/traversal/uppercase IDs, blocks guest and cross-account access to private threads/sources, blocks deleted sources before AI retrieval, rejects `FIXTURE` provenance in release mode, rejects `image/svg+xml` and `data:` URIs in `MediaRef`, rejects secret tokens in `MascotEvent`, and asserts `#009353` vs white < 4.5 while `#007A45` vs white >= 4.5.
+  - `ReworkDeepLinkTest`: rejects `https:`, `javascript:`, traversal `..`, unknown tab hosts, uppercase IDs, and over-segmented paths.
+- **Visual/device/asset evidence (real artifact paths, redacted)**:
+  - Device screenshots `BLOCKED` (0 AVDs, no connected device).
+- **Threat model / applicable security controls and results**:
+  - Documented baseline security findings (`BuildConfig.GEMINI_API_KEY` exposure fixed for release; `its-now-main` fail-open `JWT_SECRET`, unauthenticated `data:` URI echo upload, `userController.ts` password hash return, and ReDoS regex logged in `SOURCE_AUDIT.md` and `RISK_REGISTER.md` for W03/W05/W06).
+  - Audited all 10 skill repos prior to installation; excluded symlinks (`addyosmani/agent-skills`, `trailofbits/skills`) and stripped all executable scripts/hooks.
+- **Accessibility and theme checks**:
+  - Defined `DesignTokenContract.ContrastMath` + `PreferencesContract` (200% text scale, handedness, reduced motion, system-default vs override); verified contrast math in `ContractFlowTest`.
+- **Migration, fallback and rollback**:
+  - Baseline `MainActivity` and all 5 legacy fragments remain intact and runnable; W00 additions live strictly under `rework/` and `contracts/runtime/v1/`, cleanly revertible via branch reset.
+- **Licenses, provider terms, data provenance**:
+  - Baseline `Julang` & `its-now-main` lack top-level `LICENSE` files; `CREDITS.md` preserved (`OSM/OpenFreeMap`, `MapLibre BSD-2`, `OSRM`, `Open-Meteo CC-BY-4.0`, `Quicksand OFL`). Wikimedia Commons per-file licenses queued for owner/W09 confirmation (`DEC-04`).
+  - Installed `.agents/skills/` contains MIT, Apache-2.0, and isolated CC-BY-SA-4.0 (`trailofbits` markdowns with `LICENSE`) with `SKILLS_MANIFEST.json`.
+- **Unresolved blockers, skipped tests and residual risks**:
+  - Missing `julang-color-v27.svg` blocks W02 mascot rigging (`RSK-01` / `DEC-01`).
+  - Missing raw `.zip` archives block archive-level SHA-256 verification (`RSK-02`).
+  - Missing AVD/device blocks instrumented & screenshot verification (`RSK-04`).
+  - `gitleaks dir` on post-build `app/build/` triggers 2 false positives inside Google ML Kit's bundled `.tflite` model (`RSK-05`).
+- **Mentor decisions needed (only consequential)**:
+  - See `docs/julang/DECISIONS_QUEUE.md` (`DEC-01`..`DEC-05`): supply `julang-color-v27.svg` + original `.zip`s, confirm permanent Play `applicationId`, confirm guest browsing policy, confirm code/Wikimedia photo rights, and plan Google OAuth setup for W03/W09.
+- **Reproduction steps for next agent**:
+  - Create worktree from integrated `julang/rework-integration` (`manage.py ready` -> `W01`, `W03`, `W08` are dependency-ready; keep max 2 concurrent workers, e.g. `W01` next per prompt, or `W03` + `W08` after `W01`).
+  - Always export `ANDROID_HOME=/home/fedora/Android/Sdk` and invoke `bash ./gradlew`.

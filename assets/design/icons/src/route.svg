@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Rute perjalanan dan navigasi</title>
+  <path d="M3.90,18.00 A2.30,2.30 0 1 0 8.50,18.00 A2.30,2.30 0 1 0 3.90,18.00 Z" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15.50,6.00 A2.30,2.30 0 1 0 20.10,6.00 A2.30,2.30 0 1 0 15.50,6.00 Z" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8.4,17.8 L13.8,17.8 C15.8,17.8 16.5,15.2 14.5,13.8 L9.5,10.2 C7.5,8.8 8.2,6.2 10.2,6.2 L15.4,6.2" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

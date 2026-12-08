@@ -1,0 +1,11 @@
+# Julang — root agent instructions (merge into existing AGENTS.md)
+- Read `julang-rework/MASTER_PROMPT.md` hard rules and the active package brief; follow approved requirements and contracts.
+- Native Java Android; preserve minimum supported functionality until verified replacement; no unapproved Kotlin/Compose/web UI migration.
+- Duolingo's interaction craft is the mandatory benchmark on every relevant screen; original Julang art, not copied assets. Prior mockups are sketches.
+- Security, privacy, accessibility, quality and truthful evidence are non-negotiable, not averaged away by design scores.
+- Work only in owned paths on the assigned worktree. Shared files and contracts are coordinator-controlled. Do not commit, merge, push or deploy independently.
+- Use only relevant reviewed skills; no hidden MCP/service dependency, spending, credentials, uploads or elevated permissions.
+- Execute tests, log real results, report blocked/skipped explicitly. No invented screenshots, data, tests or approvals.
+- Keep source assets, code and docs reproducible; never leak secrets or personal data.
+- Read active requirements, evidence and contracts before changes; update package handoff and requirement/test links. Ask only on consequential unresolved decisions.
+- Run local `julang-rework/tools/verify.py` from repo root; comply with package-specific gates and independent review. Do not treat a passing smoke build as release readiness.

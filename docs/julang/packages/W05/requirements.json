@@ -1,0 +1,244 @@
+[
+  {
+    "id": "PLC001",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Canonical source and ID/provider round trips implemented/tested; old map source remains until shared integration, historical external remap/redirect migration not approved.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Authoritative OSM/ODbL/Nominatim source research recorded; no geodata import or proprietary scraping.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC003",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "16 legacy entries preserved; fact/revision attribution and per-file photo/code redistribution rights unresolved. New UI does not reuse old photos.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC004",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Category/name/coordinates/description/source present; missing contact/hours/license/timestamps/timezone explicit, never guessed.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC005",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Culture catalog works; licensed food/shopping/park/event provider data unconfigured and empty categories honest.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC006",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Native browse/search/filter implemented; live UI gate unrun. Saved places remain an unapproved extension.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC007",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "CameraX/gallery/demo code implemented; actual hardware/permissions/sensor-context/shared links need integration/device validation.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC008",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Pure label evidence never confirms named place identity, including high score or selected place; renderer localized.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC009",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Typed contextual callbacks implemented, unavailable states explicit; shared destinations not wired.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC010",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Real isolated backend review operations and native client/editor implemented; final app-to-server/device integration unrun.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC011",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Unique account/place 1–5 aggregate, one-decimal rounding, count 0/null average, edits/deletes/holds/replay tests passing.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC012",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "No Google/Tripadvisor content imported or scraped; legacy photo reuse deliberately unapproved.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC013",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "New pilot uses Julang account-owned reviews only; no external ratings.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC014",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Legacy unverified provenance and community opinions are explicitly separate; media credit/license preserved.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC015",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Auth/magic/CRC/size/dimension/bounded decode/metadata rewrite/isolation/security tests pass for restricted static PNG; other backend formats rejected.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC016",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Owner photo deletion and metadata stripping tested; W03 account-deletion/backup propagation hook outstanding.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC017",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Thumbnail/native placeholder/retry and bounded public review cache implemented; real Android network/offline/media journey unrun.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC018",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Authenticated correction/duplicate submissions enter staff queue; known target required, no silent name merge.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC019",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "No opening/current inventory/current availability claim from stale reviews or legacy data.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC020",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "All IDs round-trip and five consumer fixtures tested; actual map/forum/AI/landmark integration outstanding.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC021",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Backend authz/deletion/media/pagination/replay and cache/account/domain tests pass; Android offline/reconnect and full device path unrun.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  },
+  {
+    "id": "PLC022",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W05/TEST_EVIDENCE.md",
+      "docs/julang/packages/W05/SOURCES_AND_RIGHTS.md",
+      "docs/julang/packages/W05/SECURITY_AND_STATE.md"
+    ],
+    "notes": "Original native controls/vector/copy implemented; actual screenshot, accessibility and craft acceptance unrun.",
+    "decision": "No scope/permission exception; final integration and release gates remain separate."
+  }
+]

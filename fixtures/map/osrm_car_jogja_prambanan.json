@@ -1,0 +1,65 @@
+{
+  "code": "Ok",
+  "routes": [
+    {
+      "distance": 17250.4,
+      "duration": 1840.2,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [110.3695, -7.7956],
+          [110.4250, -7.7830],
+          [110.4915, -7.7520]
+        ]
+      },
+      "legs": [
+        {
+          "distance": 17250.4,
+          "duration": 1840.2,
+          "steps": [
+            {
+              "name": "Jl. Malioboro",
+              "distance": 1200.0,
+              "maneuver": {
+                "type": "depart",
+                "modifier": "straight",
+                "location": [110.3695, -7.7956]
+              }
+            },
+            {
+              "name": "Jl. Laksda Adisucipto",
+              "distance": 14800.0,
+              "maneuver": {
+                "type": "turn",
+                "modifier": "left",
+                "location": [110.4250, -7.7830]
+              }
+            },
+            {
+              "name": "Jl. Raya Solo - Yogyakarta",
+              "distance": 1250.4,
+              "maneuver": {
+                "type": "arrive",
+                "modifier": "right",
+                "location": [110.4915, -7.7520]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "distance": 19100.0,
+      "duration": 1920.0,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [110.3695, -7.7956],
+          [110.4400, -7.7650],
+          [110.4915, -7.7520]
+        ]
+      },
+      "legs": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Skills
+
+`repositories.json` contains the ten requested repositories. `tools/skills.py list` prints your exact installation commands; fetch/review/install is the safer pinned route. The preceding discussion identified blader/humanizer as the leading candidate, not a freshly verified global ranking in this kit. Verify rank and exact revisions before use. No MCP service is required for these instructions; some repos may have optional hosted functionality, which must not be silently enabled.
+
+`local/` contains 12 original Julang-specific SKILL.md templates. They are authored, not third-party installs, and are not claims that tools are already installed or capable of every task. W00 verifies the agent's skill format/discovery, copies relevant templates to the documented repo-local skill folder (e.g. `.agents/skills/` if current Codex docs confirm it), tests activation and preserves these templates as source. Check actual icon/rig/render/test outputs. Use relevant skills only, and don't activate every installed skill at once. The original mascot and editable derivative assets belong in the real project once reuse is authorized.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_weather_title">Cuaca &amp; Peringatan</string>
+    <string name="rw_weather_subtitle">Prakiraan regional dan kesiapan perjalanan budaya</string>
+    <string name="rw_weather_refresh_cd">Muat ulang data cuaca</string>
+    <string name="rw_weather_location_label">Wilayah atau destinasi</string>
+    <string name="rw_weather_location_hint">Pilih destinasi atau lokasi saya</string>
+    <string name="rw_weather_my_location">Lokasi saya (pembulatan ~1,1 km)</string>
+    <string name="rw_weather_observation_heading">Pengamatan Terkini (Model Open-Meteo)</string>
+    <string name="rw_weather_guidance_heading">Konteks &amp; Kesiapan Perjalanan</string>
+    <string name="rw_weather_hourly_heading">Prakiraan Per Jam</string>
+    <string name="rw_weather_daily_heading">Prakiraan 7 Hari</string>
+    <string name="rw_weather_warning_heading">Peringatan Resmi BMKG</string>
+    <string name="rw_weather_warning_source_link">Rujuk situs resmi BMKG</string>
+    <string name="rw_weather_attribution">Sumber: Open-Meteo (CC BY 4.0) · Seam Peringatan: BMKG Indonesia · Koordinat dibulatkan 2 desimal (~1,1 km).</string>
+    <string name="rw_weather_no_location_msg">Lokasi belum aktif. Pilih destinasi budaya atau aktifkan izin lokasi untuk melihat prakiraan.</string>
+    <string name="rw_weather_temp_placeholder">—°C</string>
+    <string name="rw_weather_meta_placeholder">Kelembapan —% · Angin — km/j · Tekanan — hPa</string>
+    <string name="rw_weather_hourly_rain_fmt">Hujan %1$s</string>
+    <string name="rw_weather_daily_label_fmt">%1$s · Peluang hujan %2$d%%</string>
+    <string name="rw_weather_warning_body_fmt">%1$s\n%2$s</string>
+</resources>

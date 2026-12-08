@@ -1,0 +1,11 @@
+{
+  "provider": "BMKG Indonesia",
+  "area": "Jawa Timur · Surabaya",
+  "timezone": "Asia/Jakarta",
+  "issuedAtEpochMs": 1796700000000,
+  "maxFreshAgeMs": 3600000,
+  "severity": "SEVERE",
+  "headline": "Peringatan Dini Cuaca Ekstrem Jawa Timur",
+  "description": "Potensi hujan lebat disertai kilat/petir dan angin kencang di wilayah Surabaya dan sekitarnya.",
+  "sourceUrl": "https://www.bmkg.go.id/cuaca/peringatan-dini-cuaca.bmkg"
+}

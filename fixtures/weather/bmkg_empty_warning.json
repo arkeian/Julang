@@ -1,0 +1,11 @@
+{
+  "provider": "BMKG Indonesia",
+  "area": "DIY · Sleman",
+  "timezone": "Asia/Jakarta",
+  "issuedAtEpochMs": 1796700000000,
+  "maxFreshAgeMs": 3600000,
+  "severity": "NONE",
+  "headline": "",
+  "description": "Tidak ada peringatan dini aktif.",
+  "sourceUrl": "https://www.bmkg.go.id/"
+}

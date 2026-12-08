@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_hint">Cari candi, situs, atau wilayah…</string>
+    <string name="rw_map_clear_search_cd">Hapus kata kunci pencarian</string>
+    <string name="rw_map_attribution">© OpenStreetMap contributors · OpenFreeMap</string>
+    <string name="rw_map_ai_companion_label">Tanya Julang</string>
+    <string name="rw_map_ai_companion_cd">Pintasan asisten Julang AI</string>
+    <string name="rw_map_mode_cd">Ubah mode tampilan peta 2D/miring atau landmark 3D</string>
+    <string name="rw_map_list_toggle_cd">Beralih antara tampilan peta dan daftar aksesibel</string>
+    <string name="rw_map_compass_cd">Atur ulang orientasi kompas ke utara</string>
+    <string name="rw_map_my_location_cd">Pusatkan peta ke lokasi saya</string>
+    <string name="rw_map_category_all">Semua</string>
+    <string name="rw_map_weather_loading">Cuaca: memuat…</string>
+    <string name="rw_map_weather_pill_fmt">%1$s · %2$s</string>
+    <string name="rw_map_weather_offline">Cuaca: luring</string>
+    <string name="rw_map_sensor_init">Sensor: memeriksa GPS &amp; kompas…</string>
+    <string name="rw_map_route_panel_title">Rencana Rute &amp; Daftar Destinasi</string>
+    <string name="rw_map_profile_car">Mobil</string>
+    <string name="rw_map_profile_motor">Motor (perkiraan)</string>
+    <string name="rw_map_profile_foot">Jalan Kaki</string>
+    <string name="rw_map_start_navigation">Mulai Navigasi</string>
+    <string name="rw_map_stop_navigation">Hentikan Navigasi</string>
+    <string name="rw_map_cancel_navigation">Batalkan</string>
+    <string name="rw_map_nav_hud_default">Navigasi siap dimulai</string>
+    <string name="rw_map_speed_disclosure_default">Batas kecepatan tidak tersedia dari data berizin — patuhi rambu setempat.</string>
+    <string name="rw_map_place_item_cd">Pilih destinasi untuk rute dan detail</string>
+</resources>

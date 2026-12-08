@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="64" android:viewportHeight="64">
+    <path android:name="bg" android:fillColor="@color/rw_design_primary_container" android:pathData="M0,0 L64,0 L64,64 L0,64 Z"/>
+    <path android:name="sun" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.90" android:pathData="M46.0,10.0 A7.0,7.0 0 1,1 45.9,10.0 Z"/>
+    <path android:name="mount" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.42" android:pathData="M0,46 C14,28 24,26 36,38 C46,28 54,32 64,42 L64,64 L0,64 Z"/>
+    <path android:name="hill" android:fillColor="@color/rw_design_primary_lip" android:fillAlpha="0.95" android:pathData="M0,48 C22,38 42,44 64,38 L64,64 L0,64 Z"/>
+    <path android:name="palm-t" android:fillColor="@color/rw_design_primary_lip" android:pathData="M18,52 C20,40 22,30 26,22 L28,23 C25,31 23,40 21,52 Z"/>
+    <path android:name="palm-f1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M26,22 C18,17 11,19 7,25 C14,23 20,23 26,24 Z"/>
+    <path android:name="palm-f2" android:fillColor="@color/rw_design_primary_lip" android:pathData="M27,22 C34,17 42,19 46,25 C39,23 33,23 27,24 Z"/>
+    <path android:name="trail" android:fillColor="@color/rw_design_canvas" android:fillAlpha="0.96" android:pathData="M26,64 C30,52 38,48 46,44 L51,45 C42,50 37,56 35,64 Z"/>
+</vector>

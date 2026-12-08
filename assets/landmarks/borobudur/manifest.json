@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "assetId": "asset_borobudur_3d_v1",
+  "placeId": "borobudur",
+  "title": "Candi Borobudur",
+  "subtitle": "Rekonstruksi Ilustratif \u00b7 Bukan Foto Asli",
+  "classification": "ILLUSTRATIVE_3D_RECONSTRUCTION",
+  "coordinateSystem": "WGS84 local tangent frame (center -7.6079, 110.2038, meters)",
+  "provenance": "Original procedural W08 geometry informed by UNESCO/Kemdikbud open architectural proportions; CC-BY-4.0 Julang project",
+  "viewpoints": [
+    {
+      "viewpointId": "north",
+      "title": "Sisi Utara \u00b7 Stupa Utama & Teras Arupadhatu",
+      "azimuthDeg": 18.0,
+      "fileName": "borobudur_north.png",
+      "width": 960,
+      "height": 540,
+      "sha256": "111758d811bedff5232195a5914c57e79f680247c601ae1ec49a7ff58c140f47",
+      "bytes": 15785,
+      "hotspots": [
+        {
+          "id": "hs_maha_stupa",
+          "title": "Stupa Induk",
+          "x": 0.5,
+          "y": 0.26,
+          "note": "Puncak stupa utama di tingkat tertinggi melambangkan pencapaian nirwana."
+        },
+        {
+          "id": "hs_terrace_ring",
+          "title": "Teras Melingkar",
+          "x": 0.5,
+          "y": 0.48,
+          "note": "Tiga teras melingkar tanpa dinding berisikan puluhan stupa berlubang."
+        }
+      ]
+    },
+    {
+      "viewpointId": "east",
+      "title": "Sisi Timur \u00b7 Fajar & Gerbang Awal",
+      "azimuthDeg": 98.0,
+      "fileName": "borobudur_east.png",
+      "width": 960,
+      "height": 540,
+      "sha256": "67cb977c7095fd52212a8e613acb9fd24eb50f1836560b392832bd6de40ce303",
+      "bytes": 14464,
+      "hotspots": [
+        {
+          "id": "hs_east_stair",
+          "title": "Tangga Utama Timur",
+          "x": 0.52,
+          "y": 0.64,
+          "note": "Pintu masuk utama tradisional bagi peziarah menyusuri relief searah jarum jam."
+        },
+        {
+          "id": "hs_kedu_canopy",
+          "title": "Lembah Kedu",
+          "x": 0.18,
+          "y": 0.58,
+          "note": "Lanskap hijau Lembah Kedu dan pepohonan tropis yang mengelilingi candi."
+        }
+      ]
+    },
+    {
+      "viewpointId": "south",
+      "title": "Sisi Selatan \u00b7 Bukit Menoreh",
+      "azimuthDeg": 190.0,
+      "fileName": "borobudur_south.png",
+      "width": 960,
+      "height": 540,
+      "sha256": "fc83fb4dd9f9c1bea7429d63515df57745b07a49a82e2e14ef86114474a10ca1",
+      "bytes": 12991,
+      "hotspots": [
+        {
+          "id": "hs_galleries",
+          "title": "Lorong Relief Rupadhatu",
+          "x": 0.48,
+          "y": 0.58,
+          "note": "Lima tingkat beranda persegi berisi panel relief batu andesit."
+        },
+        {
+          "id": "hs_menoreh",
+          "title": "Perbukitan Menoreh",
+          "x": 0.8,
+          "y": 0.46,
+          "note": "Siluet perbukitan Menoreh membentang di sisi selatan monumen."
+        }
+      ]
+    },
+    {
+      "viewpointId": "west",
+      "title": "Sisi Barat \u00b7 Siluet Merapi",
+      "azimuthDeg": 278.0,
+      "fileName": "borobudur_west.png",
+      "width": 960,
+      "height": 540,
+      "sha256": "6105081e3fdc6ea0e46ff6487f9ed0b7077c4d3fdc043375941b8cea273522a5",
+      "bytes": 13747,
+      "hotspots": [
+        {
+          "id": "hs_merapi_vista",
+          "title": "Arah Gunung Merapi",
+          "x": 0.24,
+          "y": 0.36,
+          "note": "Kerucut gunung berapi di ufuk timur-utara terlihat jelas dari teras atas."
+        },
+        {
+          "id": "hs_plinth",
+          "title": "Batur Kaki Candi",
+          "x": 0.5,
+          "y": 0.72,
+          "note": "Struktur kaki bertundak yang menopang keseluruhan bangunan batu vulkanik."
+        }
+      ]
+    }
+  ]
+}

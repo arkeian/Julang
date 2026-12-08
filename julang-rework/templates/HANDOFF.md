@@ -1,0 +1,15 @@
+# Package handoff — Wxx
+- Base commit / contract version:
+- Requirement IDs and completion status:
+- Changes and rationale (include rejected alternatives):
+- Owned files / integration requests:
+- Build / test commands, environment, timestamp, exit code, actual output path:
+- Feature-specific negative tests and retests:
+- Visual/device/asset evidence (real artifact paths, redacted):
+- Threat model / applicable security controls and results:
+- Accessibility and theme checks:
+- Migration, fallback and rollback:
+- Licenses, provider terms, data provenance:
+- Unresolved blockers, skipped tests and residual risks:
+- Mentor decisions needed (only consequential):
+- Reproduction steps for next agent:

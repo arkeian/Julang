@@ -1,0 +1,28 @@
+{
+  "before": {
+    "threads": 0,
+    "comments": 0,
+    "votes": 0
+  },
+  "after": {
+    "threads": 3,
+    "comments": 2,
+    "votes": 2
+  },
+  "map": {
+    "legacy_1": "t_014b3c2a301f829b5e89b070",
+    "legacy_2": "t_1a37c2d49567f41b764358fb",
+    "legacy_3": "t_80087b9164f3852ee231f6f8",
+    "legacy_4": "c_9afc2cb9e3e300c7206d7f88",
+    "legacy_5": "c_5008515d37ebc0a04d9cf856"
+  },
+  "expected": {
+    "threads": 3,
+    "comments": 2,
+    "votes": 2
+  },
+  "pendingBroadcasts": 1,
+  "legacyCredentialsImported": 0
+}
+(node:49) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

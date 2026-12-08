@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_reviews_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/rw_reviews_header_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/rw_reviews_heading_tv"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/quicksand_bold"
+            android:text="@string/rw_reviews_heading"
+            android:textColor="@color/rw_design_ink" />
+
+        <LinearLayout
+            android:id="@+id/rw_reviews_reload_slot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rw_reviews_count_tv"
+        style="@style/RwDesign_TextBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/quicksand_bold"
+        android:textColor="@color/rw_design_primary" />
+
+    <TextView
+        android:id="@+id/rw_reviews_status_tv"
+        style="@style/RwDesign_TextCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:accessibilityLiveRegion="polite"
+        android:fontFamily="@font/quicksand_medium"
+        android:textColor="@color/rw_design_ink_muted" />
+
+    <!-- Tactile Review Composer Card -->
+    <LinearLayout
+        android:id="@+id/rw_reviews_editor_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/rw_discover_card_bg"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/rw_reviews_own_heading_tv"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/quicksand_bold"
+            android:text="@string/rw_reviews_own_heading"
+            android:textColor="@color/rw_design_ink" />
+
+        <TextView
+            android:id="@+id/rw_reviews_star_prompt_tv"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="6dp"
+            android:fontFamily="@font/quicksand_medium"
+            android:text="@string/rw_reviews_rating_prompt"
+            android:textColor="@color/rw_design_ink_muted" />
+
+        <LinearLayout
+            android:id="@+id/rw_reviews_stars_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/rw_reviews_comment_slot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <com.example.julang.rework.design.JulangTactileButton
+            android:id="@+id/rw_reviews_save_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
+
+        <LinearLayout
+            android:id="@+id/rw_reviews_secondary_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="end"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rw_reviews_list_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <LinearLayout
+        android:id="@+id/rw_reviews_photos_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</LinearLayout>

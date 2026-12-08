@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
+    <exclude domain="sharedpref" path="rw_auth_secure_tokens.xml" />
+    <exclude domain="sharedpref" path="rw_auth_accounts.xml" />
     <exclude
         domain="sharedpref"
         path="julang_prefs.xml" />

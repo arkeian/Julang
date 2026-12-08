@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/review-ref.schema.json",
+  "title": "ReviewRef v1",
+  "type": "object",
+  "required": ["reviewId", "placeId", "authorUserId", "rating", "moderationState", "createdAtEpochMs"],
+  "properties": {
+    "reviewId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "placeId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "authorUserId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,63}$" },
+    "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "comment": { "type": ["string", "null"] },
+    "verifiedAtEpochMs": { "type": ["integer", "null"], "minimum": 0 },
+    "createdAtEpochMs": { "type": "integer", "minimum": 0 },
+    "moderationState": { "type": "string", "enum": ["ACTIVE", "HIDDEN", "DELETED", "FLAGGED"] }
+  }
+}

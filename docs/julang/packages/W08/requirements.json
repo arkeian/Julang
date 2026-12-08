@@ -1,0 +1,230 @@
+[
+  {
+    "id": "3D001",
+    "status": "PASS",
+    "evidence": [
+      "DESIGN.md",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkPanoramaView.java"
+    ],
+    "notes": "No continuous real-time photorealistic 3D engine; fixed cardinal viewpoints rendered offline and displayed via LandmarkPanoramaView.",
+    "decision": ""
+  },
+  {
+    "id": "3D002",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/assets/rework/landmarks/landmark_catalog_v1.json",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkViewerFragment.java"
+    ],
+    "notes": "Street View-style 4 cardinal viewpoint switcher (North/East/South/West) with interactive hotspot pins.",
+    "decision": ""
+  },
+  {
+    "id": "3D003",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/ASSET_DELIVERY_RESEARCH.md",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkPanoramaView.java"
+    ],
+    "notes": "Evaluated 360 panoramas and fixed viewpoints; implemented multi-angle linked prerendered stage with pinch/button zoom and pan.",
+    "decision": ""
+  },
+  {
+    "id": "3D004",
+    "status": "PASS",
+    "evidence": [
+      "feature-tools/landmarks/blender_borobudur_scene.py",
+      "feature-tools/landmarks/render_landmark_views.py",
+      "docs/julang/packages/W08/previews/borobudur_contact_sheet.png"
+    ],
+    "notes": "Original Borobudur stepped terrace pyramid + central Bell Stupa + surrounding dagoba prototype authored cleanly from scratch.",
+    "decision": ""
+  },
+  {
+    "id": "3D005",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/PROVENANCE_AND_RIGHTS.md",
+      "app/src/main/assets/rework/landmarks/landmark_catalog_v1.json"
+    ],
+    "notes": "Coordinate system (RIGHT_HANDED_Y_UP_METERS), 960x540 resolution, provenance, and CC-BY-4.0 (Julang Original Reconstruction) license documented.",
+    "decision": ""
+  },
+  {
+    "id": "3D006",
+    "status": "BLOCKED",
+    "evidence": [
+      "feature-tools/landmarks/blender_borobudur_scene.py",
+      "feature-tools/landmarks/render_landmark_views.py"
+    ],
+    "notes": "Blender 4.x Python pipeline script is authored and deterministic software renderer ran cleanly, but /usr/bin/blender is not installed on this workstation.",
+    "decision": "Install Blender 4.x on CI/release workstation to also export .blend/.glb alongside deterministic PNG renders."
+  },
+  {
+    "id": "3D007",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/PROVENANCE_AND_RIGHTS.md",
+      "feature-tools/landmarks/blender_borobudur_scene.py"
+    ],
+    "notes": "Terrace scale, orientation, camera focal/azimuths, limestone palette, and directional sun/ambient render parameters documented.",
+    "decision": ""
+  },
+  {
+    "id": "3D008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkSceneModel.java",
+      "app/src/main/res/values/rw_landmarks_strings.xml",
+      "app/src/test/java/com/example/julang/rework/landmarks/LandmarkViewerAndCapabilityTest.java"
+    ],
+    "notes": "classification=ILLUSTRATIVE_3D_RECONSTRUCTION parsed and shown via visible Rekonstruksi Ilustratif badge in LandmarkViewerFragment.",
+    "decision": ""
+  },
+  {
+    "id": "3D009",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/PROVENANCE_AND_RIGHTS.md",
+      "app/src/main/res/values/rw_landmarks_strings.xml"
+    ],
+    "notes": "UI and docs explicitly label scene as illustrative educational reconstruction rather than lidar/survey accuracy.",
+    "decision": ""
+  },
+  {
+    "id": "3D010",
+    "status": "PASS",
+    "evidence": [
+      "feature-tools/landmarks/blender_borobudur_scene.py",
+      "feature-tools/landmarks/render_landmark_views.py",
+      "app/src/main/assets/rework/landmarks/landmark_catalog_v1.json"
+    ],
+    "notes": "Reproducible scripted generators, SHA-256 checksums, and manifests preserved in version-controlled source paths.",
+    "decision": ""
+  },
+  {
+    "id": "3D011",
+    "status": "PASS",
+    "evidence": [
+      "assets/landmarks/borobudur/borobudur_north.png",
+      "docs/julang/packages/W08/previews/borobudur_contact_sheet.png",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkViewerFragment.java"
+    ],
+    "notes": "4 960x540 rendered PNG viewpoints, visually inspected contact sheet, and compiled/lint-clean LandmarkViewerFragment prototype delivered.",
+    "decision": ""
+  },
+  {
+    "id": "3D012",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkSceneModel.java",
+      "docs/julang/packages/W08/INTEGRATION_REQUEST.md"
+    ],
+    "notes": "PlaceRef ('borobudur') and AssetRef ('asset_borobudur_3d_v1') contracts + missing-scene fallback are built, while shared shell/Discover navigation wiring is documented in INTEGRATION_REQUEST.md.",
+    "decision": "Coordinator mounts LandmarkViewerFragment and AssetPacksFragment routes when sealing shell navigation."
+  },
+  {
+    "id": "3D013",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/res/values/rw_landmarks_strings.xml",
+      "app/src/main/res/layout/rw_landmarks_viewer_fragment.xml"
+    ],
+    "notes": "Fixed landmark landscape stage displays explicit mode banner ('Mode Lanskap 3D · Terpisah dari peta 2D') distinct from 2D/map tilt.",
+    "decision": ""
+  },
+  {
+    "id": "3D014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/res/layout/rw_landmarks_viewer_fragment.xml",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkViewerFragment.java",
+      "app/src/test/java/com/example/julang/rework/landmarks/LandmarkViewerAndCapabilityTest.java"
+    ],
+    "notes": "Accessible >=48dp previous/next/zoom buttons and textual hotspot pills accompany canvas view for TalkBack/non-gesture navigation.",
+    "decision": ""
+  },
+  {
+    "id": "3D015",
+    "status": "PASS",
+    "evidence": [
+      "assets/downloads/packs/catalog_v1.json",
+      "assets/downloads/packs/borobudur_v1.pack.zip",
+      "app/src/test/java/com/example/julang/rework/downloads/PackArchiveVerifierAndDownloadTest.java"
+    ],
+    "notes": "Versioned borobudur_3d_pack (61,250 bytes, SHA-256 c40ea9f2...) includes version, minAppVersionCode, license, attribution, and updatedAtIso.",
+    "decision": ""
+  },
+  {
+    "id": "3D016",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/downloads/PackArchiveVerifier.java",
+      "app/src/test/java/com/example/julang/rework/downloads/PackArchiveVerifierAndDownloadTest.java"
+    ],
+    "notes": "Verified SHA-256 check prior to extraction, API-24-compatible symlink rejection, PATH_TRAVERSAL zip-slip block, entry/size zip-bomb bounds, and storage headroom check.",
+    "decision": ""
+  },
+  {
+    "id": "3D017",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/downloads/AssetPackDownloadManager.java",
+      "app/src/main/java/com/example/julang/rework/downloads/AssetPacksFragment.java",
+      "backend/src/assets/routes.ts",
+      "backend/test/assets/assets.test.ts"
+    ],
+    "notes": "Confirm dialog prevents silent large downloads; supports Wi-Fi gate, HTTP 206 byte-range resume, pause, cancel, progress bar, and clean deletion.",
+    "decision": ""
+  },
+  {
+    "id": "3D018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkCapabilityChecker.java",
+      "app/src/test/java/com/example/julang/rework/landmarks/LandmarkViewerAndCapabilityTest.java"
+    ],
+    "notes": "Evaluates maxHeap + low-RAM flag to step down via RGB_565 BitmapFactory inSampleSize and recycles bitmaps eagerly.",
+    "decision": ""
+  },
+  {
+    "id": "3D019",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkCapabilityChecker.java",
+      "app/src/main/java/com/example/julang/rework/landmarks/LandmarkViewerFragment.java"
+    ],
+    "notes": "FALLBACK_2D tier (<64 MiB heap or missing pack) gracefully hides 3D stage and presents clear 2D detail fallback guidance.",
+    "decision": ""
+  },
+  {
+    "id": "3D020",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/landmarks/LandmarkViewerAndCapabilityTest.java",
+      "app/src/test/java/com/example/julang/rework/downloads/PackArchiveVerifierAndDownloadTest.java"
+    ],
+    "notes": "JVM unit tests and backend HTTP Range tests pass; live Android emulator/device rotation, TalkBack, low-RAM GPU, and offline UI journeys remain unrun.",
+    "decision": "Execute live emulator journeys after shell route integration on API 24 + API 35."
+  },
+  {
+    "id": "3D021",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/PROVENANCE_AND_RIGHTS.md",
+      "app/src/main/assets/rework/landmarks/landmark_catalog_v1.json"
+    ],
+    "notes": "Only single authored Borobudur scene shipped; zero unverified bulk synthesis and zero commercial map scraping.",
+    "decision": ""
+  },
+  {
+    "id": "3D022",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W08/ASSET_DELIVERY_RESEARCH.md",
+      "backend/src/assets/routes.ts"
+    ],
+    "notes": "Play App Bundle / Play Asset Delivery tradeoffs documented; Transport abstraction cleanly separates HTTPS Range hosting from Play Core delivery.",
+    "decision": ""
+  }
+]

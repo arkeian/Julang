@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="180dp" android:height="120dp" android:viewportWidth="360" android:viewportHeight="240">
+    <path android:name="bg" android:fillColor="@color/rw_design_canvas" android:pathData="M0,0 L360,0 L360,240 L0,240 Z"/>
+    <path android:name="sky" android:fillColor="@color/rw_design_primary_container" android:fillAlpha="0.55" android:pathData="M0,0 L360,0 L360,170 L0,170 Z"/>
+    <path android:name="sun-halo" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.20" android:pathData="M276.0,20.0 A34.0,34.0 0 1,1 275.9,20.0 Z"/>
+    <path android:name="sun" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.95" android:pathData="M276.0,36.0 A18.0,18.0 0 1,1 275.9,36.0 Z"/>
+    <path android:name="mount-far" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.32" android:pathData="M0,156 C52,118 98,92 146,120 C196,90 258,108 360,144 L360,240 L0,240 Z"/>
+    <path android:name="ground-mid" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.82" android:pathData="M0,180 C94,162 218,160 360,182 L360,240 L0,240 Z"/>
+    <path android:name="ground-front" android:fillColor="@color/rw_design_primary_lip" android:pathData="M0,196 C120,184 240,186 360,200 L360,240 L0,240 Z"/>
+    <path android:name="terrace-1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M84,186 L276,186 L286,198 L74,198 Z"/>
+    <path android:name="terrace-2" android:fillColor="@color/rw_design_surface" android:fillAlpha="0.98" android:pathData="M100,168 L260,168 L268,186 L92,186 Z"/>
+    <path android:name="body-main" android:fillColor="@color/rw_design_canvas" android:pathData="M116,128 L244,128 L244,168 L116,168 Z"/>
+    <path android:name="cornice-1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M106,121 L254,121 L248,130 L112,130 Z"/>
+    <path android:name="spire-l1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M110,121 L118,103 L126,121 Z"/>
+    <path android:name="spire-r1" android:fillColor="@color/rw_design_primary_lip" android:pathData="M234,121 L242,103 L250,121 Z"/>
+    <path android:name="tier-2" android:fillColor="@color/rw_design_primary" android:fillAlpha="0.95" android:pathData="M126,98 L234,98 L242,121 L118,121 Z"/>
+    <path android:name="spire-l2" android:fillColor="@color/rw_design_primary" android:pathData="M128,98 L135,82 L142,98 Z"/>
+    <path android:name="spire-r2" android:fillColor="@color/rw_design_primary" android:pathData="M218,98 L225,82 L232,98 Z"/>
+    <path android:name="tier-3" android:fillColor="@color/rw_design_primary_lip" android:pathData="M142,74 L218,74 L228,98 L132,98 Z"/>
+    <path android:name="tier-4" android:fillColor="@color/rw_design_primary" android:pathData="M158,52 L202,52 L212,74 L148,74 Z"/>
+    <path android:name="crown" android:fillColor="@color/rw_design_primary_lip" android:pathData="M171,30 L189,30 L197,52 L163,52 Z"/>
+    <path android:name="stupa-tip" android:fillColor="@color/rw_design_accent_saffron" android:pathData="M177,19 L183,19 L185,30 L175,30 Z"/>
+    <path android:name="portal" android:fillColor="@color/rw_design_primary_lip" android:pathData="M162,140 C162,125 198,125 198,140 L198,168 L162,168 Z"/>
+    <path android:name="portal-inner" android:fillColor="@color/rw_design_primary_container" android:fillAlpha="0.85" android:pathData="M168,143 C168,133 192,133 192,143 L192,168 L168,168 Z"/>
+    <path android:name="stairs" android:fillColor="@color/rw_design_surface" android:fillAlpha="0.98" android:pathData="M158,168 L202,168 L214,198 L146,198 Z"/>
+    <path android:name="relief-l" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.92" android:pathData="M128,138 L148,138 L148,156 L128,156 Z"/>
+    <path android:name="relief-r" android:fillColor="@color/rw_design_accent_saffron" android:fillAlpha="0.92" android:pathData="M212,138 L232,138 L232,156 L212,156 Z"/>
+    <path android:name="shrub-l" android:fillColor="@color/rw_design_primary" android:pathData="M36,220 C22,202 30,178 52,174 C68,190 62,212 36,220 Z"/>
+    <path android:name="shrub-r" android:fillColor="@color/rw_design_primary" android:pathData="M304,220 C292,200 302,178 326,174 C342,192 332,214 304,220 Z"/>
+</vector>

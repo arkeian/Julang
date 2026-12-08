@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_settings_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rw_design_canvas"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/rw_settings_header_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/rw_design_space_lg"
+        android:paddingTop="@dimen/rw_design_space_lg"
+        android:paddingBottom="@dimen/rw_design_space_md">
+
+        <TextView
+            android:id="@+id/rw_settings_title_tv"
+            style="@style/RwDesign_TextDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/rw_settings_title" />
+
+        <LinearLayout
+            android:id="@+id/rw_settings_search_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/rw_design_touch_target_min"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/rw_design_space_md">
+
+            <ImageView
+                android:id="@+id/rw_settings_search_icon"
+                android:layout_width="@dimen/rw_design_icon_size"
+                android:layout_height="@dimen/rw_design_icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/rw_design_ic_search" />
+
+            <EditText
+                android:id="@+id/rw_settings_search_input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/rw_settings_search_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:minHeight="@dimen/rw_design_touch_target_min"
+                android:paddingHorizontal="@dimen/rw_design_space_sm"
+                android:textSize="15sp" />
+
+            <ImageButton
+                android:id="@+id/rw_settings_search_clear_btn"
+                android:layout_width="@dimen/rw_design_touch_target_min"
+                android:layout_height="@dimen/rw_design_touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/rw_settings_search_clear"
+                android:src="@drawable/rw_design_ic_error_circle"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rw_settings_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/rw_design_space_lg"
+        android:paddingBottom="@dimen/rw_design_space_xl" />
+
+    <com.example.julang.rework.design.JulangStateView
+        android:id="@+id/rw_settings_empty_state"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
+</LinearLayout>

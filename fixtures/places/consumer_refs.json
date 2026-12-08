@@ -1,0 +1,11 @@
+{
+  "contractVersion": "v1",
+  "purpose": "Reference-only synthetic consumer links; no production community records",
+  "references": [
+    {"consumer": "map", "placeId": "borobudur", "uri": "julang://map/borobudur"},
+    {"consumer": "discussion", "placeId": "borobudur", "uri": "julang://community/borobudur"},
+    {"consumer": "ai", "placeId": "prambanan", "uri": "julang://ai/prambanan"},
+    {"consumer": "reviews", "placeId": "prambanan", "uri": "julang://discover/prambanan"},
+    {"consumer": "landmark", "placeId": "prambanan", "uri": "julang://map/prambanan"}
+  ]
+}

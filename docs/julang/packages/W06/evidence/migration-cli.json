@@ -1,0 +1,36 @@
+{
+  "command": "node backend/migrations/community/fixture-migration.cjs apply; rollback <returned synthetic file>",
+  "apply": {
+    "file": "/tmp/w06-community-yvxaj7/synthetic.sqlite",
+    "before": {
+      "threads": 0,
+      "comments": 0,
+      "votes": 0
+    },
+    "after": {
+      "threads": 3,
+      "comments": 2,
+      "votes": 2
+    },
+    "map": {
+      "legacy_1": "t_b612372e7736abb22295e5ed",
+      "legacy_2": "t_47300ae98ac75df0cec77289",
+      "legacy_3": "t_4fa6086f366b07208347c53a",
+      "legacy_4": "c_ddc22002de3abda017034894",
+      "legacy_5": "c_cb1871a2e2cfc7f35ef5d82b"
+    },
+    "expected": {
+      "threads": 3,
+      "comments": 2,
+      "votes": 2
+    },
+    "pendingBroadcasts": 1,
+    "legacyCredentialsImported": 0
+  },
+  "rollbackExit": 0,
+  "rollback": {
+    "threads": 0,
+    "comments": 0,
+    "votes": 0
+  }
+}

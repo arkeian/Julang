@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://julang.local/contracts/runtime/v1/api-envelope.schema.json",
+  "title": "Julang ApiEnvelope v1",
+  "type": "object",
+  "required": ["ok", "contractVersion", "meta"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "contractVersion": { "type": "string", "const": "v1" },
+    "data": {},
+    "error": {
+      "type": ["object", "null"],
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "VALIDATION_ERROR",
+            "UNAUTHORIZED",
+            "FORBIDDEN",
+            "NOT_FOUND",
+            "CONFLICT",
+            "RATE_LIMITED",
+            "UNAVAILABLE",
+            "INTERNAL_ERROR"
+          ]
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "retryable": { "type": "boolean" },
+        "requestId": { "type": "string" }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["timestampEpochMs"],
+      "properties": {
+        "timestampEpochMs": { "type": "integer", "minimum": 0 },
+        "nextCursor": { "type": ["string", "null"] },
+        "stale": { "type": "boolean" }
+      }
+    }
+  }
+}

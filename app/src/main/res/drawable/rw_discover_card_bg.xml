@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Weighted bottom lip providing Duolingo-style tactile depth -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/rw_design_outline" />
+            <corners android:radius="@dimen/rw_design_radius_lg" />
+        </shape>
+    </item>
+    <item android:bottom="@dimen/rw_design_tactile_lip">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/rw_design_surface" />
+            <corners android:radius="@dimen/rw_design_radius_lg" />
+            <stroke
+                android:width="1.5dp"
+                android:color="@color/rw_design_outline" />
+        </shape>
+    </item>
+</layer-list>

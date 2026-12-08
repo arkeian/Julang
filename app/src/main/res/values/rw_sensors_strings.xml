@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_sensors_foreground_only_notice">Sensor GPS, kompas, dan barometer hanya aktif saat layar terbuka (tanpa pelacakan latar).</string>
+    <string name="rw_sensors_calibration_hint">Jika kompas kurang akurat, gerakkan ponsel membentuk angka 8 menjauhi benda logam.</string>
+</resources>

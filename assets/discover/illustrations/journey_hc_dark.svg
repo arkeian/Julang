@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" width="360" height="180">
+  <path id="sky-glow" fill="#080D0B" d="M0,0 L360,0 L360,180 L0,180 Z"/>
+  <path id="sky-tint" fill="#0E472D" fill-opacity="0.35" d="M0,0 L360,0 L360,120 L0,120 Z"/>
+  <path id="sun-halo" fill="#FFD180" fill-opacity="0.18" d="M296.0,14.0 A26.0,26.0 0 1,1 295.9,14.0 Z"/>
+  <path id="sun-disc" fill="#FFD180" fill-opacity="0.92" d="M296.0,26.0 A14.0,14.0 0 1,1 295.9,26.0 Z"/>
+  <path id="sun-beam" fill="#0E472D" fill-opacity="0.24" d="M186,0 L360,0 L282,164 L106,164 Z"/>
+  <path id="cloud-far" fill="#101915" fill-opacity="0.72" d="M36,36 C36,27 47,23 55,28 C61,15 80,17 85,29 C96,28 103,35 101,42 L36,42 C29,42 29,36 36,36 Z"/>
+  <path id="cloud-mid" fill="#101915" fill-opacity="0.50" d="M138,24 C138,18 146,16 152,19 C156,11 169,12 172,20 C179,19 184,24 182,29 L138,29 C133,29 133,24 138,24 Z"/>
+  <path id="volcano-silhouette" fill="#0E472D" fill-opacity="0.88" d="M0,118 C28,96 52,58 76,56 C90,55 98,66 118,86 C144,68 170,76 202,94 C242,66 286,74 360,104 L360,180 L0,180 Z"/>
+  <path id="mid-hills" fill="#6BF2B3" fill-opacity="0.40" d="M0,124 C45,104 92,102 146,118 C206,104 268,94 360,114 L360,180 L0,180 Z"/>
+  <path id="meru-base" fill="#33C784" fill-opacity="0.90" d="M86,110 L118,110 L121,115 L83,115 Z"/>
+  <path id="meru-body" fill="#101915" fill-opacity="0.92" d="M91,98 L113,98 L113,110 L91,110 Z"/>
+  <path id="meru-roof-1" fill="#33C784" fill-opacity="0.90" d="M84,98 L102,88 L120,98 Z"/>
+  <path id="meru-roof-2" fill="#6BF2B3" fill-opacity="0.95" d="M89,89 L102,80 L115,89 Z"/>
+  <path id="meru-roof-3" fill="#33C784" d="M94,81 L102,71 L110,81 Z"/>
+  <path id="palm-trunk" fill="#33C784" fill-opacity="0.90" d="M294,126 C297,104 303,84 313,68 L317,70 C308,86 303,105 300,126 Z"/>
+  <path id="palm-frond-1" fill="#33C784" fill-opacity="0.92" d="M314,68 C298,58 282,63 272,73 C286,70 301,71 314,72 Z"/>
+  <path id="palm-frond-2" fill="#33C784" fill-opacity="0.92" d="M315,67 C305,51 291,47 278,52 C292,55 304,61 314,70 Z"/>
+  <path id="palm-frond-3" fill="#33C784" fill-opacity="0.92" d="M316,68 C327,54 342,54 352,63 C340,63 328,66 317,71 Z"/>
+  <path id="palm-frond-4" fill="#33C784" fill-opacity="0.88" d="M317,70 C331,66 346,72 353,84 C341,78 329,74 316,73 Z"/>
+  <path id="fg-hill-back" fill="#6BF2B3" fill-opacity="0.88" d="M0,136 C64,114 134,128 198,124 C258,120 310,104 360,122 L360,180 L0,180 Z"/>
+  <path id="fg-hill-front" fill="#33C784" fill-opacity="0.96" d="M0,148 C76,128 158,144 236,136 C288,131 330,118 360,128 L360,180 L0,180 Z"/>
+  <path id="candi-shadow" fill="#0E472D" fill-opacity="0.30" d="M168,124 L276,124 L286,131 L160,131 Z"/>
+  <path id="candi-plinth-lower" fill="#101915" fill-opacity="0.98" d="M172,115 L272,115 L275,124 L169,124 Z"/>
+  <path id="candi-plinth-upper" fill="#18241F" d="M181,106 L263,106 L266,115 L178,115 Z"/>
+  <path id="candi-wall" fill="#080D0B" d="M191,82 L253,82 L253,106 L191,106 Z"/>
+  <path id="candi-eave-lower" fill="#33C784" d="M180,82 L205,68 L239,68 L264,82 Z"/>
+  <path id="candi-tier-mid" fill="#6BF2B3" d="M197,68 L210,55 L234,55 L247,68 Z"/>
+  <path id="candi-tier-top" fill="#33C784" d="M209,55 L222,40 L235,55 Z"/>
+  <path id="candi-finial" fill="#FFD180" d="M220,30 L224,30 L225,40 L219,40 Z"/>
+  <path id="candi-gate" fill="#33C784" d="M212,91 C212,81 232,81 232,91 L232,106 L212,106 Z"/>
+  <path id="candi-gate-inner" fill="#0E472D" fill-opacity="0.85" d="M216,93 C216,86 228,86 228,93 L228,106 L216,106 Z"/>
+  <path id="candi-niche-l" fill="#FFD180" fill-opacity="0.92" d="M198,88 L205,88 L205,98 L198,98 Z"/>
+  <path id="candi-niche-r" fill="#FFD180" fill-opacity="0.92" d="M239,88 L246,88 L246,98 L239,98 Z"/>
+  <path id="trail-bed" fill="#080D0B" fill-opacity="0.96" d="M108,180 C118,154 162,149 205,141 C236,136 242,128 225,124 L237,124 C264,132 238,148 198,156 C168,162 157,171 154,180 Z"/>
+  <path id="trail-stone-1" fill="#0E472D" fill-opacity="0.85" d="M142,164 C146,161 157,161 159,165 C158,169 144,169 142,164 Z"/>
+  <path id="trail-stone-2" fill="#0E472D" fill-opacity="0.85" d="M169,153 C173,150 183,150 185,154 C184,157 170,157 169,153 Z"/>
+  <path id="banyan-left" fill="#33C784" fill-opacity="0.94" d="M-8,86 C20,82 40,94 45,112 C62,114 70,130 58,146 L-8,146 Z"/>
+  <path id="leaf-monstera-l1" fill="#6BF2B3" d="M18,166 C4,152 8,128 28,122 C44,138 40,158 18,166 Z"/>
+  <path id="leaf-monstera-l2" fill="#0E472D" fill-opacity="0.92" d="M42,174 C32,162 36,144 52,140 C64,152 60,168 42,174 Z"/>
+  <path id="leaf-fern-r1" fill="#6BF2B3" d="M314,174 C300,154 306,128 328,120 C342,138 338,164 314,174 Z"/>
+  <path id="leaf-fern-r2" fill="#0E472D" fill-opacity="0.88" d="M336,180 C328,162 336,142 356,136 C366,154 358,172 336,180 Z"/>
+  <path id="flower-accent" fill="#FFD180" fill-opacity="0.95" d="M80.0,147.5 A4.5,4.5 0 1,1 79.9,147.5 Z"/>
+</svg>

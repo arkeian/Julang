@@ -1,0 +1,44 @@
+{
+  "author": "Julang W05 original Nusantara Canopy Craft geometry",
+  "license": "CC0-1.0",
+  "meaning": "Original Nusantara heritage illustration; not a photograph or site reconstruction",
+  "command": "python3 feature-tools/discover/build_scene.py",
+  "files": [
+    {
+      "path": "assets/discover/illustrations/journey_dark.svg",
+      "sha256": "e0d8944337c3d48c2ed232cbd4904ced02fbbfb381a6ad933708ad23a65487d6"
+    },
+    {
+      "path": "assets/discover/illustrations/journey_hc_dark.svg",
+      "sha256": "b9efc6b2106a9265bf0b81abcbf2937dcf7641877ee18233345da0684a5ce301"
+    },
+    {
+      "path": "assets/discover/illustrations/journey_hc_light.svg",
+      "sha256": "80ddff7a6d7102b8aab5b3d7ea5fae3e65ae4060bdb417ca8f08d3490f4b8688"
+    },
+    {
+      "path": "assets/discover/illustrations/journey_light.svg",
+      "sha256": "25f0c241e28656da38ec42cd43f62bc0d4dc67876e5da862f5f2a9bf13607848"
+    },
+    {
+      "path": "app/src/main/res/drawable/rw_discover_journey.xml",
+      "sha256": "42f8df22583f3dbc02de31b2c2373cb3fb403b3489fc6640f8525e79f053d3a3"
+    },
+    {
+      "path": "app/src/main/res/drawable/rw_discover_demo_candi.xml",
+      "sha256": "1a8cb8c178eebf660f6a2f61433ed5c9e33858163bb4b21d2dd166244120dc7d"
+    },
+    {
+      "path": "app/src/main/res/drawable/rw_discover_thumb_candi.xml",
+      "sha256": "45e0d739c0ea57b0e34d5de05f34fdb457e7335ca6a3b4a8550f09fb19c6fb89"
+    },
+    {
+      "path": "app/src/main/res/drawable/rw_discover_thumb_museum.xml",
+      "sha256": "836bc982064496c61f5dc6139ee7fda72ebfef7f696ae89de90a6c9bfc044033"
+    },
+    {
+      "path": "app/src/main/res/drawable/rw_discover_thumb_heritage.xml",
+      "sha256": "19cc33c3ba64dc0c144c7a1ea4b96a1afe9ad167c8a3fc7da7f950693de38005"
+    }
+  ]
+}

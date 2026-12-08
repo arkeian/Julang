@@ -1,0 +1,51 @@
+# Package handoff — W01
+- **Base commit / contract version**: `2fcea26` (`julang/rework-integration`, integrated W00) / Contract `v1`
+- **Requirement IDs and completion status**:
+  - `W01` owns 73 requirements (`24 D`, `18 I`, `31 AX`) tracked in `docs/julang/packages/W01/requirements.json`.
+  - `PASS`: 60 requirements verified via unit tests, `svg_check.py`, and visual inspection of generated multi-theme contact sheets.
+  - `BLOCKED`: 10 live-device/emulator/external-human requirements (`D021`–`D022`, `D024`, `AX010`–`AX013`, `AX028`–`AX030`; 0 AVDs / no connected physical test device).
+  - `NOT RUN`: 3 cross-package deferred items (`D017` shell back-stack in W09, `I014` landmark/mascot illustrations in W02/W05/W08, `AX019` spoken navigation playback in W04).
+- **Changes and rationale (include rejected alternatives)**:
+  - Authored `DESIGN_SYSTEM.md` evaluating 3 visual concepts and adopting *Nusantara Canopy Craft*: `#009353` brand anchor, contrast-safe primary action tokens (`#007A45` light 5.37:1 / `#4CE09B` dark 11.1:1 / HC variants >= 7.9:1), tactile 3dp bottom-lipped buttons (`JulangTactileButton`), designed non-happy states (`JulangStateView`), 5-tab bottom shell (`JulangBottomNavShellView`), and runnable component showcase (`JulangComponentShowcaseFragment`).
+  - Built `feature-tools/design/build_icons.py` generating 31 original 24x24 editable SVGs (`assets/design/icons/src/`), lossless Android VectorDrawables (`rw_design_ic_*`), `assets/design/icons/manifest.json`, and 5 multi-theme PNG contact sheets (`previews/`). Visually inspected contact sheets and refined `nav_discover_outline`, `weather`, and `offline` for crisp 24dp/48dp legibility.
+  - Implemented `JulangPreferencesStore` (device vs per-account scope, schema v1, system-default vs override, reset), `AccessibilityEffectApplier` (100%–200% font scale, 48dp/56dp targets even under compact density, left/right handedness, reduced motion combining system + app settings, haptics/sound/mascot gates), `SettingsAdapterRegistry` (explicit `Menunggu integrasi Wxx` status instead of fake toggles), `SystemDiagnosticsAdapter` (real Android permission checks, App Settings intent, GPS/Camera/Compass/Barometer hardware diagnostics), `SettingsCatalog`, `SettingsSearchFilter`, `SettingsAdapter` (explicit switch resource resolver — no reflection `getIdentifier`), and `SettingsFragment`.
+  - **Rejected alternatives**: Using `#009353` behind small white button text (fails WCAG AA 4.5:1), editing `MainActivity.java` directly (submitted `INTEGRATION_REQUEST.md` instead per `PROTOCOL.md`), and fake toggles for unintegrated W03/W07/W08 features.
+- **Owned files / integration requests**:
+  - 100% of changed/untracked files match W01 `owned` globs in `contracts/packages.json` (`docs/julang/packages/W01/**`, `rework/{design,settings}/**`, `rw_design_*`, `rw_settings_*`, `assets/design/**`, `feature-tools/design/**`).
+  - Submitted `docs/julang/packages/W01/INTEGRATION_REQUEST.md` for future serialized wiring into `MainActivity.java`, `JulangApplication.java`, and `activity_main.xml`.
+- **Build / test commands, environment, timestamp, exit code, actual output path**:
+  - Timestamp: `2026-12-08T21:04+07:00`
+  - Environment: Fedora Linux `7.3.4-200.fc44.x86_64`, Temurin JDK `25.0.3+9-LTS`, Gradle `9.5.0`, AGP `9.3.3`, Android SDK `37.0`, Python `3.14.10`, ImageMagick.
+  - Build/test command: `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain` -> exit `0` (23/23 unit tests passed, 0 skipped, 0 failed; 0 fatal lint errors).
+  - SVG check: `python3 julang-rework/tools/svg_check.py assets/design/icons/src` -> exit `0` (31/31 PASS).
+  - Secret check: `gitleaks dir --redact --no-banner` on `app/src`, `assets`, `docs`, `feature-tools` -> exit `0` (`no leaks found`).
+- **Feature-specific negative tests and retests**:
+  - `DesignTokenContrastTest`: verifies all 4 variants pass WCAG AA / High-Contrast thresholds and dark themes never leak light surfaces.
+  - `IconAssetIntegrityTest`: verifies all 31 SVGs + VectorDrawables + zero high-codepoint emojis.
+  - `JulangPreferencesStoreTest`: verifies clamping (`250 -> 200`), account isolation for `remoteAiConsent`, observer notifications, and `resetToSystemDefaults()`.
+  - `AccessibilityEffectApplierTest`: verifies system animator scale `0.0f` overrides decorative animations and compact density preserves `>= 48dp` targets.
+  - `SettingsCatalogAndSearchTest`: verifies unconnected slots are `STATUS_ONLY` (zero fake toggles) and Indonesian keyword search (`"kidal"`).
+- **Visual/device/asset evidence (real artifact paths, redacted)**:
+  - `docs/julang/packages/W01/previews/icons_light.png`
+  - `docs/julang/packages/W01/previews/icons_dark.png`
+  - `docs/julang/packages/W01/previews/icons_hc_light.png`
+  - `docs/julang/packages/W01/previews/icons_hc_dark.png`
+  - `docs/julang/packages/W01/previews/palette_and_states.png`
+  - Live emulator screenshots / TalkBack / Switch Access checks: **BLOCKED** (0 AVDs, no connected device).
+- **Threat model / applicable security controls and results**:
+  - SVGs validated against `<script>`, `foreignObject`, `DOCTYPE`/`ENTITY`, external URLs, and event handlers via `svg_check.py`.
+  - Account-scoped `remoteAiConsent` stored in separate `rw_settings_account_<id>` prefs (`[A016]`).
+- **Accessibility and theme checks**:
+  - Verified 4 variants via `DesignTokenContrastTest`, `48dp`/`56dp` target clamping, `ViewCompat.setAccessibilityHeading` (API 24+), left/right handedness ordering, and `>= 100%..200%` text scaling in `AccessibilityEffectApplierTest`.
+- **Migration, fallback and rollback**:
+  - Versioned `rw_prefs_schema_version = 1`; existing legacy `AppPrefs` untouched; rollback cleanly reverts W01 merge commit without affecting baseline `MainActivity`.
+- **Licenses, provider terms, data provenance**:
+  - All 31 SVGs and VectorDrawables are original W01 project-owned assets generated by `feature-tools/design/build_icons.py` (`assets/design/icons/manifest.json`).
+- **Unresolved blockers, skipped tests and residual risks**:
+  - Emulator/device visual & TalkBack/Switch Access verification (`D021`–`D024`, `AX010`–`AX013`, `AX028`–`AX030`) blocked until AVD/KVM or physical test device is available.
+  - `I014` landmark/environment illustrations require W02/W08 art assets (`julang-color-v27.svg` still missing).
+- **Mentor decisions needed (only consequential)**:
+  - None specific to W01 beyond W00's `DEC-01`..`DEC-05`.
+- **Reproduction steps for next agent**:
+  - `python3 feature-tools/design/build_icons.py && python3 julang-rework/tools/svg_check.py assets/design/icons/src`
+  - `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain`

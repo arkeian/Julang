@@ -1,0 +1,483 @@
+[
+  {
+    "id": "U001",
+    "status": "NOT RUN",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/OnboardingWelcomeFragment.java",
+      "app/src/main/java/com/example/julang/rework/auth/AccountSignInFragment.java",
+      "app/src/main/java/com/example/julang/rework/auth/AuthSessionManager.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Auth/onboarding fragments are not wired into the running MainActivity; compile and isolated tests do not demonstrate the required integrated onboarding. Historical note: Verified onboarding/sign-in UI compile/lint (0 errors) + AuthSessionManagerTest (4/4) + backend auth lifecycle (6/6). Device TalkBack walkthrough tracked in U022 BLOCKED.",
+    "decision": ""
+  },
+  {
+    "id": "U002",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/GoogleSignInBridge.java",
+      "docs/julang/packages/W03/OAUTH_SETUP_GUIDE.md",
+      "docs/julang/packages/W03/INTEGRATION_REQUEST.md"
+    ],
+    "notes": "Blocked on DEC-05 owner OAuth Client IDs/SHA-1 configuration and coordinator Gradle integration of androidx.credentials + googleid dependencies.",
+    "decision": "DEC-05"
+  },
+  {
+    "id": "U003",
+    "status": "NOT RUN",
+    "evidence": [
+      "docs/julang/packages/W03/ADR-W03-backend-and-identity.md",
+      "backend/src/auth/routes.ts",
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/main/java/com/example/julang/rework/auth/AccountSignInFragment.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Alternative auth API exists, but recovery delivery is unconfigured and sign-in UI has no integrated app route. Live recovery journey remains NOT RUN. Historical note: Verified backend scrypt auth/recovery (6/6), ADR-W03, AccountSignInFragment compile/lint, and AuthSessionManagerTest (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U004",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/OnboardingWelcomeFragment.java",
+      "app/src/main/java/com/example/julang/rework/auth/AuthSessionManager.java",
+      "app/src/main/java/com/example/julang/rework/auth/AccountProfileFragment.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified guest AccountRef.canWriteRemote() == false in AuthSessionManagerTest (4/4); owner final guest policy sign-off tracked in DEC-03.",
+    "decision": "DEC-03"
+  },
+  {
+    "id": "U005",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W03/OAUTH_SETUP_GUIDE.md",
+      "backend/src/auth/googleVerifier.ts",
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/main/java/com/example/julang/rework/auth/GoogleSignInBridge.java"
+    ],
+    "notes": "Developer OAuth setup, consent screen, SHA-1 fingerprints documented; UnconfiguredGoogleVerifier fails closed (503) in backend tests; no fake Google login in release.",
+    "decision": ""
+  },
+  {
+    "id": "U006",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/auth/routes.ts",
+      "backend/src/auth/googleVerifier.ts",
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/main/java/com/example/julang/rework/auth/GoogleSignInBridge.java"
+    ],
+    "notes": "Server validates Google ID tokens via GoogleIdTokenVerifier; Android GoogleSignInBridge delegates to Credential Manager seam and never collects Google passwords.",
+    "decision": ""
+  },
+  {
+    "id": "U007",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/auth/googleVerifier.ts",
+      "backend/src/auth/jwt.ts",
+      "backend/src/auth/tokens.ts",
+      "backend/test/auth/authLifecycle.test.ts"
+    ],
+    "notes": "Verified iss/aud/exp/email_verified/nonce validation in ClaimValidatingGoogleVerifier, HS256 JWT iss/aud/jti verification, and refresh token replay revocation.",
+    "decision": ""
+  },
+  {
+    "id": "U008",
+    "status": "NOT RUN",
+    "evidence": [
+      "backend/src/auth/tokens.ts",
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/main/java/com/example/julang/rework/auth/AuthSessionManager.java",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Concurrency regressions repaired and API tests pass, but durable sessions and integrated Android lifecycle/end-to-end verification remain outstanding. Historical note: Verified backend refresh rotation/replay/logout (6/6) and Android AuthSessionManagerTest switching/refresh/revocation/logout (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U009",
+    "status": "NOT RUN",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/AndroidSecureTokenStore.java",
+      "docs/julang/packages/W03/INTEGRATION_REQUEST.md",
+      "app/src/main/java/com/example/julang/rework/server/LogRedactor.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Backup exclusions now applied and XML checked; Keystore storage/restore behavior still needs actual Android integration/device verification. Historical note: Verified AndroidSecureTokenStore AES-256-GCM compile/lint, LogRedactorTest (1/1), and backup exclusion rules in INTEGRATION_REQUEST.md.",
+    "decision": ""
+  },
+  {
+    "id": "U010",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/AuthSessionManager.java",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified ReleaseSafetyGuard rejects FIXTURE identity in release builds via AuthSessionManagerTest (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U011",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/AccountSignInFragment.java",
+      "app/src/main/res/layout/rw_auth_signin.xml",
+      "app/src/main/res/values/rw_auth_strings.xml",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified localized Indonesian rw_auth_signin.xml/AccountSignInFragment cancelable flow via assembleDebug, lintDebug, and AccountSettingsAdapterTest (1/1). Live TalkBack tracked in U022.",
+    "decision": ""
+  },
+  {
+    "id": "U012",
+    "status": "NOT RUN",
+    "evidence": [
+      "backend/src/auth/routes.ts",
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/main/java/com/example/julang/rework/auth/AccountProfileFragment.java",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Soft deletion retains personal profile fields; retention/erasure and cross-domain deletion propagation plus integrated deletion flow remain unverified. Historical note: Verified backend recovery & DELETE /users/me (6/6) and Android AuthSessionManagerTest account deletion & token/prefs wipe (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U013",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/auth/routes.ts",
+      "app/src/main/java/com/example/julang/rework/auth/AccountProfileFragment.java",
+      "app/src/main/res/layout/rw_auth_profile.xml",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified backend strict profile projection & visibility controls (6/6) and AccountProfileFragment compile/lint.",
+    "decision": ""
+  },
+  {
+    "id": "U014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/OnboardingWelcomeFragment.java",
+      "app/src/main/res/layout/rw_auth_onboarding.xml",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified non-sensitive onboarding text scale/reduced motion/handedness wired to JulangPreferencesStore via compile/lint.",
+    "decision": ""
+  },
+  {
+    "id": "U015",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/OnboardingWelcomeFragment.java",
+      "app/src/main/res/layout/rw_auth_onboarding.xml",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified short skippable onboarding UI compile/lint cleanly.",
+    "decision": ""
+  },
+  {
+    "id": "U016",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/ConsentPolicyState.java",
+      "app/src/main/java/com/example/julang/rework/auth/AccountSignInFragment.java",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified ConsentPolicyState separating Terms/UGC consent from optional Remote AI consent in AuthSessionManagerTest (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U017",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/auth/middleware.ts",
+      "backend/src/auth/routes.ts",
+      "backend/test/auth/authLifecycle.test.ts"
+    ],
+    "notes": "Server enforces Bearer JWT auth, role/badge elevation rejection (403), and PRIVATE/AUTHENTICATED profile isolation.",
+    "decision": ""
+  },
+  {
+    "id": "U018",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/core/rateLimit.ts",
+      "backend/src/auth/routes.ts",
+      "backend/test/auth/authLifecycle.test.ts"
+    ],
+    "notes": "Sliding-window rate limiter returns 429 + Retry-After; register/login/recovery return uniform anti-enumeration responses.",
+    "decision": ""
+  },
+  {
+    "id": "U019",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/AuthSessionManager.java",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified guest AccountRef.canWriteRemote() == false and OFFLINE fallback in AuthSessionManagerTest (4/4).",
+    "decision": ""
+  },
+  {
+    "id": "U020",
+    "status": "NOT RUN",
+    "evidence": [
+      "backend/test/auth/authLifecycle.test.ts",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. API/unit tests now include concurrent registration/refresh/recovery; mandatory integrated Android lifecycle and account-switch/deletion/offline journeys remain unrun. Historical note: Verified backend authLifecycle.test.ts (6/6) + Android AuthSessionManagerTest (4/4), BackendEndpointConfigTest (4/4), ApiEnvelopeParserTest (3/3), LogRedactorTest (1/1).",
+    "decision": ""
+  },
+  {
+    "id": "U021",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W03/OAUTH_SETUP_GUIDE.md",
+      "docs/julang/DECISIONS_QUEUE.md"
+    ],
+    "notes": "Blocked on DEC-02 final Play applicationId and DEC-05 owner OAuth/Play Data Safety registration.",
+    "decision": "DEC-05"
+  },
+  {
+    "id": "U022",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/auth/OnboardingWelcomeFragment.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked on missing Android emulator AVD / physical test device for visual and representative user testing.",
+    "decision": ""
+  },
+  {
+    "id": "SV001",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md",
+      "infra/fedora/Containerfile",
+      "backend/src/server.ts"
+    ],
+    "notes": "Modular backend and reviewed Fedora deployment templates prepared without premature server deployment.",
+    "decision": ""
+  },
+  {
+    "id": "SV002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W03/ADR-W03-backend-and-identity.md",
+      "backend/src/app.ts",
+      "backend/src/core/extensionPoints.ts",
+      "backend/test/core/coreMiddleware.test.ts"
+    ],
+    "notes": "Single Express 5/TypeScript modular monolith verified with isolated module registrars.",
+    "decision": ""
+  },
+  {
+    "id": "SV003",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W03/ADR-W03-backend-and-identity.md",
+      "backend/package.json"
+    ],
+    "notes": "Audited ITS Now backend and rebuilt clean Express 5/TypeScript core eliminating legacy security defects while keeping Android Java.",
+    "decision": ""
+  },
+  {
+    "id": "SV004",
+    "status": "PASS",
+    "evidence": [
+      "contracts/runtime/v1/api-envelope.schema.json",
+      "backend/src/core/envelope.ts",
+      "backend/test/core/coreMiddleware.test.ts",
+      "app/src/main/java/com/example/julang/rework/server/ApiEnvelopeParser.java"
+    ],
+    "notes": "Versioned v1 envelope and error contract verified in backend tests (coreMiddleware.test.ts 7/7) and Android ApiEnvelopeParserTest (3/3).",
+    "decision": ""
+  },
+  {
+    "id": "SV005",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/core/extensionPoints.ts",
+      "backend/src/auth/routes.ts",
+      "backend/test/core/coreMiddleware.test.ts"
+    ],
+    "notes": "Identity/session isolated under backend/src/auth; W05-W08 modules cleanly separated via JulangModuleRegistrar.",
+    "decision": ""
+  },
+  {
+    "id": "SV006",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W03/ADR-W03-backend-and-identity.md",
+      "backend/src/auth/store.ts"
+    ],
+    "notes": "Evaluated Mongoose vs SQLite/PostgreSQL in ADR-W03; decoupled persistence behind AuthStore interface with InMemoryAuthStore for isolated tests.",
+    "decision": ""
+  },
+  {
+    "id": "SV007",
+    "status": "PASS",
+    "evidence": [
+      "backend/.env.example",
+      "backend/src/config/env.ts",
+      "backend/test/core/coreMiddleware.test.ts",
+      "backend/test/auth/authLifecycle.test.ts"
+    ],
+    "notes": "Local server tested on ephemeral port 0 with isolated in-memory store and zero production secret dependencies.",
+    "decision": ""
+  },
+  {
+    "id": "SV008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/server/BackendEndpointConfig.java",
+      "app/src/main/java/com/example/julang/rework/server/HttpAuthApiClient.java",
+      "app/src/test/java/com/example/julang/rework/server/BackendEndpointConfigTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified BackendEndpointConfigTest (4/4) release HTTPS enforcement & debug emulator URLs + HttpAuthApiClient compile/lint.",
+    "decision": ""
+  },
+  {
+    "id": "SV009",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/Containerfile",
+      "infra/fedora/julang-backend.container",
+      "infra/fedora/Caddyfile.example",
+      "infra/fedora/firewalld-selinux.md",
+      "infra/fedora/FEDORA_SERVER_PLAN.md"
+    ],
+    "notes": "Reviewed rootless Podman Quadlet, SELinux :Z, firewalld, Caddy TLS, and least-privilege configuration templates.",
+    "decision": ""
+  },
+  {
+    "id": "SV010",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md",
+      "infra/fedora/firewalld-selinux.md"
+    ],
+    "notes": "Tailscale evaluated strictly for private authenticated developer access without home router port forwarding.",
+    "decision": ""
+  },
+  {
+    "id": "SV011",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md"
+    ],
+    "notes": "Public Play users explicitly excluded from requiring a personal tailnet; public ingress requires separate approval.",
+    "decision": ""
+  },
+  {
+    "id": "SV012",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/Caddyfile.example",
+      "backend/src/auth/middleware.ts",
+      "backend/test/auth/authLifecycle.test.ts"
+    ],
+    "notes": "Edge proxy blocks /admin|/internal|/metrics and backend enforces JWT + per-account authz regardless of network path.",
+    "decision": ""
+  },
+  {
+    "id": "SV013",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/config/env.ts",
+      "backend/.gitignore",
+      "backend/test/core/config.test.ts",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Fail-closed env validation verified (6/6 tests), .env gitignored, gitleaks reports 0 leaks.",
+    "decision": ""
+  },
+  {
+    "id": "SV014",
+    "status": "PASS",
+    "evidence": [
+      "backend/src/core/health.ts",
+      "backend/src/core/logger.ts",
+      "backend/src/core/rateLimit.ts",
+      "backend/src/server.ts",
+      "backend/test/core/coreMiddleware.test.ts"
+    ],
+    "notes": "/healthz, /readyz, redacted JSON logs, sliding-window rate limits, server timeouts, and Quadlet 512M limits verified.",
+    "decision": ""
+  },
+  {
+    "id": "SV015",
+    "status": "NOT RUN",
+    "evidence": [
+      "infra/fedora/backup-restore.sh",
+      "infra/fedora/FEDORA_SERVER_PLAN.md",
+      "docs/julang/packages/W03/ADR-W03-backend-and-identity.md",
+      "docs/julang/coordinator/FOUNDATION_AUDIT.md"
+    ],
+    "notes": "Coordinator audit 2026-12-08: prior PASS evidence was limited. Backup/restore templates exist but no durable auth adapter/database or actual restore drill has been implemented. Historical note: Backup/verify/restore script with SHA-256 checks and pilot RPO/RTO retention policy documented.",
+    "decision": ""
+  },
+  {
+    "id": "SV016",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md",
+      "backend/src/core/extensionPoints.ts"
+    ],
+    "notes": "Asset/model hosting requirements (range requests, SHA-256 manifests, /api/v1/assets registrar seam) specified for W08.",
+    "decision": ""
+  },
+  {
+    "id": "SV017",
+    "status": "PASS",
+    "evidence": [
+      "backend/test/core/config.test.ts",
+      "backend/test/core/coreMiddleware.test.ts",
+      "app/src/test/java/com/example/julang/rework/auth/AuthSessionManagerTest.java",
+      "docs/julang/packages/W03/TEST_EVIDENCE.md"
+    ],
+    "notes": "Verified backend startup/contract negative tests (19/19) and Android unit tests (37/37 total, 13 W03 tests) including offline/revoked/expired cases.",
+    "decision": ""
+  },
+  {
+    "id": "SV018",
+    "status": "BLOCKED",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md"
+    ],
+    "notes": "Minimum pilot prerequisites documented; exact laptop hardware/storage/thermal profile blocked until owner provides target machine specs.",
+    "decision": ""
+  },
+  {
+    "id": "SV019",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/firewalld-selinux.md",
+      "infra/fedora/FEDORA_SERVER_PLAN.md"
+    ],
+    "notes": "All infra deliverables are reviewed templates only; zero host firewall, SELinux, or router changes performed.",
+    "decision": ""
+  },
+  {
+    "id": "SV020",
+    "status": "PASS",
+    "evidence": [
+      "infra/fedora/FEDORA_SERVER_PLAN.md"
+    ],
+    "notes": "Free-first $0 pilot stack and optional future paid thresholds documented in FEDORA_SERVER_PLAN.md.",
+    "decision": ""
+  }
+]

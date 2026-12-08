@@ -1,0 +1,166 @@
+{
+  "timestamp": "2026-12-08T23:50:59.565430+07:00",
+  "base": "d9a08c577b6264882e4de116ea950ea4adda3629",
+  "contractVersion": "v1",
+  "versions": {
+    "java": "openjdk version \"25.0.3\" 2026-04-21 LTS",
+    "node": "v22.22.2",
+    "npm": "10.9.7",
+    "python": "Python 3.14.10",
+    "gitleaks": "8.30.1"
+  },
+  "checks": [
+    {
+      "name": "jvm",
+      "command": [
+        "python",
+        "feature-tools/places/test_jvm.py"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:42.177312+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/jvm.log",
+      "logSha256": "a89546a65c52c1798f56b3892ae0716659b6c19af938d3aa02026c09b254fc5f",
+      "sanitizedOutput": "JUnit version 4.13.2\n................\nTime: 0.105\n\nOK (16 tests)\n\n"
+    },
+    {
+      "name": "backend-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "backend",
+      "timestamp": "2026-12-08T23:50:43.638502+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/backend-build.log",
+      "logSha256": "3b6b6daa618d83198b143ddbb5005bc8ffc19488e1df15db7473b25370fe622c",
+      "sanitizedOutput": "\n> julang-backend@1.0.0 build\n> tsc -p tsconfig.json\n\n"
+    },
+    {
+      "name": "backend-domain",
+      "command": [
+        "node",
+        "dist/test/places/directory.test.js"
+      ],
+      "cwd": "backend",
+      "timestamp": "2026-12-08T23:50:46.941591+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/backend-domain.log",
+      "logSha256": "41f8baf3db92acc9fc57720e2b7490d34ce6b1b4c1a596c111a4415df116002a",
+      "sanitizedOutput": "TAP version 13\n# Subtest: canonical catalog preserves 16 IDs, explicit unknowns, no old ratings\nok 1 - canonical catalog preserves 16 IDs, explicit unknowns, no old ratings\n  ---\n  duration_ms: 4.294543\n  type: 'test'\n  ...\n# Subtest: durable reviews: unique per account/place, edit/delete/report and atomic aggregate\nok 2 - durable reviews: unique per account/place, edit/delete/report and atomic aggregate\n  ---\n  duration_ms: 35.043031\n  type: 'test'\n  ...\n# Subtest: failed persistence cannot mutate in-memory or acknowledged on-disk review state\nok 3 - failed persistence cannot mutate in-memory or acknowledged on-disk review state\n  ---\n  duration_ms: 7.516794\n  type: 'test'\n  ...\n# Subtest: retry after a post-rename directory sync failure retries the durability barrier\nok 4 - retry after a post-rename directory sync failure retries the durability barrier\n  ---\n  duration_ms: 2.538354\n  type: 'test'\n  ...\n# Subtest: PNG strips EXIF/text and handles each RGB/RGBA filter; rejects interlace, APNG and bombs\nok 5 - PNG strips EXIF/text and handles each RGB/RGBA filter; rejects interlace, APNG and bombs\n  ---\n  duration_ms: 19.55882\n  type: 'test'\n  ...\n# Subtest: PNG safe decode, metadata removal, thumbnail, corrupt/oversize/type rejection\nok 6 - PNG safe decode, metadata removal, thumbnail, corrupt/oversize/type rejection\n  ---\n  duration_ms: 33.333079\n  type: 'test'\n  ...\n# Subtest: media stays private pending moderation and deletes both variants; corrections never auto-merge\nok 7 - media stays private pending moderation and deletes both variants; corrections never auto-merge\n  ---\n  duration_ms: 3.607432\n  type: 'test'\n  ...\n# Subtest: pilot media storage is bounded independently of image-count and account quotas\nok 8 - pilot media storage is bounded independently of image-count and account quotas\n  ---\n  duration_ms: 2237.213418\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2370.137853\n"
+    },
+    {
+      "name": "backend-api",
+      "command": [
+        "node",
+        "dist/test/places/api.test.js"
+      ],
+      "cwd": "backend",
+      "timestamp": "2026-12-08T23:50:49.572011+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/backend-api.log",
+      "logSha256": "0e424c702013853ee234de9b5a658a09280aa0e294b70b8934991c16b11c675d",
+      "sanitizedOutput": "TAP version 13\n# Subtest: W03 auth to reviews/photos: guest denied, ownership, duplicate writes, pagination, moderation, deletion\nok 1 - W03 auth to reviews/photos: guest denied, ownership, duplicate writes, pagination, moderation, deletion\n  ---\n  duration_ms: 247.250035\n  type: 'test'\n  ...\n# Subtest: keyset pages retain all hyphen/underscore IDs\nok 2 - keyset pages retain all hyphen/underscore IDs\n  ---\n  duration_ms: 13.302683\n  type: 'test'\n  ...\n# Subtest: review keyset cursor continues after deleting the preceding row\nok 3 - review keyset cursor continues after deleting the preceding row\n  ---\n  duration_ms: 177.087983\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 446.508666\n"
+    },
+    {
+      "name": "resources",
+      "command": [
+        "python",
+        "feature-tools/discover/check_resources.py",
+        "--java-output",
+        "/tmp/julang-w05-evidence-q0zxd0p3/r"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:50.347170+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/resources.log",
+      "logSha256": "c2cca0f9a3535d15392d6d5c47af1476b7b10a0098e5c9b8bfdec3ebd92d46f6",
+      "sanitizedOutput": "PASS: W05 values/vector resources compile and link with real W01 colors/fonts, minSdk 24. Not a full APK/lint/device result.\n"
+    },
+    {
+      "name": "android-signatures",
+      "command": [
+        "python",
+        "feature-tools/places/compile_android.py",
+        "--baseline-build",
+        "/home/fedora/Cofiles/Julang Rework Project/Julang/app/build",
+        "--owned-r-java",
+        "/tmp/julang-w05-evidence-q0zxd0p3/r/R.java"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:50.538509+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/android-signatures.log",
+      "logSha256": "3e0ad71cba3a95f6e547306c1a422a6d5c363732274307c9224b7438fa991fdd",
+      "sanitizedOutput": "Compiled 15 W05 Android source files with installed Android 37 SDK; generated R included when supplied. APK/lint/device checks remain separate.\n"
+    },
+    {
+      "name": "svg",
+      "command": [
+        "python",
+        "julang-rework/tools/svg_check.py",
+        "assets/discover/illustrations"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:53.508799+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/svg.log",
+      "logSha256": "5d72adb8585fdc6f5d11c243d43f549e3cf884c64ec2f188ad58639155b86bd3",
+      "sanitizedOutput": "PASS (basic SVG check) assets/discover/illustrations/journey_dark.svg viewBox=0 0 360 180, paths=18, ids=18\nPASS (basic SVG check) assets/discover/illustrations/journey_hc_dark.svg viewBox=0 0 360 180, paths=18, ids=18\nPASS (basic SVG check) assets/discover/illustrations/journey_hc_light.svg viewBox=0 0 360 180, paths=18, ids=18\nPASS (basic SVG check) assets/discover/illustrations/journey_light.svg viewBox=0 0 360 180, paths=18, ids=18\n"
+    },
+    {
+      "name": "secrets",
+      "command": [
+        "python",
+        "feature-tools/places/scan_owned.py"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:53.555862+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/secrets.log",
+      "logSha256": "266e8173a0f0c58ea6041f97c0081398b50607fef6e56090d892392e885015dd",
+      "sanitizedOutput": "PASS app/src/main/java/com/example/julang/rework/places exit 0\nPASS app/src/test/java/com/example/julang/rework/places exit 0\nPASS fixtures/places exit 0\nPASS feature-tools/places exit 0\nPASS app/src/main/java/com/example/julang/rework/discover exit 0\nPASS app/src/test/java/com/example/julang/rework/discover exit 0\nPASS app/src/androidTest/java/com/example/julang/rework/discover exit 0\nPASS feature-tools/discover exit 0\nPASS assets/discover exit 0\nPASS app/src/main/java/com/example/julang/rework/reviews exit 0\nPASS app/src/test/java/com/example/julang/rework/reviews exit 0\nPASS backend/src/places exit 0\nPASS backend/test/places exit 0\nPASS docs/julang/packages/W05 exit 0\nPASS app/src/main/res exit 0\n"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": ".",
+      "timestamp": "2026-12-08T23:50:59.116770+07:00",
+      "exitCode": 0,
+      "status": "PASS",
+      "rawLog": "/tmp/julang-w05-evidence-q0zxd0p3/diff-check.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitizedOutput": ""
+    },
+    {
+      "name": "ownership",
+      "status": "PASS",
+      "exitCode": 0,
+      "outsideOwnedPaths": [],
+      "checkedChangedFileCount": 54
+    }
+  ],
+  "limitations": [
+    "Owned-resource link and javac signatures are not a complete APK/lint/Gradle result.",
+    "API tests dispatch real Express/W03/Node HTTP objects in-process; no network listening.",
+    "No device, screenshots, TalkBack, real ML Kit inference or Android reconnect/process-death journey was executed.",
+    "Final coordinator Gradle/full HTTP/secret-gate/device review remains required."
+  ],
+  "sourceSnapshot": {
+    "path": "docs/julang/packages/W05/SOURCE_SNAPSHOT.json",
+    "sha256": "caafc86a994eeb6a9ac7d0b8f1851669ad8ec0d77526a498ad9ff144550cf240"
+  }
+}

@@ -1,0 +1,679 @@
+[
+  {
+    "id": "D001",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Duolingo-level character-ready craft principles applied to original Julang Nusantara Canopy Craft.",
+    "decision": ""
+  },
+  {
+    "id": "D002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Studied Duolingo, Organic Maps, OsmAnd, AntennaPod, and Thunderbird patterns.",
+    "decision": ""
+  },
+  {
+    "id": "D003",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Evaluated 3 distinct directions before choosing Nusantara Canopy Craft.",
+    "decision": ""
+  },
+  {
+    "id": "D004",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTokens.java",
+      "app/src/main/res/values/rw_design_colors.xml"
+    ],
+    "notes": "Defined brand, typography, spacing, radii, and semantic component tokens.",
+    "decision": ""
+  },
+  {
+    "id": "D005",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTokens.java",
+      "app/src/test/java/com/example/julang/rework/design/DesignTokenContrastTest.java"
+    ],
+    "notes": "Locked #009353 as environmental anchor; derived #007A45 (5.37:1) and #4CE09B (11.1:1) contrast-safe actions.",
+    "decision": ""
+  },
+  {
+    "id": "D006",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangThemeResolver.java",
+      "app/src/test/java/com/example/julang/rework/design/DesignTokenContrastTest.java"
+    ],
+    "notes": "Implemented Light, Dark, High-Contrast Light, and High-Contrast Dark variants.",
+    "decision": ""
+  },
+  {
+    "id": "D007",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/res/values-night/rw_design_colors.xml",
+      "app/src/test/java/com/example/julang/rework/design/DesignTokenContrastTest.java"
+    ],
+    "notes": "Tested zero light-surface leakage into dark variants.",
+    "decision": ""
+  },
+  {
+    "id": "D008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTactileButton.java",
+      "app/src/main/java/com/example/julang/rework/design/JulangStateView.java"
+    ],
+    "notes": "Implemented tactile button, card, state, and navigation shell components.",
+    "decision": ""
+  },
+  {
+    "id": "D009",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTactileButton.java",
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java"
+    ],
+    "notes": "Pressed, selected, focused, disabled, and error/warning states with non-color-only cues.",
+    "decision": ""
+  },
+  {
+    "id": "D010",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTactileButton.java"
+    ],
+    "notes": "Meaningful tactile press travel disabled under reduced motion.",
+    "decision": ""
+  },
+  {
+    "id": "D011",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Flat surfaces with single border declaration; zero generic gradient/card piles.",
+    "decision": ""
+  },
+  {
+    "id": "D012",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java"
+    ],
+    "notes": "Native XML Views with WindowInsetsCompat system bar inset handling.",
+    "decision": ""
+  },
+  {
+    "id": "D013",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java",
+      "app/src/main/java/com/example/julang/rework/settings/SettingsAdapter.java"
+    ],
+    "notes": "Bottom-first nav + handedness-aware thumb-side control placement.",
+    "decision": ""
+  },
+  {
+    "id": "D014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java",
+      "docs/julang/packages/W01/INTEGRATION_REQUEST.md"
+    ],
+    "notes": "5 primary destinations (Peta, Jelajah, AI, Diskusi, Pengaturan) implemented in JulangBottomNavShellView.",
+    "decision": ""
+  },
+  {
+    "id": "D015",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java"
+    ],
+    "notes": "Central AI tab highlighted in shell; floating mascot shortcut belongs to W02.",
+    "decision": ""
+  },
+  {
+    "id": "D016",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "About/credits/sensor diagnostics moved cleanly into Pengaturan.",
+    "decision": ""
+  },
+  {
+    "id": "D017",
+    "status": "NOT RUN",
+    "evidence": [
+      "docs/julang/packages/W01/INTEGRATION_REQUEST.md"
+    ],
+    "notes": "Full shell back-stack/process-death persistence runs in W09 after shell integration.",
+    "decision": ""
+  },
+  {
+    "id": "D018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsAdapter.java"
+    ],
+    "notes": "All critical actions directly clickable/focusable with >=48dp targets.",
+    "decision": ""
+  },
+  {
+    "id": "D019",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/res/values/rw_design_strings.xml",
+      "app/src/main/res/values/rw_settings_strings.xml"
+    ],
+    "notes": "Original, kind Indonesian copy with recovery guidance.",
+    "decision": ""
+  },
+  {
+    "id": "D020",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangStateView.java"
+    ],
+    "notes": "Designed LOADING, EMPTY, ERROR, OFFLINE, PERMISSION_REQUIRED, STALE states.",
+    "decision": ""
+  },
+  {
+    "id": "D021",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked on host: 0 AVDs configured and no connected physical Android device for live emulator screenshots.",
+    "decision": ""
+  },
+  {
+    "id": "D022",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked on host: no emulator/device for multi-width/keyboard/font-scale runtime capture.",
+    "decision": ""
+  },
+  {
+    "id": "D023",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md",
+      "docs/julang/packages/W01/previews/icons_light.png"
+    ],
+    "notes": "Design QA rubric documented and applied to visual contact sheets.",
+    "decision": ""
+  },
+  {
+    "id": "D024",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md",
+      "docs/julang/packages/W01/previews/icons_light.png"
+    ],
+    "notes": "Icon contact sheets and palette/state previews inspected by independent reviewer; live emulator UI screenshots remain BLOCKED on host (0 AVDs).",
+    "decision": ""
+  },
+  {
+    "id": "I001",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/design/IconAssetIntegrityTest.java"
+    ],
+    "notes": "31 original VectorDrawables; zero emoji controls verified by test.",
+    "decision": ""
+  },
+  {
+    "id": "I002",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/src/nav_map_outline.svg",
+      "assets/design/icons/src/nav_map_filled.svg"
+    ],
+    "notes": "Square map icon with compass pin in outlined and filled variants.",
+    "decision": ""
+  },
+  {
+    "id": "I003",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/src/nav_discover_outline.svg",
+      "assets/design/icons/src/nav_ai_outline.svg",
+      "assets/design/icons/src/nav_community_outline.svg",
+      "assets/design/icons/src/nav_settings_outline.svg"
+    ],
+    "notes": "Binoculars, sparkling AI star, conversation forum, and 8-tooth gear created.",
+    "decision": ""
+  },
+  {
+    "id": "I004",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/manifest.json"
+    ],
+    "notes": "21 supplementary icons created across map, weather, camera, reviews, offline, privacy, diagnostics.",
+    "decision": ""
+  },
+  {
+    "id": "I005",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Studied Lucide/Tabler geometry conventions; all Julang icons generated from original paths.",
+    "decision": ""
+  },
+  {
+    "id": "I006",
+    "status": "PASS",
+    "evidence": [
+      "feature-tools/design/build_icons.py"
+    ],
+    "notes": "Standardized 24x24 viewBox, 2dp padding, 1.8 stroke, round caps/joins.",
+    "decision": ""
+  },
+  {
+    "id": "I007",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangBottomNavShellView.java"
+    ],
+    "notes": "Paired filled/outlined icons + bold label + pill background + contentDescription.",
+    "decision": ""
+  },
+  {
+    "id": "I008",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/previews/icons_light.png"
+    ],
+    "notes": "Rendered and inspected at 48dp and 24dp sizes; touch targets >=48dp separate from glyph.",
+    "decision": ""
+  },
+  {
+    "id": "I009",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/previews/icons_hc_light.png",
+      "docs/julang/packages/W01/previews/icons_hc_dark.png"
+    ],
+    "notes": "Verified legibility across Light, Dark, HC Light, and HC Dark sheets.",
+    "decision": ""
+  },
+  {
+    "id": "I010",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/src/nav_map_outline.svg",
+      "app/src/main/res/drawable/rw_design_ic_nav_map_outline.xml"
+    ],
+    "notes": "Editable SVGs, VectorDrawables, and generator script stored separately.",
+    "decision": ""
+  },
+  {
+    "id": "I011",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "All 31 SVGs passed julang-rework/tools/svg_check.py.",
+    "decision": ""
+  },
+  {
+    "id": "I012",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/previews/icons_light.png"
+    ],
+    "notes": "Automated contact sheets rendered via ImageMagick and visually inspected; 3 icons refined.",
+    "decision": ""
+  },
+  {
+    "id": "I013",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/manifest.json",
+      "app/src/main/res/values/rw_design_strings.xml"
+    ],
+    "notes": "Every icon has Indonesian semantic role and TalkBack label mapping.",
+    "decision": ""
+  },
+  {
+    "id": "I014",
+    "status": "NOT RUN",
+    "evidence": [
+      "docs/julang/packages/W01/HANDOFF.md"
+    ],
+    "notes": "Full landmark/environment illustrations belong to W02/W05/W08 (blocked on julang-color-v27.svg for mascot).",
+    "decision": ""
+  },
+  {
+    "id": "I015",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/manifest.json"
+    ],
+    "notes": "Zero proprietary assets scraped or copied.",
+    "decision": ""
+  },
+  {
+    "id": "I016",
+    "status": "PASS",
+    "evidence": [
+      "assets/design/icons/manifest.json"
+    ],
+    "notes": "Origin, generation script, license, and reviewStatus recorded per icon.",
+    "decision": ""
+  },
+  {
+    "id": "I017",
+    "status": "PASS",
+    "evidence": [
+      "feature-tools/design/build_icons.py"
+    ],
+    "notes": "Generated using julang-icon-design workflow and Python script.",
+    "decision": ""
+  },
+  {
+    "id": "I018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "Attribution/credits preserved in Settings.",
+    "decision": ""
+  },
+  {
+    "id": "AX001",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/AccessibilityEffectApplier.java"
+    ],
+    "notes": "App-specific accessibility controls drive concrete UI and motion behavior.",
+    "decision": ""
+  },
+  {
+    "id": "AX002",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W01/DESIGN_SYSTEM.md"
+    ],
+    "notes": "Studied Organic Maps, OsmAnd, AntennaPod, Thunderbird Android settings patterns.",
+    "decision": ""
+  },
+  {
+    "id": "AX003",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "All 10 grouped categories implemented in SettingsCatalog.",
+    "decision": ""
+  },
+  {
+    "id": "AX004",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsSearchFilter.java",
+      "app/src/test/java/com/example/julang/rework/settings/SettingsCatalogAndSearchTest.java"
+    ],
+    "notes": "Live Indonesian keyword search filter across grouped categories.",
+    "decision": ""
+  },
+  {
+    "id": "AX005",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangThemeResolver.java",
+      "app/src/test/java/com/example/julang/rework/design/DesignTokenContrastTest.java"
+    ],
+    "notes": "System/Light/Dark + High Contrast variants verified.",
+    "decision": ""
+  },
+  {
+    "id": "AX006",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/AccessibilityEffectApplierTest.java"
+    ],
+    "notes": "Text scaling up to 200% clamped and verified.",
+    "decision": ""
+  },
+  {
+    "id": "AX007",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/AccessibilityEffectApplierTest.java"
+    ],
+    "notes": "Minimum 48dp touch targets (56dp when largerTouchTargets enabled).",
+    "decision": ""
+  },
+  {
+    "id": "AX008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/design/DesignTokenContrastTest.java"
+    ],
+    "notes": "WCAG AA (>=4.5:1) and High Contrast (>=7.0:1) verified in unit tests.",
+    "decision": ""
+  },
+  {
+    "id": "AX009",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsAdapter.java"
+    ],
+    "notes": "Left/Right handedness reorders row primary controls to thumb side.",
+    "decision": ""
+  },
+  {
+    "id": "AX010",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "No swipe/drag/long-press-only controls in W01 UI; live device gesture testing blocked on AVD.",
+    "decision": ""
+  },
+  {
+    "id": "AX011",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "ViewCompat.setAccessibilityHeading & contentDescriptions added; live TalkBack check blocked on AVD.",
+    "decision": ""
+  },
+  {
+    "id": "AX012",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Visible focus rings added in JulangTactileButton; live Switch Access/D-pad check blocked on AVD.",
+    "decision": ""
+  },
+  {
+    "id": "AX013",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "State views render clear text; live screen-reader announcement check blocked on AVD.",
+    "decision": ""
+  },
+  {
+    "id": "AX014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "Reduced motion, decorative animation, mascot floating, and proactive snippet toggles implemented.",
+    "decision": ""
+  },
+  {
+    "id": "AX015",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/AccessibilityEffectApplierTest.java"
+    ],
+    "notes": "Respects system ANIMATOR_DURATION_SCALE = 0 combined with app override.",
+    "decision": ""
+  },
+  {
+    "id": "AX016",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangTactileButton.java"
+    ],
+    "notes": "Sound and haptics toggles gate feedback with visual state intact.",
+    "decision": ""
+  },
+  {
+    "id": "AX017",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/design/JulangStateView.java"
+    ],
+    "notes": "Icons, labels, and borders ensure non-color-only state cues.",
+    "decision": ""
+  },
+  {
+    "id": "AX018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "Simplified map style preference exposed cleanly for W04 consumption.",
+    "decision": ""
+  },
+  {
+    "id": "AX019",
+    "status": "NOT RUN",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "RouteAudioMode preference stored in W01; TTS playback implemented by W04 navigation.",
+    "decision": ""
+  },
+  {
+    "id": "AX020",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsFragment.java"
+    ],
+    "notes": "Plain Indonesian errors and reset confirmation dialog implemented.",
+    "decision": ""
+  },
+  {
+    "id": "AX021",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/AccessibilityEffectApplierTest.java"
+    ],
+    "notes": "Compact density adjusts padding while strictly clamping touch targets >=48dp.",
+    "decision": ""
+  },
+  {
+    "id": "AX022",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/JulangPreferencesStoreTest.java"
+    ],
+    "notes": "Device vs account scope, schema v1, and reset verified.",
+    "decision": ""
+  },
+  {
+    "id": "AX023",
+    "status": "PASS",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/settings/SettingsCatalogAndSearchTest.java"
+    ],
+    "notes": "Tested that unconnected slots stay STATUS_ONLY with zero fake toggles.",
+    "decision": ""
+  },
+  {
+    "id": "AX024",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SystemDiagnosticsAdapter.java"
+    ],
+    "notes": "Real Android location/camera permission summary and App Settings launcher.",
+    "decision": ""
+  },
+  {
+    "id": "AX025",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "Wi-Fi-only download preference active; W08 offline pack slot ready via SettingsAdapterRegistry.",
+    "decision": ""
+  },
+  {
+    "id": "AX026",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsCatalog.java"
+    ],
+    "notes": "Account-scoped Remote AI consent active; W07 local model slot ready via SettingsAdapterRegistry.",
+    "decision": ""
+  },
+  {
+    "id": "AX027",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SystemDiagnosticsAdapter.java"
+    ],
+    "notes": "Sensor hardware diagnostics and credits/attribution viewer implemented.",
+    "decision": ""
+  },
+  {
+    "id": "AX028",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked on host: no emulator/device for narrow/large/keyboard/text-clipping runtime capture.",
+    "decision": ""
+  },
+  {
+    "id": "AX029",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked on host: manual TalkBack/Switch Access and one-handed device checks require AVD or hardware.",
+    "decision": ""
+  },
+  {
+    "id": "AX030",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W01/TEST_EVIDENCE.md"
+    ],
+    "notes": "Blocked: external user accessibility feedback not available in automated environment.",
+    "decision": ""
+  },
+  {
+    "id": "AX031",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/settings/SettingsFragment.java"
+    ],
+    "notes": "Grouped, searchable, kind Indonesian Settings UI.",
+    "decision": ""
+  }
+]

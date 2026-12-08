@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="sharedpref" path="rw_auth_secure_tokens.xml" />
+        <exclude domain="sharedpref" path="rw_auth_accounts.xml" />
         <exclude
             domain="sharedpref"
             path="julang_prefs.xml" />
@@ -9,6 +11,8 @@
             path="julang_chat.db" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="sharedpref" path="rw_auth_secure_tokens.xml" />
+        <exclude domain="sharedpref" path="rw_auth_accounts.xml" />
         <exclude
             domain="sharedpref"
             path="julang_prefs.xml" />

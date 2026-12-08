@@ -1,0 +1,146 @@
+{
+  "skills_cli_version": "1.10.1",
+  "cli_integrity": "sha512-1MeCSbmkj2h67upAOckv0Wvo22hjnghhJGp7NeBWkmWe0+1Pmmat5apbNd+RfmzpJZHMyD00Ztk+YojglGS6bQ==",
+  "repositories": [
+    {
+      "repo": "obra/superpowers",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "license": "MIT",
+      "skills": [
+        "brainstorming",
+        "writing-plans",
+        "executing-plans",
+        "test-driven-development",
+        "systematic-debugging",
+        "requesting-code-review",
+        "receiving-code-review",
+        "verification-before-completion",
+        "using-git-worktrees"
+      ],
+      "notes": "MIT License verified. Hooks/scripts excluded; pure markdown workflow skills selected."
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "license": "MIT",
+      "skills": [
+        "ponytail",
+        "ponytail-audit",
+        "ponytail-review"
+      ],
+      "notes": "MIT License verified. No symlinks. Hooks excluded; simplification/review skills selected."
+    },
+    {
+      "repo": "pbakaus/impeccable",
+      "commit": "9196bd73e0dd7c6b949ace432922ed1fbc1236e8",
+      "license": "Apache-2.0",
+      "skills": [
+        "impeccable"
+      ],
+      "notes": "Apache-2.0 License verified. No symlinks. Do NOT execute external binary launcher; use SKILL.md & reference markdown directly."
+    },
+    {
+      "repo": "emilkowalski/skills",
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "license": "MIT",
+      "skills": [
+        "*"
+      ],
+      "notes": "MIT License verified. 0 scripts/hooks, 0 symlinks. All 21 reviewed skills selected per [T005]."
+    },
+    {
+      "repo": "android/skills",
+      "commit": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
+      "license": "Apache-2.0",
+      "skills": [
+        "edge-to-edge",
+        "android-intent-security",
+        "android-permissions-security",
+        "camerax",
+        "agp-9-upgrade",
+        "testing-setup",
+        "anr-audit-and-fix",
+        "play-policy-insights",
+        "restore-credentials"
+      ],
+      "notes": "Apache-2.0 License verified. No symlinks. Java/XML/Compose-free Android platform skills selected (excluded Compose-only skills)."
+    },
+    {
+      "repo": "trailofbits/skills",
+      "commit": "149d7b21f4067765b82e67029730b42d228ef4b4",
+      "license": "CC-BY-SA-4.0",
+      "skills": [
+        "differential-review",
+        "sharp-edges",
+        "spec-to-code-compliance",
+        "supply-chain-risk-auditor",
+        "static-analysis"
+      ],
+      "notes": "CC-BY-SA-4.0 License verified. Contains 2 symlinks in plugins/modern-python/hooks/shims/{pip3,python3}; requires manual non-symlink markdown-only review per skills.py."
+    },
+    {
+      "repo": "LottieFiles/motion-design-skill",
+      "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+      "license": "MIT",
+      "skills": [
+        "motion-design"
+      ],
+      "notes": "MIT License verified. 0 scripts/hooks, 0 symlinks."
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "license": "MIT",
+      "skills": [
+        "accessibility-engineering",
+        "api-and-interface-design",
+        "code-review-and-quality",
+        "code-simplification",
+        "debugging-and-error-recovery",
+        "documentation-and-adrs",
+        "frontend-ui-engineering",
+        "incremental-implementation",
+        "planning-and-task-breakdown",
+        "security-and-hardening",
+        "test-driven-development"
+      ],
+      "notes": "MIT License verified. Contains 1 symlink .opencode/skills -> ../skills; requires manual non-symlink markdown-only review per skills.py."
+    },
+    {
+      "repo": "JuliusBrussee/caveman",
+      "commit": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+      "license": "Apache-2.0",
+      "skills": [
+        "caveman",
+        "caveman-review",
+        "safe-refactor",
+        "verify-and-stop"
+      ],
+      "notes": "Apache-2.0 License verified. No symlinks. Hooks/binaries excluded; concise-communication SKILL.md only per [T010]."
+    },
+    {
+      "repo": "blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "license": "MIT",
+      "skills": [
+        "humanizer"
+      ],
+      "notes": "MIT License verified (Copyright 2025 Siqi Chen). 0 symlinks. Pure markdown SKILL.md v4.0.0; used for natural Indonesian UI copy/docs only per [T011]-[T012]."
+    }
+  ],
+  "local_skills": [
+    "julang-accessibility-audit",
+    "julang-ai-evaluation",
+    "julang-asset-pipeline",
+    "julang-backend-contracts",
+    "julang-documentation-lookup",
+    "julang-icon-design",
+    "julang-map-engineering",
+    "julang-mascot-rigging",
+    "julang-regression-review",
+    "julang-release-readiness",
+    "julang-security-gates",
+    "julang-visual-qa"
+  ],
+  "installed_count": 76
+}

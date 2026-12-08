@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "packId": "borobudur_3d_pack",
+      "assetId": "asset_borobudur_3d_v1",
+      "placeId": "borobudur",
+      "title": "Candi Borobudur \u00b7 Paket Adegan 3D",
+      "summary": "4 sudut pandang prarender (Utara, Timur, Selatan, Barat) + 8 titik cerita interaktif.",
+      "version": "1.0.0",
+      "minAppVersionCode": 1,
+      "sha256": "c40ea9f244febbc4887eb4ef45c9e9e4192f15de85c25ad00e228364fd19fc39",
+      "byteSize": 61250,
+      "license": "CC-BY-4.0 (Julang Original Reconstruction)",
+      "attribution": "Julang Cultural Studio \u00b7 Rekonstruksi Ilustratif",
+      "updatedAtIso": "2026-12-09T00:00:00Z",
+      "classification": "ILLUSTRATIVE_3D_RECONSTRUCTION",
+      "downloadPath": "/api/v1/assets/packs/borobudur_3d_pack/download",
+      "fileName": "borobudur_v1.pack.zip"
+    }
+  ]
+}

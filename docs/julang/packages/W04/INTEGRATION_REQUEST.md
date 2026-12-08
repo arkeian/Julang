@@ -1,0 +1,13 @@
+# Shared change request — W04 Map, Navigation, Sensors & Weather Integration
+
+- **Package and requirement IDs**: W04 (`[MAP001]`–`[MAP026]`, `[WTH001]`–`[WTH014]`)
+- **Exact shared paths and proposed patch**:
+  1. `app/src/main/java/com/example/julang/MainActivity.java`: Register `ReworkMapFragment` under `ReworkTab.MAP` via `FeatureRegistry.registerFeature(ReworkTab.MAP, "W04", "Peta & Navigasi", link -> ReworkMapFragment.newInstance(link != null ? link.toUriString() : null, true))` and provide a navigation route to `ReworkWeatherFragment` from the map weather pill, Discover place detail, and Settings when W09 switches from the legacy `MapFragment`/`WeatherFragment` shell.
+  2. `app/src/main/java/com/example/julang/rework/settings/SettingsFragment.java`: Register `new WeatherSettingsAdapter()` into `SettingsAdapterRegistry.AdapterSlot.WEATHER_PROVIDER` (`adapters.register(SettingsAdapterRegistry.AdapterSlot.WEATHER_PROVIDER, new WeatherSettingsAdapter())`) so the Weather provider row in Settings switches from `Menunggu integrasi W04` (`STATUS_ONLY`) to active actionable summary (`Aktif`).
+  3. Future W05/W08 wiring (W09 integration): inject W05 canonical `PlaceCatalogSource` and W08 `LandmarkModeCoordinator.AssetPackLookup` into `ReworkMapFragment` when W05 and W08 packages land.
+- **Why existing contract/seam cannot support it**: `MainActivity.java` and `SettingsFragment.java` are outside W04's owned paths in `contracts/packages.json` (`rework/settings/**` belongs to W01; `MainActivity.java` is shared shell owned by W00/W09).
+- **Compatibility / consumers affected**: Existing legacy `MapFragment`, `WeatherFragment`, `RouteService`, `WeatherRepository`, `CultureRepository`, and `SensorHub` remain intact and unmodified; zero breaking changes to legacy or W01 flows.
+- **Security, accessibility, build and performance effects**: Uses existing `app/build.gradle.kts` dependencies (`MapLibre 13.7.1`, `Gson 2.13.2`, `Play Services Location 21.4.0`), foreground-only sensor lifecycle (`onStart`/`onStop`), 2-decimal coordinate privacy rounding (`~1.1 km`) for weather requests, and `https://` URI validation for BMKG warnings. Zero new manifest permissions or Gradle dependencies requested.
+- **Test / migration / rollback**: Weather cache uses separate `rw_weather_cache` keys (`wth_<lat>_<lng>_*`) alongside legacy `WeatherRepository`; rollback cleanly reverts the `FeatureRegistry` / `SettingsAdapterRegistry` registration lines.
+- **Coordinator decision and resulting commit**: Pending coordinator verification & W09 whole-shell wiring.
+- **Affected reviews to invalidate**: None until applied on integration branch.

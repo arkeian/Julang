@@ -1,0 +1,10 @@
+{
+  "node": "v22.22.2",
+  "records": 5000,
+  "bodyLength": 3895,
+  "buildMs": 1700.070958,
+  "queryMedianMs": 32.27039599999989,
+  "queryP95Ms": 33.78402099999994,
+  "capacityRefused": true,
+  "scope": "in-memory synchronous domain only; 5000 record pilot cap; no HTTP, disk load or Android claims"
+}

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_weather_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rw_design_canvas"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/rw_design_space_lg">
+
+        <LinearLayout
+            android:id="@+id/rw_weather_header_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/rw_weather_header_text_col"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/rw_weather_title_tv"
+                    style="@style/RwDesign_TextDisplay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/rw_weather_title" />
+
+                <TextView
+                    android:id="@+id/rw_weather_subtitle_tv"
+                    style="@style/RwDesign_TextCaption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/rw_design_space_xs"
+                    android:text="@string/rw_weather_subtitle" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/rw_weather_refresh_btn"
+                android:layout_width="@dimen/rw_design_touch_target_min"
+                android:layout_height="@dimen/rw_design_touch_target_min"
+                android:background="@drawable/rw_design_bg_card"
+                android:contentDescription="@string/rw_weather_refresh_cd"
+                android:src="@drawable/rw_design_ic_reset" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rw_weather_location_label_tv"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:text="@string/rw_weather_location_label" />
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/rw_weather_location_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_xs"
+            android:background="@drawable/rw_design_bg_card"
+            android:hint="@string/rw_weather_location_hint"
+            android:inputType="none"
+            android:minHeight="@dimen/rw_design_touch_target_min"
+            android:paddingHorizontal="@dimen/rw_design_space_md"
+            android:paddingVertical="@dimen/rw_design_space_sm"
+            android:textSize="15sp" />
+
+        <com.example.julang.rework.design.JulangStateView
+            android:id="@+id/rw_weather_state_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:visibility="gone" />
+
+        <!-- Official BMKG Warning Banner ([WTH002], [WTH006], [WTH011]) -->
+        <LinearLayout
+            android:id="@+id/rw_weather_warning_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_md"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/rw_weather_warning_icon"
+                    android:layout_width="@dimen/rw_design_icon_size"
+                    android:layout_height="@dimen/rw_design_icon_size"
+                    android:layout_marginEnd="@dimen/rw_design_space_sm"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/rw_design_ic_warning" />
+
+                <TextView
+                    android:id="@+id/rw_weather_warning_title_tv"
+                    style="@style/RwDesign_TextHeading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/rw_weather_warning_heading" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rw_weather_warning_body_tv"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs" />
+
+            <com.example.julang.rework.design.JulangTactileButton
+                android:id="@+id/rw_weather_warning_link_btn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm" />
+        </LinearLayout>
+
+        <!-- Current Observation Card ([WTH002], [WTH003], [WTH007]) -->
+        <LinearLayout
+            android:id="@+id/rw_weather_observation_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_lg">
+
+            <TextView
+                android:id="@+id/rw_weather_obs_heading_tv"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rw_weather_observation_heading" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/rw_weather_condition_icon"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="@dimen/rw_design_space_md"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/rw_design_ic_weather" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rw_weather_temp_tv"
+                        style="@style/RwDesign_TextDisplay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/rw_weather_temp_placeholder" />
+
+                    <TextView
+                        android:id="@+id/rw_weather_condition_tv"
+                        style="@style/RwDesign_TextHeading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rw_weather_staleness_tv"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_sm" />
+
+            <TextView
+                android:id="@+id/rw_weather_metrics_tv"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs"
+                android:text="@string/rw_weather_meta_placeholder" />
+        </LinearLayout>
+
+        <!-- Travel Guidance & Non-Guarantee Disclaimer ([WTH006]) -->
+        <LinearLayout
+            android:id="@+id/rw_weather_guidance_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_md"
+            android:background="@drawable/rw_design_bg_card"
+            android:orientation="vertical"
+            android:padding="@dimen/rw_design_space_md">
+
+            <TextView
+                android:id="@+id/rw_weather_guidance_heading_tv"
+                style="@style/RwDesign_TextHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rw_weather_guidance_heading" />
+
+            <TextView
+                android:id="@+id/rw_weather_guidance_body_tv"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/rw_design_space_xs" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rw_weather_hourly_heading_tv"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_lg"
+            android:text="@string/rw_weather_hourly_heading" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rw_weather_hourly_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_sm" />
+
+        <TextView
+            android:id="@+id/rw_weather_daily_heading_tv"
+            style="@style/RwDesign_TextHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_lg"
+            android:text="@string/rw_weather_daily_heading" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rw_weather_daily_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_sm"
+            android:nestedScrollingEnabled="false" />
+
+        <TextView
+            android:id="@+id/rw_weather_attribution_tv"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/rw_design_space_lg"
+            android:text="@string/rw_weather_attribution" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
