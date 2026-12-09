@@ -121,7 +121,6 @@ public class SettingsFragment extends Fragment implements
     @Override
     public void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
         if (isAdded()) {
-            AccessibilityEffectApplier.applyAppThemeMode(snapshot);
             render(snapshot);
         }
     }

@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -133,6 +134,8 @@ public class MainActivity extends AppCompatActivity implements
     private ReworkTab activeTab = ReworkTab.MAP;
     private boolean keyboardVisible;
     private boolean forceFullOverlay = false;
+    private PreferencesContract.ThemeMode lastThemeMode;
+    private DesignTokenContract.ThemeVariant lastThemeVariant;
 
     private SensorHub legacySensorHub;
     private AiCultureService legacyAiService;
@@ -213,7 +216,10 @@ public class MainActivity extends AppCompatActivity implements
     private void initServices() {
         JulangApplication app = (JulangApplication) getApplication();
         preferencesStore = app.getPreferencesStore();
-        AccessibilityEffectApplier.applyAppThemeMode(preferencesStore.snapshot());
+        PreferencesContract.PreferencesSnapshot initialPrefs = preferencesStore.snapshot();
+        lastThemeMode = initialPrefs.themeMode;
+        lastThemeVariant = JulangThemeResolver.resolve(this, initialPrefs).variant;
+        AccessibilityEffectApplier.applyAppThemeMode(initialPrefs);
         endpointConfig = app.getEndpointConfig();
         sessionManager = app.getSessionManager();
         placeRepository = app.getPlaceRepositoryIfLoaded();
@@ -306,11 +312,95 @@ public class MainActivity extends AppCompatActivity implements
     @Override
     public void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
         mainHandler.post(() -> {
-            if (!isDestroyed()) {
-                AccessibilityEffectApplier.applyAppThemeMode(snapshot);
-                applyShellTheme(snapshot);
+            if (isDestroyed()) {
+                return;
+            }
+            DesignTokenContract.ThemeVariant variant =
+                    JulangThemeResolver.resolve(this, snapshot).variant;
+            boolean themeChanged = snapshot.themeMode != lastThemeMode
+                    || variant != lastThemeVariant;
+            lastThemeMode = snapshot.themeMode;
+            lastThemeVariant = variant;
+            AccessibilityEffectApplier.applyAppThemeMode(snapshot);
+            applyShellTheme(snapshot);
+            if (themeChanged) {
+                refreshThemeAwareFragments(snapshot);
+                dropHiddenPrimaryFragmentsForTheme();
             }
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (preferencesStore == null || bottomNav == null || isDestroyed()) {
+            return;
+        }
+        PreferencesContract.PreferencesSnapshot snapshot = preferencesStore.snapshot();
+        DesignTokenContract.ThemeVariant variant =
+                JulangThemeResolver.resolve(this, snapshot).variant;
+        boolean themeChanged = variant != lastThemeVariant;
+        lastThemeVariant = variant;
+        lastThemeMode = snapshot.themeMode;
+        applyShellTheme(snapshot);
+        if (themeChanged) {
+            refreshThemeAwareFragments(snapshot);
+            mainHandler.post(() -> {
+                if (isDestroyed()) {
+                    return;
+                }
+                Fragment active = getSupportFragmentManager()
+                        .findFragmentByTag(primaryTag(activeTab));
+                if (active != null
+                        && !active.isHidden()
+                        && !(active instanceof PreferencesContract.PreferenceObserver)) {
+                    recreateActivePrimaryTab();
+                }
+                dropHiddenPrimaryFragmentsForTheme();
+            });
+        }
+    }
+
+    private void refreshThemeAwareFragments(PreferencesContract.PreferencesSnapshot snapshot) {
+        for (Fragment fragment : new ArrayList<>(getSupportFragmentManager().getFragments())) {
+            if (fragment instanceof PreferencesContract.PreferenceObserver) {
+                ((PreferencesContract.PreferenceObserver) fragment)
+                        .onPreferencesChanged(snapshot);
+            }
+        }
+    }
+
+    private void recreateActivePrimaryTab() {
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment existing = fm.findFragmentByTag(primaryTag(activeTab));
+        if (existing == null) {
+            return;
+        }
+        FragmentTransaction tx = fm.beginTransaction();
+        tx.remove(existing);
+        Fragment created = instantiatePrimaryTab(activeTab);
+        tx.add(R.id.fragment_container, created, primaryTag(activeTab));
+        tx.setMaxLifecycle(created, Lifecycle.State.RESUMED);
+        tx.commitNowAllowingStateLoss();
+    }
+
+    private void dropHiddenPrimaryFragmentsForTheme() {
+        FragmentManager fm = getSupportFragmentManager();
+        FragmentTransaction tx = fm.beginTransaction();
+        boolean changed = false;
+        for (ReworkTab tab : ReworkTab.values()) {
+            if (tab == activeTab) {
+                continue;
+            }
+            Fragment fragment = fm.findFragmentByTag(primaryTag(tab));
+            if (fragment != null) {
+                tx.remove(fragment);
+                changed = true;
+            }
+        }
+        if (changed) {
+            tx.commitNowAllowingStateLoss();
+        }
     }
 
     private void applyShellTheme(PreferencesContract.PreferencesSnapshot snap) {

@@ -10,12 +10,15 @@ Cakupan: `[MAP004]`, `[MAP006]`, `[MAP008]`, `[MAP010]`, `[MAP013]`, `[MAP014]`,
 | **MapLibre Native Android** | `org.maplibre.gl:android-sdk-opengl:13.7.1` | BSD-2-Clause (tanpa API key berbayar / tanpa ketergantungan Google Maps SDK) | Dipertahankan di UI bawah peta | Jika gaya daring gagal dimuat, tetap tampilkan daftar tempat & kontrol aksesibel (`[MAP003]`) |
 | **OpenFreeMap** | `https://tiles.openfreemap.org/styles/liberty` (terang/kontras) & `.../dark` (gelap) | Layanan ubin vektor publik gratis tanpa API key; hindari unduhan massal/scraping tile | `© OpenStreetMap contributors · OpenFreeMap` | Mode peta disederhanakan (`simplifiedMapStyle`) mengurangi lapisan dekoratif; daftar destinasi lokal tetap tersedia luring |
 | **OpenStreetMap (OSM)** | Data dasar OpenFreeMap & OSRM | ODbL 1.0 (Open Data Commons Open Database License) | `© OpenStreetMap contributors` wajib selalu terlihat di setiap status peta | Teks atribusi terpisah dari kontrol bawah agar tidak tertutup tombol atau lembar |
+| **EOX Terrain Light** | `https://tiles.maps.eox.at/wmts/1.0.0/terrain-light_3857/default/g/{z}/{y}/{x}.jpg` | Data OSM dan sumber lain, rendering EOX; atribusi wajib | `© OpenStreetMap contributors · EOX` | Mode raster opsional; jika ubin gagal dimuat, pengguna tetap dapat kembali ke Peta Standar |
+| **Esri World Imagery (Satelit Hybrid)** | `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}` | Citra satelit Esri/Maxar; atribusi wajib | `Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community` | Mode Satelit Hybrid memakai label/jalan OpenFreeMap di atas citra; kembali ke Peta Standar bila tidak tersedia |
 
 ## 2. Pencarian Tempat & Geocoding (`[MAP009]`, `[MAP010]`, `[MAP011]`)
 
 - **Kebijakan Nominatim Publik (`[MAP010]`)**: Nominatim publik (`nominatim.openstreetmap.org`) **melarang** *keystroke-by-keystroke autocomplete*, permintaan massal, dan penggunaan tanpa `User-Agent` yang valid (batas keras maks 1 permintaan/detik untuk geocoding langsung sesekali). Oleh karena itu, **Julang W04 TIDAK memanggil Nominatim publik untuk pencarian ketik langsung**.
 - **Implementasi Patuh**: `CanonicalPlaceSearchEngine` mencari secara lokal di atas sumber `PlaceCatalogSource` berbasis kontrak kanonis `PlaceRef` (`LegacyCulturePlaceAdapter` dari `assets/culture_places.json` dan/atau direktori W05 saat terintegrasi). Tidak ada direktori tempat persisten duplikat (`[MAP011]`).
-- **Opsi Masa Depan**: Jika pencarian alamat penuh diperlukan di W09+, gunakan layanan self-hosted (Photon/Pelias) atau backend proxy tercache dengan batas laju eksplisit.
+- **Pencarian Lokasi Eksplisit**: `LocationSearchService` hanya memanggil Nominatim setelah pengguna menekan tombol cari (bukan autocomplete per ketikan), memakai `User-Agent` aplikasi, jarak minimal 1,1 detik antarpanggilan, cache per kueri, dan atribusi OSM tetap terlihat. Hasil lokal tetap tampil lebih dahulu dan pencarian daring gagal dengan pesan luring yang jelas.
+- **Opsi Masa Depan**: Jika pencarian alamat penuh diperlukan dalam skala besar di W09+, gunakan layanan self-hosted (Photon/Pelias) atau backend proxy tercache dengan batas laju eksplisit.
 
 ## 3. Routing & Navigasi (`[MAP012]`, `[MAP013]`, `[MAP014]`)
 

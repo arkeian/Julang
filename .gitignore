@@ -30,6 +30,13 @@ render.experimental.xml
 *.p12
 *.pem
 *.key
+*.bks
+*.jceks
+*.pfx
+*.p8
+*.der
+*.crt
+*.jwk
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
@@ -39,14 +46,49 @@ google-services.json
 local.properties
 **/local.properties
 keystore.properties
+signing.properties
+release.properties
 secrets.properties
 api-keys.properties
 apikey.properties
 .env
 .env.*
 *.secret
+*.credentials
+*.credential
+*.token
 serviceAccountKey.json
+service-account.json
+service-account*.json
+service_account*.json
 firebase-admin.json
+firebase-adminsdk*.json
+application_default_credentials.json
+credentials.json
+client_secret*.json
+
+# SSH / signing credentials
+.ssh/
+id_rsa*
+id_ed25519*
+*.csr
+
+# Local databases and captured traffic / backups that may contain credentials
+*.db
+*.sqlite
+*.sqlite3
+*.har
+*.pcap
+*.pcapng
+*.bak
+*.old
+*.orig
+*.rej
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
 
 # Screenshots / local dumps
 screenshots/

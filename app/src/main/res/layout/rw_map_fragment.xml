@@ -205,6 +205,15 @@
                 android:orientation="vertical">
 
                 <ImageButton
+                    android:id="@+id/rw_map_btn_style"
+                    android:layout_width="@dimen/rw_design_touch_target_min"
+                    android:layout_height="@dimen/rw_design_touch_target_min"
+                    android:layout_marginBottom="@dimen/rw_design_space_xs"
+                    android:contentDescription="@string/rw_map_style_cd"
+                    android:elevation="4dp"
+                    android:src="@drawable/rw_design_ic_nav_map_outline" />
+
+                <ImageButton
                     android:id="@+id/rw_map_btn_mode"
                     android:layout_width="@dimen/rw_design_touch_target_min"
                     android:layout_height="@dimen/rw_design_touch_target_min"

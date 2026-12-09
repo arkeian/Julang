@@ -128,6 +128,20 @@ public class MapStyleAndSearchTest {
     }
 
     @Test
+    public void mapBaseModesExposeStableKeysAndRasterTiles() {
+        assertFalse(MapBaseMode.STANDARD.isRasterBase());
+        assertNull(MapBaseMode.STANDARD.tileUrlTemplate);
+        assertTrue(MapBaseMode.TERRAIN.isRasterBase());
+        assertTrue(MapBaseMode.TERRAIN.tileUrlTemplate.contains("terrain-light"));
+        assertTrue(MapBaseMode.SATELLITE_HYBRID.isRasterBase());
+        assertTrue(MapBaseMode.SATELLITE_HYBRID.tileUrlTemplate.contains("World_Imagery"));
+        assertTrue(MapBaseMode.SATELLITE_HYBRID.maxTileZoom() >= 18);
+        assertEquals(MapBaseMode.SATELLITE_HYBRID,
+                MapBaseMode.fromKey("satellite_hybrid"));
+        assertEquals(MapBaseMode.STANDARD, MapBaseMode.fromKey("unknown"));
+    }
+
+    @Test
     public void landmarkModeCoordinatorReturnsEmptyFallbackWhenPackAbsent() {
         PlaceRef prambanan = SyntheticFixtures.prambananPlace();
         LandmarkModeCoordinator noPackCoordinator =

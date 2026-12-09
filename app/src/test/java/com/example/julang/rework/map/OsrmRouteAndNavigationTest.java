@@ -96,6 +96,22 @@ public class OsrmRouteAndNavigationTest {
     }
 
     @Test
+    public void buildsUrlForMoreThanTwoRouteLocations() {
+        List<RouteRef.LatLngPoint> points = Arrays.asList(
+                new RouteRef.LatLngPoint(-7.7956, 110.3695),
+                new RouteRef.LatLngPoint(-7.7520, 110.4915),
+                new RouteRef.LatLngPoint(-7.6079, 110.2038),
+                new RouteRef.LatLngPoint(-7.8053, 110.3642));
+
+        String url = RoutePlannerService.buildRequestUrl(
+                RouteRef.Profile.CAR, points, false);
+        assertTrue(url.contains("110.369500,-7.795600"));
+        assertTrue(url.contains("110.491500,-7.752000;110.203800,-7.607900;"
+                + "110.364200,-7.805300"));
+        assertFalse(url.contains("alternatives="));
+    }
+
+    @Test
     public void navigationControllerEnforcesMascotSuppressionOffRouteAndAudioGating() throws Exception {
         String carJson = readFixture("osrm_car_jogja_prambanan.json");
         RouteRef route = OsrmRouteParser.parse(
