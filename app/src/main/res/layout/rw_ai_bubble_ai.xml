@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    android:gravity="top|start"
+    android:orientation="horizontal"
+    android:paddingEnd="28dp">
+
+    <FrameLayout
+        android:id="@+id/rw_ai_avatar_badge"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="10dp">
+
+        <com.example.julang.rework.mascot.JulangMascotView
+            android:id="@+id/rw_ai_bubble_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/rw_ai_bot_bubble"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/rw_ai_turn_classification_badge"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.04"
+            android:textAllCaps="true" />
+
+        <TextView
+            android:id="@+id/rw_ai_turn_answer_tv"
+            style="@style/RwDesign_TextBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="3dp" />
+
+        <TextView
+            android:id="@+id/rw_ai_turn_injection_tv"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/rw_ai_injection_notice"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/rw_ai_turn_limits_tv"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:id="@+id/rw_ai_turn_draft_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/rw_ai_turn_draft_note"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rw_ai_draft_banner" />
+
+            <TextView
+                android:id="@+id/rw_ai_turn_draft_preview"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="8dp" />
+
+            <com.example.julang.rework.design.JulangTactileButton
+                android:id="@+id/rw_ai_turn_draft_btn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rw_ai_turn_sources_heading"
+            style="@style/RwDesign_TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/rw_ai_turn_sources_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical" />
+    </LinearLayout>
+</LinearLayout>

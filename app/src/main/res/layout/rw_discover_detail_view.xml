@@ -22,68 +22,53 @@
         android:layout_marginBottom="14dp"
         android:background="@drawable/rw_discover_card_bg"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="16dp">
+
+        <ImageView
+            android:id="@+id/rw_discover_detail_thumb"
+            android:layout_width="match_parent"
+            android:layout_height="196dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/rw_discover_search_bg"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/photo_borobudur" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/rw_discover_detail_thumb"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginEnd="12dp"
-                android:background="@drawable/rw_discover_search_bg"
-                android:importantForAccessibility="no"
-                android:padding="2dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/rw_discover_thumb_candi" />
+            <TextView
+                android:id="@+id/rw_discover_detail_badge"
+                style="@style/RwDesign_TextCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.05"
+                android:textAllCaps="true" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/rw_discover_detail_region"
+                style="@style/RwDesign_TextCaption"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/rw_discover_detail_badge"
-                        style="@style/RwDesign_TextCaption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="3dp" />
-
-                    <TextView
-                        android:id="@+id/rw_discover_detail_region"
-                        style="@style/RwDesign_TextCaption"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="sans-serif"
-                        android:textColor="@color/rw_design_ink_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/rw_discover_detail_title"
-                    style="@style/RwDesign_TextDisplay"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/quicksand_bold"
-                    android:textColor="@color/rw_design_ink" />
-            </LinearLayout>
+                android:fontFamily="sans-serif"
+                android:textColor="@color/rw_design_ink_muted" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/rw_discover_detail_title"
+            style="@style/RwDesign_TextDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="@font/quicksand_bold"
+            android:textColor="@color/rw_design_ink" />
 
         <TextView
             android:id="@+id/rw_discover_detail_story"

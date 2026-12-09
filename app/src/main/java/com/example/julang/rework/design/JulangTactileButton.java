@@ -54,6 +54,7 @@ public class JulangTactileButton extends FrameLayout {
     private Style buttonStyle = Style.PRIMARY;
     private ButtonState buttonState = ButtonState.IDLE;
     @DrawableRes private int leadingIconRes = 0;
+    private boolean preserveIconTint = false;
     private JulangTokens tokens = JulangTokens.forVariant(
             com.example.julang.rework.core.contracts.DesignTokenContract.ThemeVariant.LIGHT);
     private boolean reducedMotion;
@@ -126,7 +127,12 @@ public class JulangTactileButton extends FrameLayout {
     }
 
     public void setLeadingIcon(@DrawableRes int iconRes) {
+        setLeadingIcon(iconRes, false);
+    }
+
+    public void setLeadingIcon(@DrawableRes int iconRes, boolean preserveOriginalColors) {
         this.leadingIconRes = iconRes;
+        this.preserveIconTint = preserveOriginalColors;
         renderStateViews();
         renderBackground(false);
     }
@@ -288,7 +294,11 @@ public class JulangTactileButton extends FrameLayout {
         layered.setLayerInset(1, 0, animatePress ? dp(2) : 0, 0, lip);
         setBackground(layered);
         labelView.setTextColor(textColor);
-        iconView.setColorFilter(textColor);
+        if (preserveIconTint && buttonState == ButtonState.IDLE) {
+            iconView.clearColorFilter();
+        } else {
+            iconView.setColorFilter(textColor);
+        }
         progressBar.setIndeterminateTintList(ColorStateList.valueOf(textColor));
     }
 

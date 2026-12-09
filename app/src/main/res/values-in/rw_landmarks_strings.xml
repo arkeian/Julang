@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_landmarks_back">Kembali</string>
+    <string name="rw_landmarks_mode_note">Mode Lanskap 3D · Terpisah dari peta 2D</string>
+    <string name="rw_landmarks_reconstruction_badge">Model 3D Situs Budaya</string>
+    <string name="rw_landmarks_prev_view">Sudut sebelumnya</string>
+    <string name="rw_landmarks_next_view">Sudut berikutnya</string>
+    <string name="rw_landmarks_zoom_toggle">Perbesar sudut pandang</string>
+    <plurals name="rw_landmarks_viewpoint_counter">
+        <item quantity="other">Sudut %1$d dari %2$d · %3$s</item>
+    </plurals>
+    <string name="rw_landmarks_hotspots_heading">Titik cerita (alternatif teks)</string>
+    <string name="rw_landmarks_hotspot_select">Ketuk titik di gambar atau pilih dari daftar di bawah untuk membaca kisah bagian monumen ini.</string>
+    <string name="rw_landmarks_manage_packs">Kelola paket unduhan 3D</string>
+    <string name="rw_landmarks_missing_title">Adegan 3D belum tersedia</string>
+    <string name="rw_landmarks_missing_body">Tempat ini belum memiliki paket adegan 3D yang siap dibuka. Gunakan peta atau halaman detail 2D untuk menjelajahi informasi tempat.</string>
+    <string name="rw_landmarks_low_ram_notice">Mode hemat memori aktif: menampilkan resolusi ringan agar perangkat tetap lancar.</string>
+    <string name="rw_landmarks_fallback_2d">Pratinjau 2D disarankan: memori grafis perangkat terbatas untuk tampilan lanskap 3D.</string>
+    <string name="rw_landmarks_image_desc">%1$s, tampilan rekonstruksi ilustratif sudut %2$s</string>
+</resources>

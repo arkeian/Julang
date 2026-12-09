@@ -4,11 +4,12 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,18 +20,26 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
 
 /**
- * RecyclerView adapter for tactile Duolingo-inspired community feed cards.
+ * RecyclerView adapter for ITS Now-parity community feed cards featuring separate up/down
+ * vote counts, comment counts, inline photo previews, clickable authors, and 3-dot overflow menus.
  */
 final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, CommunityFeedAdapter.PostViewHolder> {
 
     interface Listener {
         void onOpenThread(CommunityModels.Content content);
+        void onVoteFromFeed(CommunityModels.Content content, int targetVote);
+        void onOpenAuthorProfile(CommunityModels.Content content);
+        void onOpenPostMenu(CommunityModels.Content content);
         String formatCommunity(String communityId);
         String formatKind(String kind);
         String currentAccountId();
+        CommunityRepository repository();
+        ExecutorService mediaExecutor();
     }
 
     private static final DiffUtil.ItemCallback<CommunityModels.Content> DIFF =
@@ -47,6 +56,9 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
                         @NonNull CommunityModels.Content a,
                         @NonNull CommunityModels.Content b) {
                     return a.score == b.score
+                            && a.upvotes == b.upvotes
+                            && a.downvotes == b.downvotes
+                            && a.commentCount == b.commentCount
                             && a.myVote == b.myVote
                             && a.saved == b.saved
                             && a.updatedAtEpochMs == b.updatedAtEpochMs
@@ -86,25 +98,47 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
     static final class PostViewHolder extends RecyclerView.ViewHolder {
         private final TextView kindBadge;
         private final TextView roomTv;
-        private final ImageView chevron;
+        private final ImageButton moreBtn;
+        private final View authorRow;
         private final TextView avatarTv;
+        private final ImageView avatarImg;
         private final TextView authorTv;
         private final TextView titleTv;
         private final TextView excerptTv;
-        private final TextView scoreTv;
-        private final TextView votedTv;
+        private final ImageView mediaImg;
+        private final LinearLayout upBtn;
+        private final ImageView upIcon;
+        private final TextView upCount;
+        private final LinearLayout downBtn;
+        private final ImageView downIcon;
+        private final TextView downCount;
+        private final LinearLayout commentBtn;
+        private final ImageView commentIcon;
+        private final TextView commentCount;
 
         PostViewHolder(@NonNull View itemView) {
             super(itemView);
             kindBadge = itemView.findViewById(R.id.rw_community_post_kind_badge);
             roomTv = itemView.findViewById(R.id.rw_community_post_room);
-            chevron = itemView.findViewById(R.id.rw_community_post_chevron);
+            moreBtn = itemView.findViewById(R.id.rw_community_post_more);
+            authorRow = itemView.findViewById(R.id.rw_community_post_author_row);
             avatarTv = itemView.findViewById(R.id.rw_community_post_avatar);
+            avatarImg = itemView.findViewById(R.id.rw_community_post_avatar_img);
+            avatarImg.setClipToOutline(true);
             authorTv = itemView.findViewById(R.id.rw_community_post_author);
             titleTv = itemView.findViewById(R.id.rw_community_post_title);
             excerptTv = itemView.findViewById(R.id.rw_community_post_excerpt);
-            scoreTv = itemView.findViewById(R.id.rw_community_post_score);
-            votedTv = itemView.findViewById(R.id.rw_community_post_voted);
+            mediaImg = itemView.findViewById(R.id.rw_community_post_image);
+            mediaImg.setClipToOutline(true);
+            upBtn = itemView.findViewById(R.id.rw_community_post_up_btn);
+            upIcon = itemView.findViewById(R.id.rw_community_post_up_icon);
+            upCount = itemView.findViewById(R.id.rw_community_post_up_count);
+            downBtn = itemView.findViewById(R.id.rw_community_post_down_btn);
+            downIcon = itemView.findViewById(R.id.rw_community_post_down_icon);
+            downCount = itemView.findViewById(R.id.rw_community_post_down_count);
+            commentBtn = itemView.findViewById(R.id.rw_community_post_comment_btn);
+            commentIcon = itemView.findViewById(R.id.rw_community_post_comment_icon);
+            commentCount = itemView.findViewById(R.id.rw_community_post_comment_count);
         }
 
         void bind(CommunityModels.Content c, CommunityViews ui, Listener listener) {
@@ -112,29 +146,17 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
             ui.applyTactilePress(itemView);
             itemView.setOnClickListener(v -> listener.onOpenThread(c));
 
-            // Semantic kind colors matching DESIGN.md
-            int badgeBgColor = ui.tokens.primaryContainer;
-            int badgeInkColor = ui.tokens.primary;
-            if ("QUESTION".equals(c.kind)) {
-                badgeBgColor = ui.tokens.warning;
-                badgeInkColor = ui.tokens.onWarning;
-            } else if ("BROADCAST".equals(c.kind)) {
-                badgeBgColor = ui.tokens.info;
-                badgeInkColor = ui.tokens.onInfo;
-            }
-            GradientDrawable kbBg = new GradientDrawable();
-            kbBg.setColor(badgeBgColor);
-            kbBg.setCornerRadius(ui.dp(99));
-            kindBadge.setBackground(kbBg);
-            kindBadge.setTextColor(badgeInkColor);
+            // Quiet typographic eyebrow (no neon bordered boxes)
+            kindBadge.setBackground(null);
+            kindBadge.setPadding(0, 0, 0, 0);
+            kindBadge.setTextColor("QUESTION".equals(c.kind) ? ui.tokens.accentAmber : ui.tokens.primary);
             kindBadge.setText(listener.formatKind(c.kind));
 
             roomTv.setTextColor(ui.tokens.inkMuted);
-            roomTv.setText(listener.formatCommunity(c.community));
+            roomTv.setText("· " + listener.formatCommunity(c.community));
 
-            if (chevron.getDrawable() != null) {
-                DrawableCompat.setTint(DrawableCompat.wrap(chevron.getDrawable().mutate()), ui.tokens.inkMuted);
-            }
+            moreBtn.setColorFilter(ui.tokens.inkMuted);
+            moreBtn.setOnClickListener(v -> listener.onOpenPostMenu(c));
 
             boolean isOwn = c.authorUserId.equals(listener.currentAccountId());
             String authorName = isOwn
@@ -142,7 +164,7 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
                     : (c.authorDisplayName == null || c.authorDisplayName.trim().isEmpty())
                             ? ui.context.getString(R.string.rw_community_member)
                             : c.authorDisplayName;
-            String initial = authorName.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+            String initial = authorName.substring(0, 1).toUpperCase(Locale.ROOT);
             GradientDrawable avBg = new GradientDrawable();
             avBg.setShape(GradientDrawable.OVAL);
             avBg.setColor(isOwn ? ui.tokens.primary : ui.tokens.primaryContainer);
@@ -150,11 +172,14 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
             avatarTv.setTextColor(isOwn ? ui.tokens.onPrimary : ui.tokens.primary);
             avatarTv.setText(initial);
 
+            CommunityMediaHelper.bindImage(avatarImg, c.authorAvatarUrl, listener.repository(), listener.mediaExecutor());
+
             String dateStr = DateFormat.getDateTimeInstance(
-                            DateFormat.MEDIUM, DateFormat.SHORT, new java.util.Locale("id", "ID"))
+                            DateFormat.MEDIUM, DateFormat.SHORT, new Locale("id", "ID"))
                     .format(new Date(c.updatedAtEpochMs));
             authorTv.setTextColor(ui.tokens.inkMuted);
             authorTv.setText(ui.context.getString(R.string.rw_community_author, authorName, dateStr));
+            authorRow.setOnClickListener(v -> listener.onOpenAuthorProfile(c));
 
             titleTv.setTextColor(ui.tokens.ink);
             titleTv.setText(c.title);
@@ -162,17 +187,54 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
             excerptTv.setTextColor(ui.tokens.inkMuted);
             excerptTv.setText(c.body);
 
-            String scoreText = ui.context.getResources().getQuantityString(
-                    R.plurals.rw_community_score, Math.max(0, c.score), c.score);
-            GradientDrawable scBg = new GradientDrawable();
-            scBg.setCornerRadius(ui.dp(99));
-            scBg.setColor(c.myVote == 1 ? ui.tokens.primary : ui.tokens.primaryContainer);
-            scoreTv.setBackground(scBg);
-            scoreTv.setTextColor(c.myVote == 1 ? ui.tokens.onPrimary : ui.tokens.ink);
-            scoreTv.setText(scoreText);
+            String firstMedia = (c.mediaUrls != null && !c.mediaUrls.isEmpty()) ? c.mediaUrls.get(0) : null;
+            CommunityMediaHelper.bindImage(mediaImg, firstMedia, listener.repository(), listener.mediaExecutor());
 
-            votedTv.setVisibility(c.myVote == 1 ? View.VISIBLE : View.GONE);
-            votedTv.setTextColor(ui.tokens.primary);
+            int upDisplay = c.upvotes > 0 || c.downvotes > 0 ? c.upvotes : Math.max(0, c.score);
+            styleVotePill(upBtn, upIcon, upCount, c.myVote == 1, String.valueOf(upDisplay), ui, true);
+            upBtn.setOnClickListener(v -> listener.onVoteFromFeed(c, c.myVote == 1 ? 0 : 1));
+
+            styleVotePill(downBtn, downIcon, downCount, c.myVote == -1, String.valueOf(c.downvotes), ui, false);
+            downBtn.setOnClickListener(v -> listener.onVoteFromFeed(c, c.myVote == -1 ? 0 : -1));
+
+            styleNeutralPill(commentBtn, commentIcon, commentCount, String.valueOf(c.commentCount), ui);
+            commentBtn.setOnClickListener(v -> listener.onOpenThread(c));
+        }
+
+        private static void styleVotePill(
+                LinearLayout pill,
+                ImageView icon,
+                TextView countTv,
+                boolean active,
+                String label,
+                CommunityViews ui,
+                boolean upvote) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(ui.dp(16));
+            int activeBg = upvote ? ui.tokens.primary : ui.tokens.error;
+            int activeFg = upvote ? ui.tokens.onPrimary : ui.tokens.onError;
+            bg.setColor(active ? activeBg : ui.tokens.surfaceElevated);
+            bg.setStroke(ui.dp(1), active ? activeBg : ui.tokens.outline);
+            pill.setBackground(bg);
+            icon.setColorFilter(active ? activeFg : ui.tokens.inkMuted);
+            countTv.setTextColor(active ? activeFg : ui.tokens.ink);
+            countTv.setText(label);
+        }
+
+        private static void styleNeutralPill(
+                LinearLayout pill,
+                ImageView icon,
+                TextView countTv,
+                String label,
+                CommunityViews ui) {
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(ui.dp(16));
+            bg.setColor(ui.tokens.surfaceElevated);
+            bg.setStroke(ui.dp(1), ui.tokens.outline);
+            pill.setBackground(bg);
+            icon.setColorFilter(ui.tokens.inkMuted);
+            countTv.setTextColor(ui.tokens.ink);
+            countTv.setText(label);
         }
     }
 }

@@ -10,12 +10,12 @@ export const createSchema = z.object({ title: text(160), body: text(4000),
     kind: z.enum(['DISCUSSION', 'QUESTION', 'RECOMMENDATION', 'BROADCAST']),
     community: communityId, visibility: z.enum(['PUBLIC', 'AUTHENTICATED', 'PRIVATE']), placeIds: places,
     mediaIds: z.array(id).max(3).default([]) }).strict();
-export const replySchema = z.object({ body: text(4000), parentId: id.nullable(), placeIds: places }).strict();
+export const replySchema = z.object({ body: text(4000), parentId: id.nullable(), placeIds: places, mediaIds: z.array(id).max(3).default([]) }).strict();
 export const editSchema = z.object({ revision: z.number().int().positive(), title: text(160).optional(), body: text(4000), placeIds: places.optional() }).strict();
 export const querySchema = z.object({ q: z.string().trim().max(100).default(''), community: communityId.optional(), placeId: id.optional(),
     kind: z.enum(['DISCUSSION', 'QUESTION', 'RECOMMENDATION', 'BROADCAST']).optional(), saved: z.boolean().default(false),
     limit: z.number().int().min(1).max(20).default(20), cursor: z.string().regex(/^[0-9]{1,16}$/).optional(),
-    order: z.enum(['NEWEST', 'OLDEST']).default('NEWEST') }).strict();
+    order: z.enum(['NEWEST', 'OLDEST', 'BEST', 'HOT', 'CONTROVERSIAL']).default('NEWEST') }).strict();
 export function parse<S extends z.ZodTypeAny>(schema: S, value: unknown): z.output<S> {
     const result = schema.safeParse(value);
     if (!result.success)

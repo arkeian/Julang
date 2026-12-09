@@ -1,6 +1,8 @@
 package com.example.julang.rework.design;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -33,6 +35,7 @@ public class JulangComponentShowcaseFragment extends Fragment implements Prefere
             AppResult.State.LOADING
     };
     private int stateIdx;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private JulangPreferencesStore store;
     private View rootView;
     private TextView headingView;
@@ -86,9 +89,11 @@ public class JulangComponentShowcaseFragment extends Fragment implements Prefere
 
     @Override
     public void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
-        if (isAdded()) {
-            applySnapshot(snapshot);
-        }
+        mainHandler.post(() -> {
+            if (isAdded() && getView() != null) {
+                applySnapshot(snapshot);
+            }
+        });
     }
 
     private void advanceState() {

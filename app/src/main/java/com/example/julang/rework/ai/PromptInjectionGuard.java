@@ -60,7 +60,10 @@ public final class PromptInjectionGuard {
 
         text = text.replaceAll("\\s+", " ").trim();
         if (text.length() > MAX_SNIPPET_CHARS) {
-            text = text.substring(0, MAX_SNIPPET_CHARS - 1).trim() + "…";
+            int limit = MAX_SNIPPET_CHARS - 1;
+            int lastSpace = text.lastIndexOf(' ', limit);
+            int cut = lastSpace >= (limit * 60) / 100 ? lastSpace : limit;
+            text = text.substring(0, cut).trim() + "…";
         }
         return new SanitizeResult(text, stripped);
     }

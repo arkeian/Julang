@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:gravity="center_vertical|start"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/rw_ai_typing_avatar_badge"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="10dp">
+
+        <com.example.julang.rework.mascot.JulangMascotView
+            android:id="@+id/rw_ai_typing_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/rw_ai_typing_bubble"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
+
+        <View
+            android:id="@+id/rw_ai_dot_1"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginEnd="6dp" />
+
+        <View
+            android:id="@+id/rw_ai_dot_2"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginEnd="6dp" />
+
+        <View
+            android:id="@+id/rw_ai_dot_3"
+            android:layout_width="7dp"
+            android:layout_height="7dp" />
+    </LinearLayout>
+</LinearLayout>

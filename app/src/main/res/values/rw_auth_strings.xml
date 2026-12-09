@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Language Picker -->
+    <string name="rw_lang_picker_title">Pilih bahasamu</string>
+    <string name="rw_lang_picker_subtitle">Bahasa aplikasi, pencarian suara, dan panduan perjalanan dapat diubah kapan saja di Pengaturan.</string>
+    <string name="rw_lang_picker_cta">Lanjutkan</string>
+
     <!-- Onboarding -->
     <string name="rw_auth_onboarding_title">Jelajahi warisan Nusantara</string>
     <string name="rw_auth_onboarding_subtitle">Peta 3D interaktif, cerita budaya, dan panduan perjalanan dalam genggaman.</string>
@@ -23,6 +28,8 @@
     <string name="rw_auth_forgot_password">Lupa kata sandi?</string>
     <string name="rw_auth_back_to_login">Kembali ke Masuk</string>
     <string name="rw_auth_google_cta">Lanjutkan dengan Google</string>
+    <string name="rw_auth_facebook_cta">Lanjutkan dengan Facebook</string>
+    <string name="rw_auth_email_cta">Masuk dengan Email</string>
     <string name="rw_auth_divider_or">atau</string>
     <string name="rw_auth_hint_username">Nama pengguna</string>
     <string name="rw_auth_hint_display_name">Nama tampilan</string>
@@ -62,6 +69,13 @@
     <string name="rw_auth_delete_confirm">Hapus Permanen</string>
     <string name="rw_auth_common_cancel">Batal</string>
     <string name="rw_auth_profile_meta_format">\@%1$s · %2$s</string>
+    <string name="rw_auth_profile_role_traveler">Penjelajah</string>
+    <string name="rw_auth_profile_change_photo">Ubah Foto</string>
+    <string name="rw_auth_profile_photo_camera">Ambil foto</string>
+    <string name="rw_auth_profile_photo_gallery">Pilih dari galeri</string>
+    <string name="rw_auth_profile_avatar_uploading">Mengunggah foto profil&#8230;</string>
+    <string name="rw_auth_profile_avatar_ready">Foto profil diperbarui. Tekan Simpan Perubahan.</string>
+    <string name="rw_auth_profile_avatar_failed">Gagal mengunggah foto profil.</string>
     <string name="rw_auth_recovery_updated">Kata sandi diperbarui. Silakan masuk.</string>
     <string name="rw_auth_request_canceled">Permintaan dibatalkan.</string>
 </resources>

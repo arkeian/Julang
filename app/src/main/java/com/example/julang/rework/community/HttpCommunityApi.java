@@ -85,4 +85,112 @@ public final class HttpCommunityApi implements CommunityApi {
             if(connection!=null)connection.disconnect();
         }
     }
+
+    public Response uploadMedia(String account, String session, String mime, byte[] payload) {
+        if (!same(account, session)) return new Response(401, "");
+        AppResult<String> token = sessions.ensureFreshAccessToken(System.currentTimeMillis());
+        if (token.getState() != AppResult.State.SUCCESS) {
+            return new Response(token.getState() == AppResult.State.UNAUTHORIZED ? 401 : 0, "");
+        }
+        if (payload == null || payload.length == 0 || payload.length > 2 * 1024 * 1024) {
+            return new Response(400, "");
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint.endpointUrl("/api/v1/community") + "/media").openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(12000);
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Authorization", "Bearer " + token.getData());
+            connection.setRequestProperty("Content-Type", mime);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setDoOutput(true);
+            connection.setFixedLengthStreamingMode(payload.length);
+            try (java.io.OutputStream out = connection.getOutputStream()) {
+                out.write(payload);
+            }
+            int status = connection.getResponseCode();
+            InputStream input = status < 400 ? connection.getInputStream() : connection.getErrorStream();
+            if (input == null) return new Response(status, "");
+            try (InputStream stream = input; ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = stream.read(buf)) != -1) {
+                    if (bytes.size() + n > 65536) throw new IllegalArgumentException("Respons terlalu besar");
+                    bytes.write(buf, 0, n);
+                }
+                return new Response(status, bytes.toString(StandardCharsets.UTF_8.name()));
+            }
+        } catch (java.io.IOException e) {
+            return new Response(0, "");
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    public byte[] downloadRelativeImage(String relativePath) {
+        if (relativePath == null || !relativePath.matches("^/api/v1/community/media/[a-z][a-z0-9_-]{1,63}$")) {
+            return null;
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint.getBaseUrl() + relativePath).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(8000);
+            connection.setRequestMethod("GET");
+            if (connection.getResponseCode() != 200) return null;
+            try (InputStream stream = connection.getInputStream();
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = stream.read(buf)) != -1) {
+                    if (out.size() + n > 2 * 1024 * 1024) return null;
+                    out.write(buf, 0, n);
+                }
+                return out.toByteArray();
+            }
+        } catch (java.io.IOException e) {
+            return null;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    public Response fetchPublicUser(String userId) {
+        if (userId == null || !userId.matches("^[a-z][a-z0-9_-]{1,63}$")) {
+            return new Response(400, "");
+        }
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint.getBaseUrl() + "/api/v1/users/" + userId).openConnection();
+            connection.setInstanceFollowRedirects(false);
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(8000);
+            connection.setRequestMethod("GET");
+            if (!sessions.getCurrentSession().isGuest()) {
+                AppResult<String> token = sessions.ensureFreshAccessToken(System.currentTimeMillis());
+                if (token.getState() == AppResult.State.SUCCESS && token.getData() != null) {
+                    connection.setRequestProperty("Authorization", "Bearer " + token.getData());
+                }
+            }
+            int status = connection.getResponseCode();
+            InputStream input = status < 400 ? connection.getInputStream() : connection.getErrorStream();
+            if (input == null) return new Response(status, "");
+            try (InputStream stream = input; ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = stream.read(buf)) != -1) {
+                    if (bytes.size() + n > 65536) return new Response(500, "");
+                    bytes.write(buf, 0, n);
+                }
+                return new Response(status, bytes.toString(StandardCharsets.UTF_8.name()));
+            }
+        } catch (java.io.IOException e) {
+            return new Response(0, "");
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
 }

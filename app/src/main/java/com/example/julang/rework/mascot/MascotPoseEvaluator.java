@@ -130,6 +130,62 @@ public final class MascotPoseEvaluator {
                         4f * eEnv, EyeExpression.CURIOUS, 6f * eEnv, 6f * eEnv,
                         -9f * eEnv, 0f, 0.8f * eEnv);
 
+            case AMAZED:
+                float amazeEnv = envelope(u, 0.14f, 0.84f);
+                float amazeHop = (float) Math.sin(Math.PI * Math.min(1f, u * 1.3f));
+                return new MascotPose(
+                        WingMode.WAVE, 0.65f * amazeEnv, false, 0f,
+                        -18f * amazeHop, -4f * amazeEnv, 1.0f + 0.03f * amazeHop,
+                        -6f * amazeEnv, -8f * amazeEnv, -8f * amazeEnv,
+                        14f * amazeEnv, EyeExpression.OPEN, -2f, -3f,
+                        10f * amazeEnv, 0.12f * amazeHop, 0f,
+                        MascotPose.PropMode.NONE, 0f, 1.0f + 0.22f * amazeEnv);
+
+            case SCOUTING_BINOCULARS:
+                float scan = (float) Math.sin(tau);
+                float bob = (float) Math.sin(tau * 2.0);
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, -6f,
+                        -3f + 2.5f * bob, -3f + 2f * scan, 1.0f + 0.01f * bob,
+                        -8f + 4f * scan, -3f, -4f + 5f * scan,
+                        0f, EyeExpression.OPEN, -6f + 4f * scan, -1f,
+                        4f * scan, 0f, 0f,
+                        MascotPose.PropMode.BINOCULARS, scan, 1.0f);
+
+            case PLAYFUL_AFK:
+                float sway = (float) Math.sin(tau);
+                float flutter = (float) Math.abs(Math.sin(tau * 2.0));
+                boolean playfulBlink = u > 0.78f && u < 0.85f;
+                return new MascotPose(
+                        WingMode.WAVE, 0.22f + 0.36f * flutter, false, 0f,
+                        -4f * flutter, 3.5f * sway, 1.0f + 0.015f * flutter,
+                        4f * sway, -3f * flutter, 9f * sway,
+                        3f * flutter, playfulBlink ? EyeExpression.BLINK : EyeExpression.CURIOUS,
+                        7f * sway, -4f * flutter,
+                        7f * sway, 0f, 0.35f,
+                        MascotPose.PropMode.NONE, 0f, 1.0f);
+
+            case LOST_MAP:
+                float searchSway = (float) Math.sin(tau);
+                float mapTilt = (float) Math.sin(tau * 0.5);
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, -4f,
+                        3f + 2f * searchSway, 3f * mapTilt, 0.995f,
+                        6f, 3f, 12f + 3f * searchSway,
+                        2f, EyeExpression.CURIOUS, 6f * searchSway, 7f,
+                        -4f + 2f * searchSway, 0f, 0.95f,
+                        MascotPose.PropMode.PAPER_MAP, searchSway, 1.0f);
+
+            case CRYING:
+                float sob = (float) Math.abs(Math.sin(tau * 2.0));
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, 7f,
+                        10f + 4f * sob, 5f, 0.97f + 0.015f * sob,
+                        5f, 10f + 3f * sob, 13f + 2f * sob,
+                        5f + 4f * sob, EyeExpression.CURIOUS, -2f, 8f,
+                        -10f, 0f, 0.95f,
+                        MascotPose.PropMode.TEARDROPS, u, 1.0f);
+
             case REST:
             case OFFLINE:
                 float restBreath = (float) Math.sin(tau);
@@ -193,6 +249,36 @@ public final class MascotPoseEvaluator {
                         5f, 4f, 0.99f, 6f, 4f, 10f,
                         4f, EyeExpression.CURIOUS, 6f, 4f,
                         -7f, 0f, 0.75f);
+            case AMAZED:
+                return new MascotPose(
+                        WingMode.WAVE, 0.6f, false, 0f,
+                        -10f, -3f, 1.02f, -5f, -5f, -6f,
+                        12f, EyeExpression.OPEN, -2f, -2f,
+                        8f, 0f, 0f, MascotPose.PropMode.NONE, 0f, 1.2f);
+            case SCOUTING_BINOCULARS:
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, -6f,
+                        -2f, -2f, 1.0f, -6f, -2f, -2f,
+                        0f, EyeExpression.OPEN, -4f, 0f,
+                        2f, 0f, 0f, MascotPose.PropMode.BINOCULARS, 0f, 1.0f);
+            case PLAYFUL_AFK:
+                return new MascotPose(
+                        WingMode.WAVE, 0.35f, false, 0f,
+                        -2f, 2f, 1.0f, 3f, -2f, 7f,
+                        2f, EyeExpression.CURIOUS, 5f, -3f,
+                        5f, 0f, 0.3f, MascotPose.PropMode.NONE, 0f, 1.0f);
+            case LOST_MAP:
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, -4f,
+                        3f, 2f, 1.0f, 6f, 3f, 12f,
+                        2f, EyeExpression.CURIOUS, 4f, 7f,
+                        -4f, 0f, 0.95f, MascotPose.PropMode.PAPER_MAP, 0f, 1.0f);
+            case CRYING:
+                return new MascotPose(
+                        WingMode.FOLDED, 0f, false, 7f,
+                        10f, 5f, 0.98f, 5f, 10f, 13f,
+                        6f, EyeExpression.CURIOUS, -2f, 8f,
+                        -10f, 0f, 0.95f, MascotPose.PropMode.TEARDROPS, 0.45f, 1.0f);
             case REST:
             case OFFLINE:
                 return new MascotPose(

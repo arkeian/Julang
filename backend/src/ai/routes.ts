@@ -82,7 +82,8 @@ function sanitizeUntrustedText(raw: string): { cleanText: string; strippedInject
   }
   text = text.replace(/\s+/g, " ").trim();
   if (text.length > 320) {
-    text = text.slice(0, 319).trim() + "…";
+    const cut = text.lastIndexOf(" ", 318);
+    text = (cut >= 220 ? text.slice(0, cut) : text.slice(0, 318)).trim() + "…";
   }
   return { cleanText: text, strippedInjection };
 }

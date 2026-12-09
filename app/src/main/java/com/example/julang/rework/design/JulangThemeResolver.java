@@ -1,10 +1,10 @@
 package com.example.julang.rework.design;
 
 import android.content.Context;
-import android.content.res.Configuration;
 
 import com.example.julang.rework.core.contracts.DesignTokenContract;
 import com.example.julang.rework.core.contracts.PreferencesContract;
+import com.example.julang.rework.settings.SystemAccessibilitySnapshot;
 
 /**
  * Resolves the active semantic token variant without mixing light/dark resources.
@@ -17,6 +17,13 @@ public final class JulangThemeResolver {
     public static DesignTokenContract.ThemeVariant resolveVariant(
             boolean systemDark,
             PreferencesContract.PreferencesSnapshot prefs) {
+        return resolveVariant(systemDark, false, prefs);
+    }
+
+    public static DesignTokenContract.ThemeVariant resolveVariant(
+            boolean systemDark,
+            boolean systemHighContrast,
+            PreferencesContract.PreferencesSnapshot prefs) {
         PreferencesContract.ThemeMode mode = prefs == null
                 ? PreferencesContract.ThemeMode.SYSTEM
                 : prefs.themeMode;
@@ -28,7 +35,7 @@ public final class JulangThemeResolver {
         } else {
             dark = systemDark;
         }
-        boolean hc = prefs != null && prefs.highContrast;
+        boolean hc = (prefs != null && prefs.highContrast) || systemHighContrast;
         if (dark) {
             return hc
                     ? DesignTokenContract.ThemeVariant.HIGH_CONTRAST_DARK
@@ -40,9 +47,7 @@ public final class JulangThemeResolver {
     }
 
     public static JulangTokens resolve(Context context, PreferencesContract.PreferencesSnapshot prefs) {
-        int nightMask = context.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK;
-        boolean systemDark = nightMask == Configuration.UI_MODE_NIGHT_YES;
-        return JulangTokens.forVariant(resolveVariant(systemDark, prefs));
+        SystemAccessibilitySnapshot sys = SystemAccessibilitySnapshot.capture(context);
+        return JulangTokens.forVariant(resolveVariant(sys.systemDark, sys.systemHighContrast, prefs));
     }
 }

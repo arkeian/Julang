@@ -97,3 +97,4 @@ public class JulangFilterChip extends FrameLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
+

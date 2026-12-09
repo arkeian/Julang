@@ -7,11 +7,13 @@ import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;
 
 import androidx.core.content.ContextCompat;
 
 import com.example.julang.rework.core.contracts.AppResult;
+import com.example.julang.rework.sensors.ConnectivityMonitor;
 
 /**
  * Real Android permission state, App Settings launcher, and sensor hardware diagnostics ([AX024], [AX027]).
@@ -28,26 +30,46 @@ public final class SystemDiagnosticsAdapter {
                 Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         boolean cam = ContextCompat.checkSelfPermission(context,
                 Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean mic = ContextCompat.checkSelfPermission(context,
+                Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
 
         String locLabel = fine ? "Lokasi presisi aktif"
                 : (coarse ? "Lokasi perkiraan aktif" : "Izin lokasi belum aktif");
-        String camLabel = cam ? "Kamera aktif" : "Izin kamera belum aktif";
-        return locLabel + " • " + camLabel;
+        String camLabel = cam ? "Kamera aktif" : "Kamera perlu izin";
+        String micLabel = mic ? "Mikrofon aktif" : "Mikrofon perlu izin";
+        return locLabel + " • " + camLabel + " • " + micLabel;
     }
 
     public static String sensorHardwareReport(Context context) {
         SensorManager sm = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         PackageManager pm = context.getPackageManager();
+        ConnectivityMonitor net = new ConnectivityMonitor(context);
+
         boolean hasCam = pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
         boolean hasGps = pm.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS);
+        boolean hasMic = pm.hasSystemFeature(PackageManager.FEATURE_MICROPHONE);
+        boolean hasRot = sm != null && sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null;
         boolean hasAccel = sm != null && sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null;
         boolean hasMag = sm != null && sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null;
         boolean hasBaro = sm != null && sm.getDefaultSensor(Sensor.TYPE_PRESSURE) != null;
+        boolean hasStep = sm != null && sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null;
+        boolean hasBle = pm.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE);
+        boolean hasWifi = pm.hasSystemFeature(PackageManager.FEATURE_WIFI);
 
-        return "GPS: " + yesNo(hasGps)
+        boolean finePerm = ContextCompat.checkSelfPermission(context,
+                Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean stepPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                || ContextCompat.checkSelfPermission(context,
+                Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED;
+
+        return "GPS: " + yesNo(hasGps) + (finePerm ? " (presisi aktif)" : " (perkiraan/izin belum aktif)")
+                + "\nKompas: " + yesNo(hasRot || (hasAccel && hasMag)) + (hasRot ? " (Rotation Vector)" : "")
+                + "\nBarometer: " + yesNo(hasBaro)
                 + "\nKamera: " + yesNo(hasCam)
-                + "\nKompas (Akselerometer + Magnetometer): " + yesNo(hasAccel && hasMag)
-                + "\nBarometer: " + yesNo(hasBaro);
+                + "\nMikrofon: " + yesNo(hasMic)
+                + "\nInternet: " + (net.isOnline() ? (net.isMetered() ? "Terhubung (seluler)" : "Terhubung (Wi-Fi)") : "Luring")
+                + "\nPenghitung Langkah: " + yesNo(hasStep) + (stepPerm ? "" : " (izin aktivitas belum aktif)")
+                + "\nPerangkat Sekitar (Bluetooth/Wi-Fi): " + yesNo(hasBle || hasWifi);
     }
 
     public static AppResult<String> openSystemAppSettings(Context context) {

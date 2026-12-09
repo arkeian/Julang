@@ -141,10 +141,8 @@ public final class DiscoverPlaceAdapter extends ListAdapter<DiscoverPlaceAdapter
 
             thumb.setImageResource(realPhotoResForPlace(itemView.getContext(), p));
 
-            GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setColor(ui.tokens.primaryContainer);
-            badgeBg.setCornerRadius(ui.dp(8));
-            badge.setBackground(badgeBg);
+            badge.setBackground(null);
+            badge.setPadding(0, 0, 0, 0);
             badge.setTextColor(ui.tokens.primary);
             badge.setText(listener.localizeCategory(p.getCategory()));
 

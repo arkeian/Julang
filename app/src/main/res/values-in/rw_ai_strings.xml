@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_ai_title">Julang AI</string>
+    <string name="rw_ai_subtitle">Pemandu situs budaya Nusantara berlandaskan sumber terverifikasi.</string>
+    <string name="rw_ai_privacy_btn">Bantuan dan privasi AI</string>
+    <string name="rw_ai_photo_btn">Kenali Foto</string>
+    <string name="rw_ai_query_hint">Tanyakan sejarah, etika wisata, atau rute…</string>
+    <string name="rw_ai_send_btn">Kirim pertanyaan</string>
+    <string name="rw_ai_cancel_btn">Batal</string>
+    <string name="rw_ai_thinking">Julang sedang menelusuri catatan tepercaya…</string>
+    <string name="rw_ai_welcome_title">Ada yang ingin kamu ketahui?</string>
+    <string name="rw_ai_welcome_body">Pilih topik di atas atau ajukan pertanyaan dalam Bahasa Indonesia mengenai tempat budaya Nusantara.</string>
+    <string name="rw_ai_chip_borobudur">Sejarah Candi Borobudur</string>
+    <string name="rw_ai_chip_tirta">Etika masuk Pura Tirta Empul</string>
+    <string name="rw_ai_chip_keraton">Kuliner &amp; tradisi Yogyakarta</string>
+    <string name="rw_ai_open_source">Buka sumber</string>
+    <string name="rw_ai_open_forum_draft">Tanya di Komunitas</string>
+    <string name="rw_ai_draft_banner">Belum ada catatan yang cocok. Kamu dapat meninjau draf berikut sebelum mengirimkannya ke Komunitas.</string>
+    <string name="rw_ai_draft_preview_format">%1$s\n%2$s</string>
+    <string name="rw_ai_injection_notice">Sebagian teks tidak relevan di sumber disaring otomatis.</string>
+    <string name="rw_ai_you_label">Pertanyaanmu</string>
+    <string name="rw_ai_off_title">Asisten AI dimatikan</string>
+    <string name="rw_ai_off_body">Aktifkan kembali asisten melalui ikon bantuan di kanan atas.</string>
+    <string name="rw_ai_settings_title">Pengaturan &amp; Privasi AI</string>
+    <string name="rw_ai_settings_toggle_ai">Aktifkan Asisten AI</string>
+    <string name="rw_ai_settings_remote_consent">Izinkan pemrosesan AI awan saat masuk akun</string>
+    <string name="rw_ai_settings_capability">Kesiapan perangkat: %1$s</string>
+    <string name="rw_ai_settings_mode">Mode aktif: %1$s</string>
+    <string name="rw_ai_settings_clear_history">Hapus riwayat</string>
+    <string name="rw_ai_settings_cleared">Riwayat percakapan berhasil dibersihkan.</string>
+    <string name="rw_ai_settings_close">Tutup</string>
+    <string name="rw_ai_mode_off">Nonaktif</string>
+    <string name="rw_ai_mode_retrieval">Luring · Katalog &amp; Komunitas</string>
+    <string name="rw_ai_mode_local_pack">Paket Model Lokal</string>
+    <string name="rw_ai_mode_remote">AI Awan (Dengan Izin)</string>
+    <string name="rw_ai_mascot_desc">Maskot Julang mendampingi percakapan AI</string>
+    <plurals name="rw_ai_source_count">
+        <item quantity="other">%d sumber rujukan</item>
+    </plurals>
+</resources>

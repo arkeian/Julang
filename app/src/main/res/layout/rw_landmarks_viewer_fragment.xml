@@ -14,14 +14,11 @@
         android:paddingTop="12dp"
         android:paddingBottom="28dp">
 
-        <!-- Top Back + Mode Header -->
-        <LinearLayout
-            android:id="@+id/rw_landmarks_topbar"
+        <com.example.julang.rework.design.JulangSubpageHeader
+            android:id="@+id/rw_landmarks_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
+            android:layout_marginBottom="10dp" />
 
         <LinearLayout
             android:layout_width="match_parent"

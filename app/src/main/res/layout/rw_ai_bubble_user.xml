@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:gravity="end"
+    android:orientation="horizontal"
+    android:paddingStart="52dp"
+    android:paddingEnd="4dp">
+
+    <TextView
+        android:id="@+id/rw_ai_user_bubble_tv"
+        style="@style/RwDesign_TextBody"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="2dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="11dp" />
+</LinearLayout>

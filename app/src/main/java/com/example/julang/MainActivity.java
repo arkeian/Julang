@@ -44,6 +44,7 @@ import com.example.julang.rework.auth.AndroidSecureTokenStore;
 import com.example.julang.rework.auth.AuthSession;
 import com.example.julang.rework.auth.AuthSessionManager;
 import com.example.julang.rework.auth.GoogleSignInBridge;
+import com.example.julang.rework.auth.LanguagePickerFragment;
 import com.example.julang.rework.auth.OnboardingWelcomeFragment;
 import com.example.julang.rework.community.CommunityHost;
 import com.example.julang.rework.community.CommunityLocalStore;
@@ -102,12 +103,14 @@ public class MainActivity extends AppCompatActivity implements
         ReworkAiFragment.AiHost,
         SettingsFragment.SettingsHost,
         AssetPacksFragment.Host,
+        LanguagePickerFragment.HostListener,
         OnboardingWelcomeFragment.HostListener,
         AccountSignInFragment.HostListener,
         AccountProfileFragment.HostListener {
 
     private static final String STATE_TAB = "rw_selected_tab";
     private static final String SHELL_PREFS = "rw_shell_prefs";
+    private static final String KEY_LANGUAGE_CHOSEN = "language_chosen";
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -184,7 +187,9 @@ public class MainActivity extends AppCompatActivity implements
             updateChromeForBackStack();
         } else {
             SharedPreferences sp = getSharedPreferences(SHELL_PREFS, MODE_PRIVATE);
-            if (!sp.getBoolean(KEY_ONBOARDING_DONE, false)) {
+            if (!sp.getBoolean(KEY_LANGUAGE_CHOSEN, false)) {
+                pushFullScreen(new LanguagePickerFragment(), "rw_language_picker");
+            } else if (!sp.getBoolean(KEY_ONBOARDING_DONE, false)) {
                 pushFullScreen(new OnboardingWelcomeFragment(), "rw_onboarding");
             } else {
                 selectPrimaryTab(ReworkTab.MAP, null);
@@ -324,9 +329,8 @@ public class MainActivity extends AppCompatActivity implements
         getWindow().setStatusBarColor(tokens.canvas);
         getWindow().setNavigationBarColor(tokens.surface);
 
-        float animScale = android.provider.Settings.Global.getFloat(
-                getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
-        AccessibilityEffectApplier.AppliedProfile profile = AccessibilityEffectApplier.compute(snap, animScale);
+        AccessibilityEffectApplier.AppliedProfile profile = AccessibilityEffectApplier.compute(
+                snap, com.example.julang.rework.settings.SystemAccessibilitySnapshot.capture(this));
         findViewById(R.id.root).setBackgroundColor(tokens.canvas);
         bottomNav.applyTokens(tokens, profile.fontScaleMultiplier, profile.soundAllowed, profile.reducedMotionEffective);
     }
@@ -465,9 +469,25 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     private static boolean isFullOverlayFragment(@Nullable Fragment fragment) {
-        return fragment instanceof OnboardingWelcomeFragment
+        return fragment instanceof LanguagePickerFragment
+                || fragment instanceof OnboardingWelcomeFragment
                 || fragment instanceof AccountSignInFragment
                 || fragment instanceof AccountProfileFragment;
+    }
+
+    @Override
+    public void onLanguageChosen(@NonNull String languageTag) {
+        getSharedPreferences(SHELL_PREFS, MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_LANGUAGE_CHOSEN, true)
+                .putString("app_language_tag", languageTag)
+                .apply();
+        SharedPreferences sp = getSharedPreferences(SHELL_PREFS, MODE_PRIVATE);
+        if (!sp.getBoolean(KEY_ONBOARDING_DONE, false)) {
+            pushFullScreen(new OnboardingWelcomeFragment(), "rw_onboarding");
+        } else {
+            selectPrimaryTab(activeTab, null);
+        }
     }
 
     @Nullable

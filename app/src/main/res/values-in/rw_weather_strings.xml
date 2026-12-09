@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_weather_title">Prakiraan Cuaca</string>
+    <string name="rw_weather_subtitle">Kondisi terkini &amp; peringatan resmi</string>
+    <string name="rw_weather_back_cd">Kembali</string>
+    <string name="rw_weather_refresh_cd">Muat ulang cuaca</string>
+    <string name="rw_weather_location_label">Lokasi atau destinasi</string>
+    <string name="rw_weather_location_hint">Pilih destinasi atau lokasi saat ini</string>
+    <string name="rw_weather_my_location">Lokasi saya</string>
+    <string name="rw_weather_default_city">Yogyakarta (Lokasi bawaan)</string>
+    <string name="rw_weather_observation_heading">Kondisi Saat Ini</string>
+    <string name="rw_weather_guidance_heading">Catatan Perjalanan</string>
+    <string name="rw_weather_hourly_heading">Per Jam</string>
+    <string name="rw_weather_daily_heading">7 Hari ke Depan</string>
+    <string name="rw_weather_warning_heading">Peringatan Dini BMKG</string>
+    <string name="rw_weather_warning_source_link">Buka sumber BMKG</string>
+    <string name="rw_weather_attribution">Sumber prakiraan: Open-Meteo (CC BY 4.0) &amp; BMKG Indonesia.</string>
+    <string name="rw_weather_no_location_msg">Lokasi perangkat tidak aktif. Menampilkan prakiraan untuk Yogyakarta.</string>
+    <string name="rw_weather_temp_placeholder">—°C</string>
+    <string name="rw_weather_meta_placeholder">Kelembapan —% · Angin — km/j · Tekanan — hPa</string>
+    <string name="rw_weather_hourly_rain_fmt">Hujan %1$s</string>
+    <string name="rw_weather_daily_label_fmt">%1$s · Peluang hujan %2$d%%</string>
+    <string name="rw_weather_warning_body_fmt">%1$s\n%2$s</string>
+</resources>

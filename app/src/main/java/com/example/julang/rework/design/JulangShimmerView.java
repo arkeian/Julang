@@ -167,3 +167,4 @@ public class JulangShimmerView extends View {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
+

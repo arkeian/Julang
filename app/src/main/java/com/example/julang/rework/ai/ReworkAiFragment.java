@@ -6,6 +6,9 @@ import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,6 +41,7 @@ import com.example.julang.rework.design.JulangTokens;
 import com.example.julang.rework.mascot.CompanionAiSessionBridge;
 import com.example.julang.rework.mascot.JulangMascotView;
 import com.example.julang.rework.places.CanonicalPlaceRepository;
+import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.example.julang.rework.settings.AccessibilityEffectApplier;
 import com.example.julang.rework.settings.JulangPreferencesStore;
 import com.example.julang.rework.shell.ReworkDeepLink;
@@ -88,9 +92,18 @@ public class ReworkAiFragment extends Fragment
     private TextView emptyTitleTv;
     private TextView emptyBodyTv;
     private EditText queryInput;
+    private ImageButton micBtn;
     private ImageButton sendBtn;
     private RecyclerView turnsRecycler;
     private AlertDialog activeDialog;
+
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private TypewriterHintController hintController;
+    private JulangVoiceSearchHelper voiceHelper;
+    private String pendingQueryText = null;
+    private long pendingStartedUptimeMs = 0L;
+    private JulangAiSessionController.State deferredState = null;
+    private Runnable deliverReplyTask = null;
 
     public static ReworkAiFragment newInstance(@Nullable String promptSeed) {
         ReworkAiFragment fragment = new ReworkAiFragment();
@@ -100,6 +113,12 @@ public class ReworkAiFragment extends Fragment
             fragment.setArguments(args);
         }
         return fragment;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        voiceHelper = new JulangVoiceSearchHelper(this);
     }
 
     @Nullable
@@ -177,11 +196,10 @@ public class ReworkAiFragment extends Fragment
         });
 
         mascotView = root.findViewById(R.id.rw_ai_mascot);
+        mascotView.setBustCropMode(true);
         mascotView.setFacingRight(true);
 
-        TextView titleTv = root.findViewById(R.id.rw_ai_title_tv);
         TextView subtitleTv = root.findViewById(R.id.rw_ai_subtitle_tv);
-        titleTv.setTextColor(tokens.ink);
         subtitleTv.setTextColor(tokens.inkMuted);
 
         ImageButton privacyBtn = root.findViewById(R.id.rw_ai_privacy_btn);
@@ -219,9 +237,22 @@ public class ReworkAiFragment extends Fragment
         LinearLayout composerBox = root.findViewById(R.id.rw_ai_composer_box);
         GradientDrawable compBg = new GradientDrawable();
         compBg.setColor(tokens.surface);
-        compBg.setCornerRadius(dp(16));
+        compBg.setCornerRadius(dp(22));
         compBg.setStroke(dp(Math.max(1, tokens.outlineStrokeDp)), tokens.outline);
         composerBox.setBackground(compBg);
+
+        micBtn = root.findViewById(R.id.rw_ai_mic_btn);
+        micBtn.setColorFilter(tokens.primary);
+        micBtn.setOnClickListener(v -> {
+            if (voiceHelper != null) {
+                voiceHelper.startVoiceInput(text -> {
+                    if (queryInput != null) {
+                        queryInput.setText(text);
+                        submitCurrentInput();
+                    }
+                });
+            }
+        });
 
         queryInput = root.findViewById(R.id.rw_ai_query_input);
         queryInput.setTextColor(tokens.ink);
@@ -229,6 +260,15 @@ public class ReworkAiFragment extends Fragment
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             queryInput.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         }
+        hintController = new TypewriterHintController(
+                queryInput,
+                Arrays.asList(
+                        "Tanyakan sejarah Candi Borobudur…",
+                        "Tanyakan rute ke Candi Prambanan…",
+                        "Tanyakan etika wisata budaya…",
+                        "Tanyakan cerita Keraton Yogyakarta…"
+                ),
+                profile.reducedMotionEffective);
         queryInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 submitCurrentInput();
@@ -269,7 +309,31 @@ public class ReworkAiFragment extends Fragment
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        if (hintController != null) {
+            hintController.start();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        if (hintController != null) {
+            hintController.stop();
+        }
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
+        if (hintController != null) {
+            hintController.stop();
+            hintController = null;
+        }
+        if (deliverReplyTask != null) {
+            uiHandler.removeCallbacks(deliverReplyTask);
+            deliverReplyTask = null;
+        }
         if (controller != null) {
             controller.cancelInFlight();
             controller.removeObserver(this);
@@ -282,6 +346,9 @@ public class ReworkAiFragment extends Fragment
             activeDialog.dismiss();
             activeDialog = null;
         }
+        if (voiceHelper != null) {
+            voiceHelper.release();
+        }
         super.onDestroyView();
     }
 
@@ -291,35 +358,61 @@ public class ReworkAiFragment extends Fragment
         getView().post(() -> {
             if (getView() == null) return;
             adapter.updateTheme(tokens, profile.reducedMotionEffective, profile.fontScaleMultiplier);
-            adapter.submitList(snapshot.turns);
 
-            boolean showEmpty = snapshot.turns.isEmpty() || !snapshot.aiEnabled;
-            emptyCard.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
-            if (!snapshot.aiEnabled) {
-                emptyTitleTv.setText(R.string.rw_ai_off_title);
-                emptyBodyTv.setText(R.string.rw_ai_off_body);
-            } else {
-                emptyTitleTv.setText(R.string.rw_ai_welcome_title);
-                emptyBodyTv.setText(R.string.rw_ai_welcome_body);
+            if (!snapshot.busy && pendingQueryText != null && !profile.reducedMotionEffective) {
+                long elapsed = SystemClock.uptimeMillis() - pendingStartedUptimeMs;
+                long remain = 560L - elapsed;
+                if (remain > 40L) {
+                    deferredState = snapshot;
+                    if (deliverReplyTask != null) {
+                        uiHandler.removeCallbacks(deliverReplyTask);
+                    }
+                    deliverReplyTask = () -> {
+                        pendingQueryText = null;
+                        if (deferredState != null && getView() != null) {
+                            applySnapshotToUi(deferredState);
+                            deferredState = null;
+                        }
+                    };
+                    uiHandler.postDelayed(deliverReplyTask, remain);
+                    applySnapshotToUi(snapshot);
+                    return;
+                }
             }
 
-            if (snapshot.busy) {
-                statusRow.setVisibility(View.VISIBLE);
-                statusTv.setText(R.string.rw_ai_thinking);
-                sendBtn.setEnabled(false);
-            } else if (snapshot.lastError != null && !snapshot.lastError.isEmpty()) {
-                statusRow.setVisibility(View.VISIBLE);
-                statusTv.setText(snapshot.lastError);
-                sendBtn.setEnabled(true);
-            } else {
-                statusRow.setVisibility(View.GONE);
-                sendBtn.setEnabled(true);
+            if (!snapshot.busy) {
+                pendingQueryText = null;
             }
-
-            if (!snapshot.turns.isEmpty()) {
-                turnsRecycler.smoothScrollToPosition(snapshot.turns.size() - 1);
-            }
+            applySnapshotToUi(snapshot);
         });
+    }
+
+    private void applySnapshotToUi(JulangAiSessionController.State snapshot) {
+        boolean typingNow = snapshot.busy || (pendingQueryText != null && deferredState != null);
+        adapter.submitConversation(snapshot.turns, pendingQueryText, typingNow);
+
+        boolean showEmpty = (snapshot.turns.isEmpty() && !typingNow) || !snapshot.aiEnabled;
+        emptyCard.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
+        if (!snapshot.aiEnabled) {
+            emptyTitleTv.setText(R.string.rw_ai_off_title);
+            emptyBodyTv.setText(R.string.rw_ai_off_body);
+        } else {
+            emptyTitleTv.setText(R.string.rw_ai_welcome_title);
+            emptyBodyTv.setText(R.string.rw_ai_welcome_body);
+        }
+
+        if (snapshot.lastError != null && !snapshot.lastError.isEmpty()) {
+            statusRow.setVisibility(View.VISIBLE);
+            statusTv.setText(snapshot.lastError);
+            sendBtn.setEnabled(true);
+        } else {
+            statusRow.setVisibility(View.GONE);
+            sendBtn.setEnabled(!typingNow);
+        }
+
+        if (adapter.getItemCount() > 0) {
+            turnsRecycler.smoothScrollToPosition(adapter.getItemCount() - 1);
+        }
     }
 
     @Override
@@ -353,6 +446,21 @@ public class ReworkAiFragment extends Fragment
         String q = queryInput == null ? "" : queryInput.getText().toString().trim();
         if (q.isEmpty() || executor == null || controller == null) return;
         queryInput.setText("");
+        pendingQueryText = q;
+        pendingStartedUptimeMs = SystemClock.uptimeMillis();
+        deferredState = null;
+        if (deliverReplyTask != null) {
+            uiHandler.removeCallbacks(deliverReplyTask);
+            deliverReplyTask = null;
+        }
+        if (adapter != null && controller != null) {
+            emptyCard.setVisibility(View.GONE);
+            adapter.submitConversation(controller.getState().turns, pendingQueryText, true);
+            if (adapter.getItemCount() > 0) {
+                turnsRecycler.smoothScrollToPosition(adapter.getItemCount() - 1);
+            }
+            sendBtn.setEnabled(false);
+        }
         boolean remoteAllowed = prefsStore != null && prefsStore.snapshot().remoteAiConsent;
         final AiHost bgHost = getActivity() instanceof AiHost ? (AiHost) getActivity() : null;
         final List<SourceRef> baseCorpus = cachedCorpus;

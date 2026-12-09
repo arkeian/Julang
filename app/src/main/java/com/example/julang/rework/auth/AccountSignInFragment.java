@@ -75,6 +75,7 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
     private TextView subtitleTv;
     private TextView dividerTv;
     private JulangTactileButton googleBtn;
+    private JulangTactileButton facebookBtn;
     private JulangTactileButton tabLoginBtn;
     private JulangTactileButton tabRegisterBtn;
     private Button forgotBtn;
@@ -148,6 +149,7 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
         ViewCompat.setAccessibilityHeading(titleTv, true);
 
         googleBtn = view.findViewById(R.id.rw_auth_google_btn);
+        facebookBtn = view.findViewById(R.id.rw_auth_facebook_btn);
         tabLoginBtn = view.findViewById(R.id.rw_auth_tab_login_btn);
         tabRegisterBtn = view.findViewById(R.id.rw_auth_tab_register_btn);
         forgotBtn = view.findViewById(R.id.rw_auth_forgot_btn);
@@ -175,17 +177,24 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
 
         googleBtn.setText(getString(R.string.rw_auth_google_cta));
         googleBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
+        googleBtn.setLeadingIcon(R.drawable.rw_design_ic_brand_google, true);
+
+        facebookBtn.setText(getString(R.string.rw_auth_facebook_cta));
+        facebookBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
+        facebookBtn.setLeadingIcon(R.drawable.rw_design_ic_brand_facebook, true);
+
         tabLoginBtn.setText(getString(R.string.rw_auth_mode_login));
         tabRegisterBtn.setText(getString(R.string.rw_auth_mode_register));
         cancelBtn.setText(getString(R.string.rw_auth_cancel_request));
         cancelBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
 
-        boolean googleConfigured = sessionManager != null && sessionManager.isGoogleSignInConfigured();
-        googleBtn.setVisibility(googleConfigured ? View.VISIBLE : View.GONE);
-        dividerTv.setVisibility(googleConfigured ? View.VISIBLE : View.GONE);
+        googleBtn.setVisibility(View.VISIBLE);
+        facebookBtn.setVisibility(View.VISIBLE);
+        dividerTv.setVisibility(View.VISIBLE);
 
         backBtn.setOnClickListener(v -> navigateBack());
         googleBtn.setOnClickListener(v -> triggerGoogleSignIn());
+        facebookBtn.setOnClickListener(v -> triggerFacebookSignIn());
         tabLoginBtn.setOnClickListener(v -> setMode(Mode.LOGIN));
         tabRegisterBtn.setOnClickListener(v -> setMode(Mode.REGISTER));
         forgotBtn.setOnClickListener(v -> setMode(mode == Mode.RECOVERY ? Mode.LOGIN : Mode.RECOVERY));
@@ -266,16 +275,33 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
 
         if (mode == Mode.LOGIN) {
             titleTv.setText(R.string.rw_auth_signin_title);
-            submitBtn.setText(getString(R.string.rw_auth_submit_login));
+            submitBtn.setText(getString(R.string.rw_auth_email_cta));
+            submitBtn.setLeadingIcon(R.drawable.rw_design_ic_globe, false);
+            dividerTv.setVisibility(View.VISIBLE);
+            googleBtn.setVisibility(View.VISIBLE);
+            facebookBtn.setVisibility(View.VISIBLE);
         } else if (mode == Mode.REGISTER) {
             titleTv.setText(R.string.rw_auth_register_title);
             submitBtn.setText(getString(R.string.rw_auth_submit_register));
+            submitBtn.setLeadingIcon(0, false);
+            dividerTv.setVisibility(View.GONE);
+            googleBtn.setVisibility(View.GONE);
+            facebookBtn.setVisibility(View.GONE);
         } else {
             titleTv.setText(R.string.rw_auth_recovery_title);
             submitBtn.setText(getString(recoveryConfirmVisible
                     ? R.string.rw_auth_submit_recovery_confirm
                     : R.string.rw_auth_submit_recovery_request));
+            submitBtn.setLeadingIcon(0, false);
+            dividerTv.setVisibility(View.GONE);
+            googleBtn.setVisibility(View.GONE);
+            facebookBtn.setVisibility(View.GONE);
         }
+    }
+
+    private void triggerFacebookSignIn() {
+        AppResult<AuthSession> res = FacebookSignInBridge.attemptFailClosedSignIn(false);
+        showState(res.getState(), res.getUserRecoveryMessage());
     }
 
     private void triggerGoogleSignIn() {
@@ -367,16 +393,25 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
         cancelActiveRequest();
         setLoading(true);
         activeCall = executor.submit(() -> {
-            AppResult<T> result = work.run();
+            AppResult<T> result;
+            try {
+                result = work.run();
+            } catch (Throwable t) {
+                String fallback = isAdded()
+                        ? getString(R.string.rw_design_state_error_body)
+                        : t.getClass().getSimpleName();
+                result = AppResult.error(fallback, t.getClass().getSimpleName(), true);
+            }
             if (Thread.currentThread().isInterrupted()) {
                 return;
             }
+            final AppResult<T> finalResult = result;
             mainHandler.post(() -> {
                 if (!isAdded()) {
                     return;
                 }
                 setLoading(false);
-                callback.onComplete(result);
+                callback.onComplete(finalResult);
             });
         });
     }
@@ -444,7 +479,7 @@ public class AccountSignInFragment extends Fragment implements PreferencesContra
         remoteAiSwitch.setMinimumHeight(minPx);
 
         for (JulangTactileButton btn : new JulangTactileButton[]{
-                googleBtn, tabLoginBtn, tabRegisterBtn, submitBtn, cancelBtn}) {
+                googleBtn, facebookBtn, tabLoginBtn, tabRegisterBtn, submitBtn, cancelBtn}) {
             btn.applyTokens(tokens, profile.reducedMotionEffective, profile.hapticsAllowed,
                     profile.soundAllowed, snap.largerTouchTargets, profile.fontScaleMultiplier);
         }

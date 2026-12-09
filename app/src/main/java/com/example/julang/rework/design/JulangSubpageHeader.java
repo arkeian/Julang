@@ -145,3 +145,4 @@ public class JulangSubpageHeader extends LinearLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
+

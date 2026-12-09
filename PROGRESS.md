@@ -1,29 +1,29 @@
-# Julang — Progress & Verification Summary (Recovery Milestone)
+# Julang — Progress & Verification Summary (Beta 1.0 Hardware QA Verified)
 
 Updated: 2026-12-09
-Current Git Head: `1923674 (HEAD -> julang/rework-integration, origin/main, origin/HEAD) nambah dikit` (all recovery work persisted uncommitted in workspace; zero automated commits performed)
+Current Git Head: `b527bf0 (HEAD -> julang/rework-integration) Julang v0.1.1-beta` (all Beta 1.0 work persisted uncommitted in workspace; zero automated commits performed)
+Remote `origin/main`: `00b931e` (`dd561a9 bug fixed`, `00b931e add AI`) fetched cleanly without overwriting uncommitted local work.
 
 ## Summary of Changes
-- **Design System & Typography (`v3.0`)**: Neutral cool-slate light (`#F8F9FB` / `#161B22` / `#0B7D4B`) and blue-slate dark (`#111318` / `#191C23` / `#ECEFF4` / `#34B879`) across `values/colors.xml`, `values-night/colors.xml`, `values/themes.xml`, `values-night/themes.xml`, `values/rw_design_colors.xml`, `values-night/rw_design_colors.xml`, and `values-night/rw_design_themes.xml`. `sans-serif` is used for body/UI/controls; `@font/quicksand_bold` is reserved for display headlines; `12dp` Material button corner radius.
-- **Icons & Launcher**: Adaptive hornbill launcher icon (`ic_launcher_foreground.xml`, `ic_launcher_background.xml`, `mipmap-*`) and `49` minimalist `24×24` icon SVGs.
-- **Navigation, Splash, Feedback & Singletons**: M3 Snackbar (`JulangFeedback`) anchored above `rw_main_bottom_nav`; persistent floating companion overlay removed from `activity_main.xml`; `JulangBottomNavShellView` alignment and spacing refined; W02 `StartupLoadingFragment` `950ms` minimum reveal gate; shared `JulangApplication` singletons across `MainActivity`, `ReworkWeatherFragment`, `ReworkDiscoveryFragment`, and `LandmarkViewerFragment`; `MainActivity` `savedInstanceState` bottom-nav sync; `POST_NOTIFICATIONS` + `JulangNotificationManager`.
-- **MapLibre 3D Landmarks, AI RAG & Consumer Screens**: Native OpenFreeMap buildings + bespoke `Nusantara3dLandmarksLayer` (`borobudur`, `prambanan`, `keraton_yogyakarta`, `gunung_padang`, `istiqlal`), 16 map markers + preview sheet + TTS; hybrid RAG AI (`backend/src/ai/llmClient.ts`, `/api/v1/ai/query`, `RemoteBackendAiProvider.java`) with worker-thread community enrichment (`"NEWEST"`) and release `GEMINI_API_KEY == ""`; guest public Community browsing (`listPublic`/`commentsPublic` + `/public/*` endpoints); `AccountProfileFragment` back button; scrubbed `landmark_catalog_v1.json` & removed dead `"mascot_floating"` setting.
+- **Design System, Typography & Toast/Navigation Chrome**: Neutral slate light/dark tokens, `sans-serif` UI copy paired with `@font/quicksand_bold` headlines, `49+` custom `24x24` SVGs, `JulangToastOverlay` (zero runtime stock `Toast.makeText` calls), arched `JulangBottomNavShellView` with emerald center AI orb, and custom branded Theme & Language `BottomSheetDialog` pickers.
+- **Map Right-Side Collapsible Controls & Circle-Clipped Hornbill Portal**: Unified all Map action controls + circular `JulangMascotView` portal on the right thumb edge (`Layers` / `Close` collapsible drawer for `3D`, `Compass`, `Place List`), oval `ViewOutlineProvider` dynamic clipping, soft uniform circular shadow (`clipChildren="false"`, `clipToPadding="false"`, `elevation="4dp"`), and tuned bust framing (`zoom = 1.32f`, full beak clearance).
+- **Auth Thread-Safety, Community Parity, Sensors & 6-Language Localization**:
+  - Marshaled `onPreferencesChanged` to `Looper.getMainLooper()` in `SettingsFragment`, `ReworkMapFragment`, `ReworkWeatherFragment`, and `JulangComponentShowcaseFragment`, and hardened `AccountSignInFragment.runAsync`.
+  - Enabled 3-provider Sign-In (`Email`, `Google`, `Facebook`), full ITS Now Community parity (5 backend sorts, equal-height `Foto`/`Stiker` composer controls, single bottom underlined `"panduan komunitas"` checkbox, overflow menus, public guest feed), and crying mascot deletion confirmation.
+  - Added `SystemAccessibilitySnapshot`, `ConnectivityMonitor`, `StepActivityTracker`, `JulangVoiceSearchHelper`, `TYPE_ROTATION_VECTOR` compass, barometer calibration, and 6 complete locales (`in`, `en`, `ms`, `es`, `fr`, `nl`) with first-launch selector.
 
 ## Verified Automated Results
-- `python3 julang-rework/tools/svg_check.py assets/design/icons/src/`: **`49 / 49` PASS**
 - `cd backend && npm run build && npm test`: **`66 / 66` PASS** across 5 suites (`0` failed, `0` skipped)
-- `ANDROID_HOME=/home/fedora/Android/Sdk bash ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --console=plain`: **`BUILD SUCCESSFUL` in `30s`**, **`114 / 114` JVM unit tests PASS** (`0` failures, `0` errors, `0` skipped), `:app:lintVitalRelease` **PASS**, release `BuildConfig.GEMINI_API_KEY == ""` verified.
-- `:app:lintDebug`: Timed out after `180s` inside `:app:lintAnalyzeDebug` under AGP/Java 25 (with `--no-daemon -Xmx4096m`) and was cancelled cleanly.
+- `ANDROID_HOME=/home/fedora/Android/Sdk bash gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --console=plain`: **`BUILD SUCCESSFUL` in `7s`**, **`118 / 118` JUnit unit tests PASS** (`0` failures, `0` errors, `0` skipped), `:app:lintVitalRelease` **PASS**
 - `python3 feature-tools/ai/run_eval.py`: **`6 / 6` PASS**
-- `gitleaks git --redact --no-banner -v .`: **`no leaks found`**
-- Source checks: `0` `Toast.makeText` hits in `rework/`, `0` leaked strings (`Hot Wheels|Bukan Foto Asli|paket W0|W08 geometry`), `git log -1 --oneline` = `1923674`.
-- Independent Read-Only Review (`research` subagent): **`VERDICT: PASS`** (noted 3 non-blocking minor remnants: `rw_ai_fragment.xml:105`, `rw_reviews_item_card.xml:22,38,51`, and `UiUtils.longToast(Context, int)`).
+- `gitleaks detect --source . --no-banner`: **`no leaks found`** (5 commits scanned)
+- Source checks: **`0` runtime `Toast.makeText` calls** in `app/src/main/java/`
 
-## Manual Hardware Verification Checklist (Hardware Detached During Session)
-- [ ] W02 forest & hornbill startup reveal (`~950ms`) before onboarding/map without overlapping system bars
-- [ ] Light / Dark mode switching in Settings + `bottomNav` active tab highlight sync after recreation
-- [ ] MapLibre 3D landmarks (`Nusantara3dLandmarksLayer`), 16 markers, Place Preview Sheet, routing & Indonesian TTS
-- [ ] Discover photos (`photo_*`), photo attribution modal, recognition flow, and Profile back navigation
-- [ ] Guest public Community pagination, authenticated post/comment/delete flows
-- [ ] AI queries (`Candi Prambanan`, obscure query, gibberish, coding/jailbreak refusal) + Snackbar anchoring
-- [ ] `POST_NOTIFICATIONS` permission flow & Settings test notification
+## Live Hardware QA (`RRGL902HB0R` / Samsung `SM_S741B`)
+- Installed and exercised full app journeys against live local Node backend (`0` `FATAL EXCEPTION` / ANR lines across 19,579 logcat lines).
+- Re-verified zoomed Map orb shadow & hornbill clipping, right-side drawer expansion, live account registration/logout/login, Diskusi composer attachments & checkbox, custom Theme/Language sheets, full English Settings (`"Guest Mode"`), Dark Mode, and Sensors diagnostics.
+- Independent Unbiased Visual Auditor (`research` subagent): **`VERDICT: PASS` (8.9 / 10)**.
+
+## Incoming Remote GitHub Diff (`b527bf0..00b931e`)
+- Fetched `origin/main` (`dd561a9` `bug fixed` + `00b931e` `add AI`: 16 files, `+1363 / -35`).
+- Fast-forward was skipped cleanly to protect `6` overlapping uncommitted local files (`AndroidManifest.xml`, `MainActivity.java`, `ReworkMapFragment.java`, `SettingsFragment.java`, `rw_map_fragment.xml`, `rw_map_strings.xml`). Full diff saved to `scratch/remote_incoming_diff.patch` for manual review after committing Beta 1.0.

@@ -1,34 +1,51 @@
 package com.example.julang.rework.auth;
 
+import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.julang.BuildConfig;
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
+import com.example.julang.rework.community.CommunityApi;
+import com.example.julang.rework.community.CommunityMediaHelper;
+import com.example.julang.rework.community.CommunityModels;
+import com.example.julang.rework.community.HttpCommunityApi;
+import com.example.julang.rework.core.contracts.AccountRef;
 import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.PreferencesContract;
+import com.example.julang.rework.design.JulangFeedback;
 import com.example.julang.rework.design.JulangStateView;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
+import com.example.julang.rework.mascot.JulangMascotView;
+import com.example.julang.rework.mascot.MascotAnimationState;
 import com.example.julang.rework.server.BackendEndpointConfig;
 import com.example.julang.rework.server.HttpAuthApiClient;
 import com.example.julang.rework.server.JulangAuthApiClient;
@@ -36,8 +53,11 @@ import com.example.julang.rework.settings.AccessibilityEffectApplier;
 import com.example.julang.rework.settings.JulangPreferencesStore;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.gson.Gson;
+import com.google.gson.JsonParser;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -65,6 +85,9 @@ public class AccountProfileFragment extends Fragment
     private TextView titleTv;
     private TextView guestHeadingTv;
     private TextView guestBodyTv;
+    private TextView avatarInitialTv;
+    private ImageView avatarImg;
+    private JulangTactileButton changePhotoBtn;
     private TextView identityTv;
     private TextView metaTv;
     private TextView visHeadingTv;
@@ -82,12 +105,32 @@ public class AccountProfileFragment extends Fragment
     private JulangTactileButton logoutBtn;
     private JulangTactileButton deleteBtn;
 
+    private String pendingAvatarUrl;
+    private BackendEndpointConfig endpointConfig;
+    private ActivityResultLauncher<PickVisualMediaRequest> pickAvatarLauncher;
+    private ActivityResultLauncher<Void> takeAvatarPhotoLauncher;
+
     public void setSessionManager(@Nullable AuthSessionManager sessionManager) {
         this.sessionManager = sessionManager;
     }
 
     public void setHostListener(@Nullable HostListener hostListener) {
         this.hostListener = hostListener;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        pickAvatarLauncher = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri != null) uploadAvatarUri(uri);
+                });
+        takeAvatarPhotoLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicturePreview(),
+                bitmap -> {
+                    if (bitmap != null) uploadAvatarBitmap(bitmap);
+                });
     }
 
     @Nullable
@@ -114,15 +157,20 @@ public class AccountProfileFragment extends Fragment
         if (preferencesStore == null) {
             preferencesStore = JulangPreferencesStore.create(requireContext(), "guest_local");
         }
-        if (sessionManager == null) {
-            BackendEndpointConfig cfg = BackendEndpointConfig.create(
-                    BuildConfig.DEBUG ? "http://10.0.2.2:8080" : "https://api.julang.local",
+        if (requireContext().getApplicationContext() instanceof JulangApplication) {
+            endpointConfig = ((JulangApplication) requireContext().getApplicationContext()).getEndpointConfig();
+        }
+        if (endpointConfig == null) {
+            endpointConfig = BackendEndpointConfig.create(
+                    BuildConfig.DEBUG ? "http://127.0.0.1:8080" : "https://api.julang.local",
                     BuildConfig.DEBUG
                             ? BackendEndpointConfig.Environment.DEBUG_LOCAL
                             : BackendEndpointConfig.Environment.PRODUCTION,
                     BuildConfig.DEBUG);
+        }
+        if (sessionManager == null) {
             sessionManager = new AuthSessionManager(
-                    new HttpAuthApiClient(cfg),
+                    new HttpAuthApiClient(endpointConfig),
                     new AndroidSecureTokenStore(requireContext(), !BuildConfig.DEBUG),
                     new GoogleSignInBridge(null, !BuildConfig.DEBUG),
                     !BuildConfig.DEBUG);
@@ -143,6 +191,10 @@ public class AccountProfileFragment extends Fragment
         titleTv = view.findViewById(R.id.rw_auth_profile_title_tv);
         guestHeadingTv = view.findViewById(R.id.rw_auth_profile_guest_heading);
         guestBodyTv = view.findViewById(R.id.rw_auth_profile_guest_body_tv);
+        avatarInitialTv = view.findViewById(R.id.rw_auth_profile_avatar_initial);
+        avatarImg = view.findViewById(R.id.rw_auth_profile_avatar_img);
+        if (avatarImg != null) avatarImg.setClipToOutline(true);
+        changePhotoBtn = view.findViewById(R.id.rw_auth_profile_avatar_btn);
         identityTv = view.findViewById(R.id.rw_auth_profile_identity_tv);
         metaTv = view.findViewById(R.id.rw_auth_profile_meta_tv);
         visHeadingTv = view.findViewById(R.id.rw_auth_profile_visibility_heading);
@@ -164,6 +216,9 @@ public class AccountProfileFragment extends Fragment
         deleteBtn = view.findViewById(R.id.rw_auth_profile_delete_btn);
 
         guestSignInBtn.setText(getString(R.string.rw_auth_profile_signin_cta));
+        changePhotoBtn.setText(getString(R.string.rw_auth_profile_change_photo));
+        changePhotoBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
+        changePhotoBtn.setLeadingIcon(R.drawable.rw_design_ic_photo, false);
         saveBtn.setText(getString(R.string.rw_auth_profile_save));
         switchBtn.setText(getString(R.string.rw_auth_profile_switch_account));
         switchBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
@@ -177,6 +232,7 @@ public class AccountProfileFragment extends Fragment
                 hostListener.onRequestSignInScreen();
             }
         });
+        changePhotoBtn.setOnClickListener(v -> promptAvatarSource());
         saveBtn.setOnClickListener(v -> saveProfile());
         switchBtn.setOnClickListener(v -> promptSwitchAccount());
         logoutBtn.setOnClickListener(v -> performLogout());
@@ -231,15 +287,27 @@ public class AccountProfileFragment extends Fragment
         switchBtn.setVisibility(savedIds.size() > 1 ? View.VISIBLE : View.GONE);
 
         if (!isGuest) {
-            identityTv.setText(session.getAccountRef().getDisplayName());
+            String disp = session.getAccountRef().getDisplayName();
+            identityTv.setText(disp);
+            if (avatarInitialTv != null) {
+                String clean = disp == null ? "" : disp.trim();
+                avatarInitialTv.setText(clean.isEmpty() ? "?" : clean.substring(0, 1).toUpperCase(Locale.ROOT));
+            }
             AuthSession.UserProfile p = session.getProfile();
             String username = p != null ? p.username : session.getAccountRef().getUserId();
-            metaTv.setText(getString(R.string.rw_auth_profile_meta_format,
-                    username, session.getAccountRef().getRole().name()));
+            AccountRef.Role role = session.getAccountRef().getRole();
+            String roleLabel = role == AccountRef.Role.MEMBER
+                    ? getString(R.string.rw_auth_profile_role_traveler)
+                    : role.name();
+            metaTv.setText(getString(R.string.rw_auth_profile_meta_format, username, roleLabel));
             if (p != null) {
                 nameInput.setText(p.displayName);
                 bioInput.setText(p.bio);
                 remoteAiSwitch.setChecked(p.remoteAiConsent);
+                if (pendingAvatarUrl == null) {
+                    pendingAvatarUrl = p.avatarUrl;
+                }
+                bindAvatarPreview(pendingAvatarUrl);
                 if (p.profileVisibility == AuthSession.ProfileVisibility.PRIVATE) {
                     visPrivateBtn.setChecked(true);
                 } else if (p.profileVisibility == AuthSession.ProfileVisibility.AUTHENTICATED) {
@@ -248,7 +316,90 @@ public class AccountProfileFragment extends Fragment
                     visPublicBtn.setChecked(true);
                 }
             }
+        } else {
+            pendingAvatarUrl = null;
         }
+    }
+
+    private void bindAvatarPreview(@Nullable String avatarUrl) {
+        if (avatarImg == null) return;
+        HttpCommunityApi api = new HttpCommunityApi(endpointConfig, sessionManager);
+        CommunityMediaHelper.bindImageWithFetcher(avatarImg, avatarUrl, api::downloadRelativeImage, executor);
+    }
+
+    private void promptAvatarSource() {
+        String[] choices = new String[]{
+                getString(R.string.rw_auth_profile_photo_camera),
+                getString(R.string.rw_auth_profile_photo_gallery)
+        };
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.rw_auth_profile_change_photo)
+                .setItems(choices, (d, which) -> {
+                    if (which == 0) {
+                        takeAvatarPhotoLauncher.launch(null);
+                    } else {
+                        pickAvatarLauncher.launch(new PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+                    }
+                })
+                .setNegativeButton(R.string.rw_auth_common_cancel, null)
+                .show();
+    }
+
+    private void uploadAvatarUri(Uri uri) {
+        JulangFeedback.showShort(this, getString(R.string.rw_auth_profile_avatar_uploading));
+        executor.execute(() -> {
+            byte[] jpeg = CommunityMediaHelper.compressToSanitizedJpeg(requireContext(), uri);
+            finishAvatarUpload(jpeg);
+        });
+    }
+
+    private void uploadAvatarBitmap(Bitmap bitmap) {
+        JulangFeedback.showShort(this, getString(R.string.rw_auth_profile_avatar_uploading));
+        executor.execute(() -> {
+            byte[] jpeg = CommunityMediaHelper.compressBitmapToJpeg(bitmap);
+            finishAvatarUpload(jpeg);
+        });
+    }
+
+    private void finishAvatarUpload(@Nullable byte[] jpeg) {
+        AuthSession current = sessionManager.getCurrentSession();
+        if (jpeg == null || current == null || current.isGuest()) {
+            mainHandler.post(() -> {
+                if (isAdded()) JulangFeedback.showError(this, getString(R.string.rw_auth_profile_avatar_failed));
+            });
+            return;
+        }
+        HttpCommunityApi api = new HttpCommunityApi(endpointConfig, sessionManager);
+        CommunityApi.Response res = api.uploadMedia(
+                sessionManager.getCurrentAccountRef().getUserId(),
+                sessionManager.getCurrentAccountRef().getSessionContextId(),
+                "image/jpeg",
+                jpeg);
+        String uploadedUrl = null;
+        if ((res.status == 200 || res.status == 201) && res.json != null) {
+            try {
+                CommunityModels.MediaUpload up = new Gson().fromJson(
+                        JsonParser.parseString(res.json).getAsJsonObject().get("data"),
+                        CommunityModels.MediaUpload.class);
+                if (up != null && up.url != null) {
+                    uploadedUrl = up.url;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        final String finalUrl = uploadedUrl;
+        mainHandler.post(() -> {
+            if (!isAdded()) return;
+            if (finalUrl != null) {
+                pendingAvatarUrl = finalUrl;
+                bindAvatarPreview(finalUrl);
+                JulangFeedback.showSuccess(this, getString(R.string.rw_auth_profile_avatar_ready));
+            } else {
+                JulangFeedback.showError(this, getString(R.string.rw_auth_profile_avatar_failed));
+            }
+        });
     }
 
     private void saveProfile() {
@@ -262,7 +413,7 @@ public class AccountProfileFragment extends Fragment
             vis = AuthSession.ProfileVisibility.PRIVATE;
         }
         JulangAuthApiClient.ProfilePatch patch = new JulangAuthApiClient.ProfilePatch(
-                name, bio, null, null, null, vis, remoteAiSwitch.isChecked());
+                name, bio, pendingAvatarUrl, null, null, vis, remoteAiSwitch.isChecked());
 
         stateView.setVisibility(View.VISIBLE);
         stateView.renderState(AppResult.State.LOADING, null, null);
@@ -319,18 +470,46 @@ public class AccountProfileFragment extends Fragment
             return;
         }
         boolean isPasswordAccount = current.getProvider() == AuthSession.AuthProvider.PASSWORD;
+        JulangTokens tokens = JulangThemeResolver.resolve(requireContext(), preferencesStore.snapshot());
+        float density = getResources().getDisplayMetrics().density;
+
+        LinearLayout dialogBody = new LinearLayout(requireContext());
+        dialogBody.setOrientation(LinearLayout.VERTICAL);
+        dialogBody.setGravity(Gravity.CENTER_HORIZONTAL);
+        dialogBody.setPadding(Math.round(22 * density), Math.round(12 * density),
+                Math.round(22 * density), Math.round(4 * density));
+
+        JulangMascotView cryingMascot = new JulangMascotView(requireContext());
+        cryingMascot.applyPreferences(preferencesStore.snapshot());
+        cryingMascot.setFacingRight(true);
+        cryingMascot.setBaselineLoopState(MascotAnimationState.CRYING);
+        int mascotPx = Math.round(96 * density);
+        LinearLayout.LayoutParams mascotLp = new LinearLayout.LayoutParams(mascotPx, mascotPx);
+        mascotLp.bottomMargin = Math.round(10 * density);
+        dialogBody.addView(cryingMascot, mascotLp);
+
+        TextView msgTv = new TextView(requireContext());
+        msgTv.setText(R.string.rw_auth_delete_dialog_body);
+        msgTv.setTextColor(tokens.inkMuted);
+        msgTv.setGravity(Gravity.CENTER_HORIZONTAL);
+        msgTv.setPadding(0, 0, 0, Math.round(12 * density));
+        dialogBody.addView(msgTv);
+
         EditText confirmInput = new EditText(requireContext());
+        confirmInput.setTextColor(tokens.ink);
+        confirmInput.setHintTextColor(tokens.inkMuted);
         confirmInput.setHint(isPasswordAccount
                 ? R.string.rw_auth_delete_password_hint
                 : R.string.rw_auth_delete_phrase_hint);
         confirmInput.setInputType(isPasswordAccount
                 ? (InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD)
                 : InputType.TYPE_CLASS_TEXT);
+        dialogBody.addView(confirmInput, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.rw_auth_delete_dialog_title)
-                .setMessage(R.string.rw_auth_delete_dialog_body)
-                .setView(confirmInput)
+                .setView(dialogBody)
                 .setPositiveButton(R.string.rw_auth_delete_confirm, (d, w) -> {
                     String val = confirmInput.getText() == null ? "" : confirmInput.getText().toString();
                     executor.execute(() -> {
@@ -396,8 +575,15 @@ public class AccountProfileFragment extends Fragment
         remoteAiSwitch.setMinimumHeight(minPx);
         remoteAiSwitch.setTextColor(tokens.ink);
 
+        if (avatarInitialTv != null) {
+            GradientDrawable avBg = new GradientDrawable();
+            avBg.setShape(GradientDrawable.OVAL);
+            avBg.setColor(tokens.primaryContainer);
+            avatarInitialTv.setBackground(avBg);
+            avatarInitialTv.setTextColor(tokens.primary);
+        }
         for (JulangTactileButton btn : new JulangTactileButton[]{
-                guestSignInBtn, saveBtn, switchBtn, logoutBtn, deleteBtn}) {
+                guestSignInBtn, changePhotoBtn, saveBtn, switchBtn, logoutBtn, deleteBtn}) {
             btn.applyTokens(tokens, profile.reducedMotionEffective, profile.hapticsAllowed,
                     profile.soundAllowed, snap.largerTouchTargets, profile.fontScaleMultiplier);
         }

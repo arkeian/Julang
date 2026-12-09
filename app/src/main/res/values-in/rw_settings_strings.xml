@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_settings_title">Pengaturan</string>
+    <string name="rw_settings_search_hint">Cari pengaturan atau aksesibilitas…</string>
+    <string name="rw_settings_search_clear">Hapus pencarian</string>
+    <string name="rw_settings_empty_title">Pengaturan tidak ditemukan</string>
+    <string name="rw_settings_empty_body">Coba kata kunci lain seperti tema, teks, gerak, peta, atau izin.</string>
+
+    <string name="rw_settings_cat_account">Akun &amp; Profil</string>
+    <string name="rw_settings_cat_appearance">Tampilan</string>
+    <string name="rw_settings_cat_accessibility">Aksesibilitas</string>
+    <string name="rw_settings_cat_motion">Gerak &amp; Maskot</string>
+    <string name="rw_settings_cat_map">Peta &amp; Navigasi</string>
+    <string name="rw_settings_cat_weather">Cuaca</string>
+    <string name="rw_settings_cat_offline">Data &amp; Luring</string>
+    <string name="rw_settings_cat_ai">Asisten AI</string>
+    <string name="rw_settings_cat_privacy">Privasi &amp; Izin</string>
+    <string name="rw_settings_cat_help">Bantuan, Kredit &amp; Diagnostik</string>
+
+    <string name="rw_settings_reset_title">Kembalikan ke bawaan sistem?</string>
+    <string name="rw_settings_reset_message">Semua pengaturan tampilan, aksesibilitas, gerak, dan persetujuan AI lokal akan kembali ke nilai awal.</string>
+    <string name="rw_settings_reset_confirm">Kembalikan</string>
+    <string name="rw_settings_cancel">Batal</string>
+    <string name="rw_settings_ok">Tutup</string>
+    <string name="rw_settings_open_app_settings">Buka Setelan Aplikasi</string>
+    <string name="rw_settings_sensor_title">Diagnostik Sensor Perangkat</string>
+    <string name="rw_settings_credits_title">Kredit &amp; Sumber Data Julang</string>
+    <string name="rw_settings_credits_body">Peta: © Kontributor OpenStreetMap (ODbL), OpenFreeMap, MapLibre Native (BSD 2-Clause), OSRM FOSSGIS.\n\nCuaca: Open-Meteo (CC BY 4.0).\n\nFont: Quicksand (SIL OFL).\n\nFoto destinasi bersumber dari Wikimedia Commons sebagaimana tercantum di CREDITS.md.</string>
+</resources>

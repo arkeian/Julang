@@ -125,6 +125,10 @@ public class SensorHub {
         return barometer.isAvailable();
     }
 
+    public void calibrateBarometer(float seaLevelPressureHpa) {
+        barometer.setSeaLevelPressureHpa(seaLevelPressureHpa);
+    }
+
     public void addListener(Listener listener) {
         if (!listeners.contains(listener)) {
             listeners.add(listener);

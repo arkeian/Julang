@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_downloads_title">Paket Adegan &amp; Peta Offline</string>
+    <string name="rw_downloads_intro">Unduh adegan lanskap 3D prarender agar tetap bisa dinikmati tanpa koneksi internet.</string>
+    <string name="rw_downloads_wifi_only">Hanya unduh lewat Wi-Fi</string>
+    <string name="rw_downloads_empty">Belum ada paket tambahan yang tersedia.</string>
+    <string name="rw_downloads_state_available">Siap diunduh</string>
+    <string name="rw_downloads_state_waiting_wifi">Menunggu koneksi Wi-Fi</string>
+    <string name="rw_downloads_state_downloading">Mengunduh · %1$d%%</string>
+    <string name="rw_downloads_state_paused">Dijeda</string>
+    <string name="rw_downloads_state_verifying">Memeriksa integritas SHA-256&#8230;</string>
+    <string name="rw_downloads_state_installed">Terpasang &amp; terverifikasi</string>
+    <string name="rw_downloads_state_failed">Gagal · ketuk Coba lagi</string>
+    <string name="rw_downloads_state_storage">Penyimpanan perangkat penuh</string>
+    <string name="rw_downloads_action_download">Unduh paket</string>
+    <string name="rw_downloads_action_pause">Jeda</string>
+    <string name="rw_downloads_action_resume">Lanjutkan</string>
+    <string name="rw_downloads_action_cancel">Batalkan</string>
+    <string name="rw_downloads_action_retry">Coba lagi</string>
+    <string name="rw_downloads_action_delete">Hapus paket</string>
+    <string name="rw_downloads_meta_line">Versi %1$s · %2$s · Lisensi %3$s · Diperbarui %4$s</string>
+    <string name="rw_downloads_confirm_title">Unduh paket adegan?</string>
+    <string name="rw_downloads_confirm_body">Paket \"%1$s\" berukuran %2$s akan disimpan di perangkatmu dan diverifikasi otomatis dengan SHA-256.</string>
+    <string name="rw_downloads_confirm_yes">Mulai unduh</string>
+    <string name="rw_downloads_confirm_no">Batal</string>
+    <string name="rw_downloads_delete_title">Hapus paket offline?</string>
+    <string name="rw_downloads_delete_body">Paket \"%1$s\" akan dihapus untuk mengosongkan ruang penyimpanan.</string>
+    <string name="rw_downloads_delete_yes">Hapus</string>
+</resources>

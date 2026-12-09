@@ -210,8 +210,44 @@ public final class CommunityRepository {
     public void clearAccount(String account){
         storage.clearAccount(account);
     }
+    public Result<CommunityModels.MediaUpload> uploadImage(String mime, byte[] bytes) {
+        Identity i = identity();
+        if (i == null || !(api instanceof HttpCommunityApi)) {
+            return new Result<>("AUTH_REQUIRED", "UNAUTHORIZED", null);
+        }
+        CommunityApi.Response res = ((HttpCommunityApi) api).uploadMedia(i.account, i.session, mime, bytes);
+        if (res.status == 401) return new Result<>("AUTH_REQUIRED", "UNAUTHORIZED", null);
+        if (res.status != 201 && res.status != 200) return new Result<>("ERROR", errorCode(res), null);
+        try {
+            CommunityModels.MediaUpload up = gson.fromJson(data(res.json), CommunityModels.MediaUpload.class);
+            return new Result<>("SUCCESS", null, up);
+        } catch (RuntimeException e) {
+            return new Result<>("ERROR", "INVALID_RESPONSE", null);
+        }
+    }
+
+    public Result<CommunityModels.PublicProfile> publicProfile(String userId) {
+        if (!(api instanceof HttpCommunityApi)) {
+            return new Result<>("ERROR", "UNAVAILABLE", null);
+        }
+        CommunityApi.Response res = ((HttpCommunityApi) api).fetchPublicUser(userId);
+        if (res.status != 200) return new Result<>("ERROR", errorCode(res), null);
+        try {
+            JsonObject obj = data(res.json).getAsJsonObject();
+            CommunityModels.PublicProfile prof = gson.fromJson(obj.get("user"), CommunityModels.PublicProfile.class);
+            return new Result<>("SUCCESS", null, prof);
+        } catch (RuntimeException e) {
+            return new Result<>("ERROR", "INVALID_RESPONSE", null);
+        }
+    }
+
+    public byte[] loadImageBytes(String relativePath) {
+        if (!(api instanceof HttpCommunityApi)) return null;
+        return ((HttpCommunityApi) api).downloadRelativeImage(relativePath);
+    }
+
     public static void validateMutation(String method,String path){
-        boolean allowed="POST".equals(method)&&(path.equals("/policy")||path.equals("/threads")||path.matches("/threads/[a-z][a-z0-9_-]{1,63}/comments")||path.matches("/content/[a-z][a-z0-9_-]{1,63}/(reports|moderation|appeals)")) ||("PATCH".equals(method)||"PUT".equals(method)||"DELETE".equals(method))&&path.matches("/content/[a-z][a-z0-9_-]{1,63}") ||"PUT".equals(method)&&(path.matches("/content/[a-z][a-z0-9_-]{1,63}/(vote|saved)")||path.matches("/accounts/[a-z][a-z0-9_-]{1,63}/block"));
+        boolean allowed="POST".equals(method)&&(path.equals("/policy")||path.equals("/threads")||path.matches("/threads/[a-z][a-z0-9_-]{1,63}/comments")||path.matches("/content/[a-z][a-z0-9_-]{1,63}/(reports|moderation|appeals|hide)")) ||("PATCH".equals(method)||"PUT".equals(method)||"DELETE".equals(method))&&path.matches("/content/[a-z][a-z0-9_-]{1,63}") ||"DELETE".equals(method)&&path.matches("/content/[a-z][a-z0-9_-]{1,63}/hide") ||"PUT".equals(method)&&(path.matches("/content/[a-z][a-z0-9_-]{1,63}/(vote|saved)")||path.matches("/accounts/[a-z][a-z0-9_-]{1,63}/block"));
         if(!allowed)throw new IllegalArgumentException("INVALID_OPERATION");
     }
     private static String encode(String value){

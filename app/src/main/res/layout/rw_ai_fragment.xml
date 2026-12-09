@@ -9,18 +9,18 @@
     android:paddingTop="12dp"
     android:paddingBottom="14dp">
 
-    <!-- Header bar with Mascot companion + actions -->
+    <!-- Header bar with Mascot companion + Wordmark + help -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="10dp">
+        android:paddingBottom="8dp">
 
         <com.example.julang.rework.mascot.JulangMascotView
             android:id="@+id/rw_ai_mascot"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:contentDescription="@string/rw_ai_mascot_desc" />
 
         <LinearLayout
@@ -30,18 +30,28 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <ImageView
+                android:id="@+id/rw_ai_wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/rw_ai_title"
+                android:src="@drawable/rw_design_wordmark" />
+
             <TextView
                 android:id="@+id/rw_ai_title_tv"
-                style="@style/RwDesign_TextDisplay"
-                android:layout_width="match_parent"
+                style="@style/RwDesign_TextHeading"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/rw_ai_title" />
+                android:text="@string/rw_ai_title"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/rw_ai_subtitle_tv"
                 style="@style/RwDesign_TextCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="@string/rw_ai_subtitle" />
         </LinearLayout>
 
@@ -150,12 +160,20 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
+        android:gravity="bottom"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
+        android:paddingStart="6dp"
         android:paddingTop="6dp"
         android:paddingEnd="6dp"
         android:paddingBottom="6dp">
+
+        <ImageButton
+            android:id="@+id/rw_ai_mic_btn"
+            android:layout_width="@dimen/rw_design_touch_target_min"
+            android:layout_height="@dimen/rw_design_touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/rw_design_voice_search"
+            android:src="@drawable/rw_design_ic_mic" />
 
         <EditText
             android:id="@+id/rw_ai_query_input"
@@ -167,16 +185,19 @@
             android:hint="@string/rw_ai_query_hint"
             android:imeOptions="actionSend"
             android:importantForAutofill="no"
-            android:inputType="textCapSentences|textAutoCorrect"
-            android:maxLines="3"
+            android:inputType="textMultiLine|textCapSentences|textAutoCorrect"
+            android:maxLines="5"
             android:minHeight="@dimen/rw_design_touch_target_min"
+            android:minLines="1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="10dp"
             tools:targetApi="o" />
 
         <ImageButton
             android:id="@+id/rw_ai_send_btn"
             android:layout_width="@dimen/rw_design_touch_target_min"
             android:layout_height="@dimen/rw_design_touch_target_min"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:contentDescription="@string/rw_ai_send_btn"
             android:src="@drawable/rw_design_ic_send" />
     </LinearLayout>

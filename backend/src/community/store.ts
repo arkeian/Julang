@@ -47,9 +47,14 @@ export interface Content {
     updatedAtEpochMs: number;
     placeIds: string[];
     mediaIds: string[];
+    mediaUrls: string[];
     score: number;
+    upvotes: number;
+    downvotes: number;
+    commentCount: number;
     myVote: number;
     saved: boolean;
+    hidden: boolean;
 }
 const newId = (prefix: string) => prefix + randomBytes(12).toString('hex');
 export const POLICY_VERSION = 'community-v1';
@@ -86,7 +91,10 @@ export class CommunityStore {
    CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY,actor TEXT,action TEXT,target TEXT,reason TEXT,created INTEGER);
    CREATE INDEX IF NOT EXISTS audit_actor ON audit(actor);
    CREATE INDEX IF NOT EXISTS limits_bucket ON limits(bucket);
-   CREATE TABLE IF NOT EXISTS appeals(target TEXT REFERENCES content(id),account TEXT,note TEXT,created INTEGER,PRIMARY KEY(target,account));`);
+   CREATE TABLE IF NOT EXISTS appeals(target TEXT REFERENCES content(id),account TEXT,note TEXT,created INTEGER,PRIMARY KEY(target,account));
+   CREATE TABLE IF NOT EXISTS community_media(id TEXT PRIMARY KEY,owner TEXT NOT NULL,mime TEXT NOT NULL,bytes BLOB NOT NULL,created INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS community_hides(target TEXT REFERENCES content(id) ON DELETE CASCADE,account TEXT NOT NULL,PRIMARY KEY(target,account));
+   CREATE TABLE IF NOT EXISTS community_mentions(target TEXT REFERENCES content(id) ON DELETE CASCADE,username TEXT NOT NULL,PRIMARY KEY(target,username));`);
         if ((this.db.prepare('SELECT version FROM community_meta').get() as {
             version: number;
         }).version !== 1)
@@ -178,18 +186,51 @@ export class CommunityStore {
         forbidden(); if (r.state === 'DELETED')
         missing(); }
     private view(a: Actor, r: Row): Content {
-        const score = this.db.prepare('SELECT COALESCE(sum(value),0) AS score FROM votes WHERE target=?').get(r.id) as {
-            score: number;
-        };
+        const counts = this.db.prepare(`SELECT COALESCE(sum(value),0) AS score,
+            COALESCE(sum(CASE WHEN value=1 THEN 1 ELSE 0 END),0) AS upvotes,
+            COALESCE(sum(CASE WHEN value=-1 THEN 1 ELSE 0 END),0) AS downvotes
+            FROM votes WHERE target=?`).get(r.id) as { score: number; upvotes: number; downvotes: number };
         const vote = this.db.prepare('SELECT value FROM votes WHERE target=? AND account=?').get(r.id, a.userId) as {
             value: number;
         } | undefined;
+        const cRow = r.root
+            ? this.db.prepare("SELECT count(*) AS n FROM content WHERE parent=? AND state='ACTIVE' AND approval='APPROVED'").get(r.id) as { n: number }
+            : this.db.prepare("SELECT count(*) AS n FROM content WHERE root=? AND state='ACTIVE' AND approval='APPROVED'").get(r.id) as { n: number };
+        const mediaIds = JSON.parse(r.media) as string[];
         return { id: r.id, threadId: r.root || r.id, parentId: r.parent, authorUserId: r.owner, title: r.title, body: r.body, kind: r.kind, community: r.community,
             visibility: r.visibility, state: r.state, approval: r.approval, revision: r.revision, createdAtEpochMs: r.created, updatedAtEpochMs: r.updated,
-            placeIds: JSON.parse(r.places), mediaIds: JSON.parse(r.media), score: score.score, myVote: vote?.value || 0,
-            saved: !!this.db.prepare('SELECT 1 FROM saves WHERE target=? AND account=?').get(r.id, a.userId) };
+            placeIds: JSON.parse(r.places), mediaIds, mediaUrls: mediaIds.map(mid => `/api/v1/community/media/${mid}`),
+            score: counts.score, upvotes: counts.upvotes, downvotes: counts.downvotes, commentCount: cRow.n, myVote: vote?.value || 0,
+            saved: !!this.db.prepare('SELECT 1 FROM saves WHERE target=? AND account=?').get(r.id, a.userId),
+            hidden: !!this.db.prepare('SELECT 1 FROM community_hides WHERE target=? AND account=?').get(r.id, a.userId) };
     }
     get(a: Actor, target: string): Content { return this.view(a, this.available(a, target)); }
+    saveMedia(a: Actor, mime: string, bytes: Buffer) {
+        this.actor(a);
+        if (mime !== 'image/png' && mime !== 'image/jpeg')
+            throw new AppError(400, 'VALIDATION_ERROR', 'Hanya gambar PNG atau JPEG yang didukung');
+        if (!bytes || bytes.length === 0 || bytes.length > 2 * 1024 * 1024)
+            throw new AppError(413, 'VALIDATION_ERROR', 'Ukuran gambar maksimal 2 MB');
+        const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47
+            && bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A;
+        const isJpeg = bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+        if ((mime === 'image/png' && !isPng) || (mime === 'image/jpeg' && !isJpeg))
+            throw new AppError(400, 'VALIDATION_ERROR', 'Isi berkas tidak cocok dengan format gambar');
+        this.rate(a);
+        const mediaId = newId('m_');
+        this.run('INSERT INTO community_media(id,owner,mime,bytes,created) VALUES(?,?,?,?,?)', mediaId, a.userId, mime, bytes, this.now());
+        return { id: mediaId, url: `/api/v1/community/media/${mediaId}`, mime, sizeBytes: bytes.length };
+    }
+    hasMedia(mediaId: string): boolean {
+        if (!id.safeParse(mediaId).success) return false;
+        return !!this.db.prepare('SELECT 1 FROM community_media WHERE id=?').get(mediaId);
+    }
+    getMedia(mediaId: string): { mime: string; bytes: Buffer; owner: string } | null {
+        if (!id.safeParse(mediaId).success) return null;
+        const row = this.db.prepare('SELECT mime,bytes,owner FROM community_media WHERE id=?').get(mediaId) as { mime: string; bytes: Uint8Array; owner: string } | undefined;
+        if (!row) return null;
+        return { mime: row.mime, bytes: Buffer.from(row.bytes), owner: row.owner };
+    }
     private insert(a: Actor, target: string, input: ReturnType<typeof createSchema.parse>, root: string | null = null, parent: string | null = null) {
         if ((this.db.prepare('SELECT count(*) n FROM content').get() as {
             n: number;
@@ -202,6 +243,10 @@ export class CommunityStore {
    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, target, root, parent, a.userId, input.title, input.body, input.kind, input.community, input.visibility, input.kind === 'BROADCAST' ? 'PENDING' : 'APPROVED', time, time, JSON.stringify(input.placeIds), JSON.stringify(input.mediaIds));
         for (const p of input.placeIds)
             this.run('INSERT INTO tags VALUES(?,?)', target, p);
+        const mentionMatches = input.body.matchAll(/(?:^|\s)@([a-zA-Z0-9_.-]{3,32})\b/g);
+        for (const m of mentionMatches) {
+            this.run('INSERT OR IGNORE INTO community_mentions VALUES(?,?)', target, m[1].toLowerCase());
+        }
     }
     create(a: Actor, op: string, value: unknown): Content {
         const input = parse(createSchema, value);
@@ -217,7 +262,7 @@ export class CommunityStore {
         const input = parse(replySchema, value), root = this.available(a, threadId);
         if (root.root)
             missing();
-        this.refs(a, input.placeIds);
+        this.refs(a, input.placeIds, input.mediaIds, root.visibility);
         const receipt = this.write(a, op, ['reply', threadId, input], () => {
             this.consent(a);
             this.available(a, threadId);
@@ -229,7 +274,7 @@ export class CommunityStore {
                     missing();
             }
             const target = newId('c_');
-            this.insert(a, target, { ...input, title: '', kind: root.kind === 'BROADCAST' ? 'DISCUSSION' : root.kind, community: root.community, visibility: root.visibility, mediaIds: [] }, threadId, input.parentId);
+            this.insert(a, target, { ...input, title: '', kind: root.kind === 'BROADCAST' ? 'DISCUSSION' : root.kind, community: root.community, visibility: root.visibility, mediaIds: input.mediaIds }, threadId, input.parentId);
             this.log(a, 'REPLY', target);
             return { id: target };
         });
@@ -303,6 +348,16 @@ export class CommunityStore {
             this.run('DELETE FROM saves WHERE target=? AND account=?', target, a.userId); return { id: target }; });
         return this.get(a, target);
     }
+    setHidden(a: Actor, target: string, hidden: boolean) {
+        parse(z.boolean(), hidden);
+        this.available(a, target);
+        if (hidden) {
+            this.run('INSERT OR IGNORE INTO community_hides VALUES(?,?)', target, a.userId);
+        } else {
+            this.run('DELETE FROM community_hides WHERE target=? AND account=?', target, a.userId);
+        }
+        return { id: target, hidden };
+    }
     setBlocked(a: Actor, op: string, target: string, blocked: boolean) {
         parse(id, target);
         parse(z.boolean(), blocked);
@@ -322,12 +377,15 @@ export class CommunityStore {
         this.actor(a);
         const q = parse(querySchema, value), args: SQLInputValue[] = [];
         let sql = `SELECT c.* FROM content c WHERE c.root ${root ? '= ?' : 'IS NULL'} AND c.state='ACTIVE' AND c.approval='APPROVED'
-   AND ${publicOnly ? "c.visibility='PUBLIC'" : "(c.visibility!='PRIVATE' OR c.owner=?)"} AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.account=? AND b.target=c.owner) OR (b.target=? AND b.account=c.owner))`;
+   AND ${publicOnly ? "c.visibility='PUBLIC'" : "(c.visibility!='PRIVATE' OR c.owner=?)"} AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.account=? AND b.target=c.owner) OR (b.target=? AND b.account=c.owner))
+   ${publicOnly ? '' : 'AND NOT EXISTS(SELECT 1 FROM community_hides h WHERE h.target=c.id AND h.account=?)'}`;
         if (root)
             args.push(root);
         if (!publicOnly)
             args.push(a.userId);
         args.push(a.userId, a.userId);
+        if (!publicOnly)
+            args.push(a.userId);
         if (q.q) {
             sql += ' AND instr(lower(c.title || char(10) || c.body),lower(?))>0';
             args.push(q.q);
@@ -348,15 +406,39 @@ export class CommunityStore {
             sql += ' AND EXISTS(SELECT 1 FROM saves WHERE target=c.id AND account=?)';
             args.push(a.userId);
         }
-        if (q.cursor) {
-            sql += ` AND c.seq ${q.order === 'NEWEST' ? '<' : '>'} ?`;
-            args.push(Number(q.cursor));
+        if (q.order === 'NEWEST' || q.order === 'OLDEST') {
+            if (q.cursor) {
+                sql += ` AND c.seq ${q.order === 'NEWEST' ? '<' : '>'} ?`;
+                args.push(Number(q.cursor));
+            }
+            sql += ` ORDER BY c.seq ${q.order === 'NEWEST' ? 'DESC' : 'ASC'} LIMIT ?`;
+            args.push(q.limit + 1);
+            const rows = this.rows(sql, ...args), more = rows.length > q.limit;
+            const selected = rows.slice(0, q.limit);
+            return { items: selected.map(r => this.view(a, r)), nextCursor: more ? String(selected[selected.length - 1].seq) : null };
         }
-        sql += ` ORDER BY c.seq ${q.order === 'NEWEST' ? 'DESC' : 'ASC'} LIMIT ?`;
-        args.push(q.limit + 1);
-        const rows = this.rows(sql, ...args), more = rows.length > q.limit;
-        const selected = rows.slice(0, q.limit);
-        return { items: selected.map(r => this.view(a, r)), nextCursor: more ? String(selected[selected.length - 1].seq) : null };
+        const allRows = this.rows(sql + ' ORDER BY c.seq DESC LIMIT 200', ...args);
+        const views = allRows.map(r => this.view(a, r));
+        const nowMs = this.now();
+        views.sort((x, y) => {
+            if (q.order === 'BEST') {
+                return (y.upvotes - y.downvotes) - (x.upvotes - x.downvotes) || (y.createdAtEpochMs - x.createdAtEpochMs);
+            }
+            if (q.order === 'HOT') {
+                const ageX = Math.max(1, (nowMs - x.createdAtEpochMs) / 3600000);
+                const ageY = Math.max(1, (nowMs - y.createdAtEpochMs) / 3600000);
+                const hx = ((x.upvotes - x.downvotes) + x.commentCount * 0.5) / Math.pow(ageX + 2, 1.3);
+                const hy = ((y.upvotes - y.downvotes) + y.commentCount * 0.5) / Math.pow(ageY + 2, 1.3);
+                return hy - hx;
+            }
+            const cx = (x.upvotes + x.downvotes) - Math.abs(x.upvotes - x.downvotes);
+            const cy = (y.upvotes + y.downvotes) - Math.abs(y.upvotes - y.downvotes);
+            return cy - cx || (y.commentCount - x.commentCount);
+        });
+        const offset = q.cursor ? Number(q.cursor) : 0;
+        const selected = views.slice(offset, offset + q.limit);
+        const more = views.length > offset + q.limit;
+        return { items: selected, nextCursor: more ? String(offset + q.limit) : null };
     }
     list(a: Actor, value: unknown) { return this.select(a, null, value); }
     listPublic(a: Actor, value: unknown) { return this.select(a, null, value, true); }
@@ -462,8 +544,9 @@ export class CommunityStore {
                 this.run("UPDATE reports SET note='' WHERE target=?", r.id);
                 this.run("UPDATE audit SET reason='' WHERE target=?", r.id);
             }
-            for (const table of ['votes', 'saves', 'policy', 'operations', 'limits', 'grants', 'appeals'])
+            for (const table of ['votes', 'saves', 'policy', 'operations', 'limits', 'grants', 'appeals', 'community_hides'])
                 this.run(`DELETE FROM ${table} WHERE account=?`, account);
+            this.run('DELETE FROM community_media WHERE owner=?', account);
             this.run('DELETE FROM blocks WHERE account=? OR target=?', account, account);
             this.run('DELETE FROM reports WHERE account=?', account);
             this.run("UPDATE audit SET target='u_deleted' WHERE target=?", account);

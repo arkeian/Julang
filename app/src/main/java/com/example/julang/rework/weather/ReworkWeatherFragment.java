@@ -35,7 +35,10 @@ import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.PlaceRef;
 import com.example.julang.rework.core.contracts.PreferencesContract;
 import com.example.julang.rework.design.JulangFeedback;
+import com.example.julang.rework.design.JulangOfflineOverlayView;
+import com.example.julang.rework.design.JulangShimmerView;
 import com.example.julang.rework.design.JulangStateView;
+import com.example.julang.rework.design.JulangSubpageHeader;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
@@ -66,7 +69,7 @@ public class ReworkWeatherFragment extends Fragment implements
         SensorHub.Listener,
         PreferencesContract.PreferenceObserver {
 
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ExecutorService executor;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Map<String, PlaceRef> placeLookup = new HashMap<>();
 
@@ -83,12 +86,9 @@ public class ReworkWeatherFragment extends Fragment implements
     private WeatherDailyAdapter dailyAdapter;
 
     private View rootScroll;
-    private LinearLayout headerRow;
-    private View headerTextCol;
-    private ImageButton backBtn;
-    private TextView titleTv;
-    private TextView subtitleTv;
-    private ImageButton refreshBtn;
+    private JulangSubpageHeader subpageHeader;
+    private View skeletonView;
+    private JulangOfflineOverlayView offlineOverlay;
     private TextView locationLabelTv;
     private MaterialAutoCompleteTextView locationInput;
     private JulangStateView stateView;
@@ -134,18 +134,21 @@ public class ReworkWeatherFragment extends Fragment implements
 
     private void bindViews(View view) {
         rootScroll = view.findViewById(R.id.rw_weather_root);
-        headerRow = view.findViewById(R.id.rw_weather_header_row);
-        headerTextCol = view.findViewById(R.id.rw_weather_header_text_col);
-        titleTv = view.findViewById(R.id.rw_weather_title_tv);
-        backBtn = view.findViewById(R.id.rw_weather_back_btn);
-        backBtn.setOnClickListener(v -> {
+        subpageHeader = view.findViewById(R.id.rw_weather_header);
+        subpageHeader.setTitle(getString(R.string.rw_weather_title));
+        subpageHeader.setSubtitle(getString(R.string.rw_weather_subtitle));
+        subpageHeader.setOnBackClickListener(v -> {
             if (isAdded()) {
                 getParentFragmentManager().popBackStack();
             }
         });
-        ViewCompat.setAccessibilityHeading(titleTv, true);
-        subtitleTv = view.findViewById(R.id.rw_weather_subtitle_tv);
-        refreshBtn = view.findViewById(R.id.rw_weather_refresh_btn);
+        subpageHeader.setTrailingAction(
+                R.drawable.rw_design_ic_reset,
+                getString(R.string.rw_weather_refresh_cd),
+                v -> loadWeather(true));
+        skeletonView = view.findViewById(R.id.rw_weather_skeleton);
+        offlineOverlay = view.findViewById(R.id.rw_weather_offline_overlay);
+        offlineOverlay.setOnRetryListener(() -> loadWeather(true));
         locationLabelTv = view.findViewById(R.id.rw_weather_location_label_tv);
         locationInput = view.findViewById(R.id.rw_weather_location_input);
         stateView = view.findViewById(R.id.rw_weather_state_view);
@@ -176,7 +179,6 @@ public class ReworkWeatherFragment extends Fragment implements
 
         warningLinkBtn.setText(getString(R.string.rw_weather_warning_source_link));
         warningLinkBtn.setButtonStyle(JulangTactileButton.Style.SECONDARY);
-        refreshBtn.setOnClickListener(v -> loadWeather(true));
     }
 
     private void initServices() {
@@ -254,10 +256,19 @@ public class ReworkWeatherFragment extends Fragment implements
             areaLabel = getString(R.string.rw_weather_default_city);
         }
 
-        stateView.setVisibility(View.VISIBLE);
-        stateView.renderState(AppResult.State.LOADING, null, null);
+        if (latestBundle == null) {
+            skeletonView.setVisibility(View.VISIBLE);
+            stateView.setVisibility(View.GONE);
+            offlineOverlay.setVisibility(View.GONE);
+        } else {
+            stateView.setVisibility(View.VISIBLE);
+            stateView.renderState(AppResult.State.LOADING, null, null);
+        }
         double reqLat = lat;
         double reqLng = lng;
+        if (executor == null || executor.isShutdown() || executor.isTerminated()) {
+            executor = Executors.newSingleThreadExecutor();
+        }
         executor.execute(() -> {
             AppResult<WeatherBundle> result = weatherCoordinator.fetchWeather(
                     reqLat, reqLng, areaLabel, forceRefresh);
@@ -265,12 +276,21 @@ public class ReworkWeatherFragment extends Fragment implements
                 if (!isAdded()) {
                     return;
                 }
+                skeletonView.setVisibility(View.GONE);
                 if (result.hasData()) {
                     latestBundle = result.getData();
+                    offlineOverlay.setVisibility(View.GONE);
+                    observationCard.setVisibility(View.VISIBLE);
+                    guidanceCard.setVisibility(View.VISIBLE);
                     renderBundle(latestBundle);
                 }
                 if (result.getState() == AppResult.State.SUCCESS) {
                     stateView.setVisibility(View.GONE);
+                } else if (result.getState() == AppResult.State.OFFLINE && !result.hasData() && latestBundle == null) {
+                    stateView.setVisibility(View.GONE);
+                    observationCard.setVisibility(View.GONE);
+                    guidanceCard.setVisibility(View.GONE);
+                    offlineOverlay.setVisibility(View.VISIBLE);
                 } else {
                     stateView.setVisibility(View.VISIBLE);
                     stateView.renderState(result.getState(), result.getUserRecoveryMessage(),
@@ -291,16 +311,16 @@ public class ReworkWeatherFragment extends Fragment implements
         conditionTv.setText(WeatherSummaryFormatter.formatConditionBadge(entry));
         stalenessTv.setText(WeatherSummaryFormatter.formatStalenessStatus(bundle.observation, now));
         metricsTv.setText(String.format(Locale.US,
-                "Terasa %.0f°C · Kelembapan %d%% · Angin %.0f km/j · Tekanan %.0f hPa",
+                "Terasa %.0f°C · Kelembapan %d%% · Angin %.0f km/\u2060j · Tekanan %.0f hPa",
                 bundle.apparentTemperatureC, bundle.humidityPercent,
                 bundle.windSpeedKmh, bundle.surfacePressureHpa));
         guidanceBodyTv.setText(WeatherSummaryFormatter.formatTravelGuidance(bundle));
 
-        conditionIcon.setImageResource("rw_design_ic_warning".equals(entry.iconKey)
-                ? R.drawable.rw_design_ic_warning
-                : ("rw_design_ic_info_help".equals(entry.iconKey)
-                ? R.drawable.rw_design_ic_info_help
-                : R.drawable.rw_design_ic_weather));
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        conditionIcon.setImageResource(
+                WeatherIconResolver.resolveDrawableRes(bundle.observation.getWeatherCode(), isNight));
 
         if (bundle.officialWarning != null && bundle.warningHeadline != null) {
             warningCard.setVisibility(View.VISIBLE);
@@ -340,32 +360,26 @@ public class ReworkWeatherFragment extends Fragment implements
         int minPx = dp(profile.minTouchTargetDp);
 
         rootScroll.setBackgroundColor(tokens.canvas);
-        backBtn.setColorFilter(tokens.ink);
-        styleCard(refreshBtn, tokens);
+        subpageHeader.applyTokens(tokens, profile.fontScaleMultiplier);
+        if (skeletonView instanceof ViewGroup) {
+            ViewGroup sg = (ViewGroup) skeletonView;
+            for (int i = 0; i < sg.getChildCount(); i++) {
+                View child = sg.getChildAt(i);
+                if (child instanceof JulangShimmerView) {
+                    ((JulangShimmerView) child).applyTokens(tokens);
+                    ((JulangShimmerView) child).setReducedMotion(profile.reducedMotionEffective);
+                }
+            }
+        }
+        offlineOverlay.applyTokens(tokens, snap, profile.fontScaleMultiplier);
         styleCard(locationInput, tokens);
         styleCard(warningCard, tokens);
         styleCard(observationCard, tokens);
         styleCard(guidanceCard, tokens);
         styleCard(stateView, tokens);
 
-        ViewGroup.LayoutParams refreshLp = refreshBtn.getLayoutParams();
-        refreshLp.width = minPx;
-        refreshLp.height = minPx;
-        refreshBtn.setLayoutParams(refreshLp);
-        refreshBtn.setColorFilter(tokens.primary);
         locationInput.setMinimumHeight(minPx);
 
-        headerRow.removeAllViews();
-        if (profile.primaryControlGravity == Gravity.START) {
-            headerRow.addView(refreshBtn);
-            headerRow.addView(headerTextCol);
-        } else {
-            headerRow.addView(headerTextCol);
-            headerRow.addView(refreshBtn);
-        }
-
-        titleTv.setTextColor(tokens.ink);
-        subtitleTv.setTextColor(tokens.inkMuted);
         locationLabelTv.setTextColor(tokens.ink);
         locationInput.setTextColor(tokens.ink);
         locationInput.setHintTextColor(tokens.inkMuted);
@@ -384,7 +398,6 @@ public class ReworkWeatherFragment extends Fragment implements
         dailyHeadingTv.setTextColor(tokens.ink);
         attributionTv.setTextColor(tokens.inkMuted);
 
-        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f * profile.fontScaleMultiplier);
         guidanceBodyTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * profile.fontScaleMultiplier);
 
         warningLinkBtn.applyTokens(tokens, profile.reducedMotionEffective,
@@ -425,9 +438,11 @@ public class ReworkWeatherFragment extends Fragment implements
 
     @Override
     public void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
-        if (isAdded()) {
-            applyTokensAndAccessibility();
-        }
+        mainHandler.post(() -> {
+            if (isAdded() && getView() != null) {
+                applyTokensAndAccessibility();
+            }
+        });
     }
 
     @Override
@@ -458,7 +473,10 @@ public class ReworkWeatherFragment extends Fragment implements
 
     @Override
     public void onDestroyView() {
-        executor.shutdownNow();
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
         super.onDestroyView();
     }
 }

@@ -65,11 +65,22 @@ public final class AccessibilityEffectApplier {
     public static AppliedProfile compute(
             PreferencesContract.PreferencesSnapshot snapshot,
             float systemAnimatorDurationScale) {
+        return compute(snapshot, new SystemAccessibilitySnapshot(
+                false, false, false, systemAnimatorDurationScale, 1.0f));
+    }
+
+    public static AppliedProfile compute(
+            PreferencesContract.PreferencesSnapshot snapshot,
+            SystemAccessibilitySnapshot sys) {
         PreferencesContract.PreferencesSnapshot s = snapshot == null
                 ? PreferencesContract.PreferencesSnapshot.defaults() : snapshot;
+        SystemAccessibilitySnapshot sysSnap = sys == null
+                ? new SystemAccessibilitySnapshot(false, false, false, 1.0f, 1.0f)
+                : sys;
 
         float fontScale = s.textScaleOverrideState == PreferencesContract.OverrideState.SYSTEM_DEFAULT
-                ? 1.0f : Math.max(1.0f, Math.min(2.0f, s.textScalePercent / 100f));
+                ? sysSnap.systemFontScale
+                : Math.max(1.0f, Math.min(2.0f, s.textScalePercent / 100f));
 
         // Even under COMPACT density, touch targets never shrink below 48dp ([AX007], [AX021]).
         int minTargetDp = s.largerTouchTargets ? LARGE_TOUCH_TARGET_DP : MIN_TOUCH_TARGET_DP;
@@ -78,7 +89,7 @@ public final class AccessibilityEffectApplier {
         int gravity = s.handedness == PreferencesContract.Handedness.LEFT
                 ? Gravity.START : Gravity.END;
 
-        boolean systemAnimationsOff = systemAnimatorDurationScale <= 0f;
+        boolean systemAnimationsOff = sysSnap.animatorDurationScale <= 0f;
         boolean reducedMotion = s.reducedMotion || systemAnimationsOff;
         boolean decorativeAllowed = !reducedMotion && s.decorativeAnimationEnabled;
 
@@ -91,6 +102,8 @@ public final class AccessibilityEffectApplier {
             nightMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
         }
 
+        boolean effectiveBold = s.boldReadability || sysSnap.systemBoldText;
+
         return new AppliedProfile(
                 fontScale,
                 minTargetDp,
@@ -102,7 +115,7 @@ public final class AccessibilityEffectApplier {
                 s.mascotFloatingEnabled && s.mascotProactiveSnippets,
                 s.hapticsEnabled,
                 s.soundFeedbackEnabled,
-                s.boldReadability,
+                effectiveBold,
                 s.simplifiedMapStyle,
                 nightMode);
     }

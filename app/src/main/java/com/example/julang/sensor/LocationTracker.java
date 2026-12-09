@@ -5,7 +5,9 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
+import android.os.Bundle;
 import android.os.Looper;
 import android.util.Log;
 
@@ -33,12 +35,15 @@ public class LocationTracker {
     private final Context context;
     private FusedLocationProviderClient client;
     private final LocationCallback callback;
+    private LocationManager locationManager;
+    private LocationListener platformListener;
     private Listener listener;
     private boolean started;
     private Location lastLocation;
 
     public LocationTracker(Context context) {
         this.context = context.getApplicationContext();
+        this.locationManager = (LocationManager) this.context.getSystemService(Context.LOCATION_SERVICE);
         try {
             client = LocationServices.getFusedLocationProviderClient(this.context);
         } catch (Exception e) {
@@ -73,10 +78,14 @@ public class LocationTracker {
 
     @SuppressLint("MissingPermission")
     public void start() {
-        if (started || client == null || !hasPermission(context)) {
+        if (started || !hasPermission(context)) {
             return;
         }
         started = true;
+        if (client == null) {
+            startPlatformFallback();
+            return;
+        }
         LocationRequest request = new LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY, 2000)
                 .setMinUpdateDistanceMeters(1)
@@ -91,11 +100,47 @@ public class LocationTracker {
                             deliver(loc);
                         }
                     })
-                    .addOnFailureListener(e -> reportError(e.getMessage()));
+                    .addOnFailureListener(e -> startPlatformFallback());
             client.requestLocationUpdates(request, callback, Looper.getMainLooper())
-                    .addOnFailureListener(e -> reportError(e.getMessage()));
+                    .addOnFailureListener(e -> startPlatformFallback());
         } catch (SecurityException e) {
             started = false;
+            reportError("Izin lokasi belum diberikan");
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startPlatformFallback() {
+        if (locationManager == null || !hasPermission(context)) {
+            reportError("Layanan lokasi tidak tersedia");
+            return;
+        }
+        try {
+            Location cached = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            if (cached == null) {
+                cached = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+            }
+            if (cached != null) {
+                deliver(cached);
+            }
+            if (platformListener == null) {
+                platformListener = new LocationListener() {
+                    @Override public void onLocationChanged(@NonNull Location location) { deliver(location); }
+                    @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                    @Override public void onProviderEnabled(@NonNull String provider) {}
+                    @Override public void onProviderDisabled(@NonNull String provider) {}
+                };
+            }
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER, 2500L, 2f, platformListener, Looper.getMainLooper());
+            } else if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.NETWORK_PROVIDER, 4000L, 5f, platformListener, Looper.getMainLooper());
+            } else {
+                reportError("GPS perangkat belum aktif");
+            }
+        } catch (SecurityException e) {
             reportError("Izin lokasi belum diberikan");
         }
     }
@@ -104,6 +149,12 @@ public class LocationTracker {
         started = false;
         if (client != null) {
             client.removeLocationUpdates(callback);
+        }
+        if (locationManager != null && platformListener != null) {
+            try {
+                locationManager.removeUpdates(platformListener);
+            } catch (Exception ignored) {
+            }
         }
     }
 

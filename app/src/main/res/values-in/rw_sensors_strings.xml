@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_sensors_foreground_only_notice">Sensor GPS, kompas, dan barometer hanya aktif saat layar terbuka (tanpa pelacakan latar).</string>
+    <string name="rw_sensors_calibration_hint">Jika kompas kurang akurat, gerakkan ponsel membentuk angka 8 menjauhi benda logam.</string>
+    <string name="rw_voice_listening">Mendengarkan suara Anda&#8230;</string>
+    <string name="rw_voice_permission_required">Aktifkan izin mikrofon untuk pencarian suara.</string>
+    <string name="rw_voice_unavailable">Pengenalan suara belum tersedia di perangkat ini.</string>
+    <string name="rw_voice_no_match">Suara belum terdengar jelas. Silakan ulangi.</string>
+</resources>

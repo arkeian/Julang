@@ -35,7 +35,16 @@
                 android:orientation="horizontal"
                 android:visibility="gone" />
 
-            <!-- Editorial Title + Menu Chip -->
+            <!-- Editorial Wordmark + Title + Menu Chip -->
+            <ImageView
+                android:id="@+id/rw_community_wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:layout_marginBottom="4dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/rw_design_wordmark" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -124,12 +133,33 @@
                         android:textColorHint="@color/rw_design_ink_muted"
                         android:textSize="15sp"
                         tools:ignore="LabelFor,UnusedAttribute" />
+
+                    <ImageButton
+                        android:id="@+id/rw_community_search_mic_btn"
+                        android:layout_width="@dimen/rw_design_touch_target_min"
+                        android:layout_height="@dimen/rw_design_touch_target_min"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/rw_design_voice_search"
+                        android:src="@drawable/rw_design_ic_mic" />
                 </LinearLayout>
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/rw_community_sort_row"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
                     android:scrollbars="none">
 
                     <LinearLayout
@@ -139,6 +169,24 @@
                         android:orientation="horizontal" />
                 </HorizontalScrollView>
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rw_community_skeleton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <include layout="@layout/rw_skeleton_community_post" />
+
+                <include layout="@layout/rw_skeleton_community_post" />
+            </LinearLayout>
+
+            <com.example.julang.rework.design.JulangOfflineOverlayView
+                android:id="@+id/rw_community_offline_overlay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
 
             <!-- Guest / Empty State Card with live Julang hornbill mascot -->
             <LinearLayout

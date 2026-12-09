@@ -1,6 +1,7 @@
 package com.example.julang.rework.settings;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
@@ -42,6 +43,7 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private final Listener listener;
     private JulangTokens tokens;
     private AccessibilityEffectApplier.AppliedProfile profile;
+    private String languageTag = "id";
 
     public SettingsAdapter(JulangTokens tokens, AccessibilityEffectApplier.AppliedProfile profile, Listener listener) {
         this.tokens = tokens;
@@ -51,10 +53,16 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
     public void submit(List<SettingsSearchFilter.Row> newRows, JulangTokens tokens,
                        AccessibilityEffectApplier.AppliedProfile profile) {
+        submit(newRows, tokens, profile, "id");
+    }
+
+    public void submit(List<SettingsSearchFilter.Row> newRows, JulangTokens tokens,
+                       AccessibilityEffectApplier.AppliedProfile profile, String languageTag) {
         this.rows.clear();
         this.rows.addAll(newRows);
         this.tokens = tokens;
         this.profile = profile;
+        this.languageTag = languageTag == null ? "id" : languageTag;
         notifyDataSetChanged();
     }
 
@@ -83,7 +91,7 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         SettingsSearchFilter.Row row = rows.get(position);
         if (row.isHeader) {
             HeaderHolder hh = (HeaderHolder) holder;
-            hh.title.setText(row.category.titleIndonesian);
+            hh.title.setText(row.category.localizedTitle(languageTag));
             hh.title.setTextColor(tokens.ink);
             hh.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * profile.fontScaleMultiplier);
             TextViewCompat.setLineHeight(hh.title, Math.round(hh.title.getTextSize() * 1.32f));
@@ -188,6 +196,7 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             if (item.controlKind == SettingsCatalog.ControlKind.TOGGLE && item.supportedNow) {
                 toggle.setVisibility(View.VISIBLE);
                 chevron.setVisibility(View.GONE);
+                applySwitchColors(toggle, tokens);
                 toggle.setChecked(item.toggleValue);
                 toggle.setMinHeight(minPx);
                 toggle.setContentDescription(item.title);
@@ -223,6 +232,16 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 root.setOnClickListener(null);
                 root.setClickable(false);
             }
+        }
+
+        private static void applySwitchColors(MaterialSwitch sw, JulangTokens tokens) {
+            int[][] states = new int[][]{
+                    new int[]{android.R.attr.state_checked},
+                    new int[]{-android.R.attr.state_checked}
+            };
+            sw.setThumbTintList(new ColorStateList(states, new int[]{tokens.onPrimary, tokens.inkMuted}));
+            sw.setTrackTintList(new ColorStateList(states, new int[]{tokens.primary, tokens.surfaceElevated}));
+            sw.setTrackDecorationTintList(new ColorStateList(states, new int[]{tokens.primary, tokens.outline}));
         }
 
         private static int resolveIconRes(String name) {

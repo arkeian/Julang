@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_hint">Cari candi, situs, atau wilayah…</string>
+    <string name="rw_map_clear_search_cd">Bersihkan pencarian</string>
+    <string name="rw_map_attribution">© OpenStreetMap · OpenFreeMap</string>
+    <string name="rw_map_attribution_title">Sumber Peta &amp; Sensor</string>
+    <string name="rw_map_attribution_body">Peta vektor 3D menggunakan OpenFreeMap dan data © kontributor OpenStreetMap.\n\nStatus perangkat saat ini:\n%1$s\n%2$s</string>
+    <string name="rw_map_mode_cd">Beralih tampilan peta 2D dan bangunan 3D</string>
+    <string name="rw_map_mode_3d_on">Tampilan 3D diaktifkan</string>
+    <string name="rw_map_mode_3d_off">Tampilan 2D diaktifkan</string>
+    <string name="rw_map_list_toggle_cd">Buka daftar situs dan rencana rute</string>
+    <string name="rw_map_compass_cd">Arahkan peta ke utara</string>
+    <string name="rw_map_my_location_cd">Pusatkan ke lokasi saya</string>
+    <string name="rw_map_category_all">Semua</string>
+    <string name="rw_map_weather_loading">Cuaca</string>
+    <string name="rw_map_weather_pill_fmt">%1$s %2$s</string>
+    <string name="rw_map_weather_offline">Cuaca luring</string>
+    <string name="rw_map_route_panel_title">Daftar Situs &amp; Rute</string>
+    <string name="rw_map_profile_car">Mobil</string>
+    <string name="rw_map_profile_motor">Motor</string>
+    <string name="rw_map_profile_foot">Jalan Kaki</string>
+    <string name="rw_map_start_navigation">Mulai Navigasi</string>
+    <string name="rw_map_stop_navigation">Selesai</string>
+    <string name="rw_map_cancel_navigation">Batalkan</string>
+    <string name="rw_map_nav_hud_default">Siap menavigasi</string>
+    <string name="rw_map_speed_disclosure_default">Patuhi batas kecepatan di jalan setempat.</string>
+    <string name="rw_map_place_item_cd">Pilih destinasi untuk rute dan detail</string>
+    <string name="rw_map_action_route">Rute</string>
+    <string name="rw_map_action_3d">Lihat 3D</string>
+    <string name="rw_map_action_detail">Detail</string>
+    <string name="rw_map_close_preview_cd">Tutup pratinjau tempat</string>
+    <string name="rw_map_voice_cd">Panduan suara navigasi</string>
+    <string name="rw_map_voice_on">Panduan suara aktif</string>
+    <string name="rw_map_voice_off">Panduan suara dimatikan</string>
+    <string name="rw_map_close_panel_cd">Tutup daftar destinasi</string>
+</resources>

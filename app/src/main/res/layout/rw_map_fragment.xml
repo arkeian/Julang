@@ -61,6 +61,14 @@
                 android:contentDescription="@string/rw_map_clear_search_cd"
                 android:src="@drawable/rw_design_ic_close"
                 android:visibility="gone" />
+
+            <ImageButton
+                android:id="@+id/rw_map_search_mic_btn"
+                android:layout_width="@dimen/rw_design_touch_target_min"
+                android:layout_height="@dimen/rw_design_touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/rw_design_voice_search"
+                android:src="@drawable/rw_design_ic_mic" />
         </LinearLayout>
 
         <LinearLayout
@@ -71,19 +79,36 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/rw_map_weather_pill"
-                style="@style/RwDesign_TextCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/rw_design_space_xs"
                 android:clickable="true"
-                android:elevation="2dp"
+                android:elevation="4dp"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="@dimen/rw_design_touch_target_min"
+                android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/rw_design_space_md"
-                android:text="@string/rw_map_weather_loading" />
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:id="@+id/rw_map_weather_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/rw_design_ic_weather" />
+
+                <TextView
+                    android:id="@+id/rw_map_weather_text"
+                    style="@style/RwDesign_TextCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="@string/rw_map_weather_loading" />
+            </LinearLayout>
 
             <HorizontalScrollView
                 android:id="@+id/rw_map_category_scroll"
@@ -93,15 +118,31 @@
                 android:clipToPadding="false"
                 android:scrollbars="none">
 
-                <com.google.android.material.chip.ChipGroup
+                <LinearLayout
                     android:id="@+id/rw_map_category_chips"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
             </HorizontalScrollView>
         </LinearLayout>
+
+        <HorizontalScrollView
+            android:id="@+id/rw_map_3d_switcher"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:clipToPadding="false"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/rw_map_3d_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <LinearLayout
             android:id="@+id/rw_map_nav_hud"
@@ -185,59 +226,140 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
-        <!-- Vertical map control stack aligned to active handedness -->
+        <!-- Right-aligned thumb stack: expandable map tools drawer + my location + circle-clipped Julang companion -->
         <LinearLayout
-            android:id="@+id/rw_map_tool_zone"
+            android:id="@+id/rw_map_utility_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="bottom|end"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/rw_design_space_md"
             android:paddingBottom="@dimen/rw_design_space_sm">
 
             <LinearLayout
-                android:id="@+id/rw_map_controls_stack"
+                android:id="@+id/rw_map_tool_zone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="end"
                 android:orientation="vertical">
 
-                <ImageButton
-                    android:id="@+id/rw_map_btn_mode"
-                    android:layout_width="@dimen/rw_design_touch_target_min"
-                    android:layout_height="@dimen/rw_design_touch_target_min"
-                    android:layout_marginBottom="@dimen/rw_design_space_xs"
-                    android:contentDescription="@string/rw_map_mode_cd"
-                    android:elevation="4dp"
-                    android:src="@drawable/rw_design_ic_cube_3d" />
+                <LinearLayout
+                    android:id="@+id/rw_map_controls_stack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                <ImageButton
-                    android:id="@+id/rw_map_btn_compass"
-                    android:layout_width="@dimen/rw_design_touch_target_min"
-                    android:layout_height="@dimen/rw_design_touch_target_min"
-                    android:layout_marginBottom="@dimen/rw_design_space_xs"
-                    android:contentDescription="@string/rw_map_compass_cd"
-                    android:elevation="4dp"
-                    android:src="@drawable/rw_design_ic_compass" />
+                    <LinearLayout
+                        android:id="@+id/rw_map_tools_drawer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
-                <ImageButton
-                    android:id="@+id/rw_map_btn_my_location"
-                    android:layout_width="@dimen/rw_design_touch_target_min"
-                    android:layout_height="@dimen/rw_design_touch_target_min"
-                    android:layout_marginBottom="@dimen/rw_design_space_xs"
-                    android:contentDescription="@string/rw_map_my_location_cd"
-                    android:elevation="4dp"
-                    android:src="@drawable/rw_design_ic_my_location" />
+                        <ImageButton
+                            android:id="@+id/rw_map_btn_mode"
+                            android:layout_width="@dimen/rw_design_touch_target_min"
+                            android:layout_height="@dimen/rw_design_touch_target_min"
+                            android:layout_marginBottom="@dimen/rw_design_space_xs"
+                            android:contentDescription="@string/rw_map_mode_cd"
+                            android:elevation="4dp"
+                            android:src="@drawable/rw_design_ic_cube_3d" />
 
-                <ImageButton
-                    android:id="@+id/rw_map_btn_list_toggle"
-                    android:layout_width="@dimen/rw_design_touch_target_min"
-                    android:layout_height="@dimen/rw_design_touch_target_min"
-                    android:contentDescription="@string/rw_map_list_toggle_cd"
+                        <ImageButton
+                            android:id="@+id/rw_map_btn_compass"
+                            android:layout_width="@dimen/rw_design_touch_target_min"
+                            android:layout_height="@dimen/rw_design_touch_target_min"
+                            android:layout_marginBottom="@dimen/rw_design_space_xs"
+                            android:contentDescription="@string/rw_map_compass_cd"
+                            android:elevation="4dp"
+                            android:src="@drawable/rw_design_ic_compass" />
+
+                        <ImageButton
+                            android:id="@+id/rw_map_btn_list_toggle"
+                            android:layout_width="@dimen/rw_design_touch_target_min"
+                            android:layout_height="@dimen/rw_design_touch_target_min"
+                            android:layout_marginBottom="@dimen/rw_design_space_xs"
+                            android:contentDescription="@string/rw_map_list_toggle_cd"
+                            android:elevation="4dp"
+                            android:src="@drawable/rw_design_ic_nav_discover_outline" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/rw_map_btn_tools_toggle"
+                        android:layout_width="@dimen/rw_design_touch_target_min"
+                        android:layout_height="@dimen/rw_design_touch_target_min"
+                        android:layout_marginBottom="@dimen/rw_design_space_xs"
+                        android:contentDescription="@string/rw_map_list_toggle_cd"
+                        android:elevation="4dp"
+                        android:src="@drawable/rw_design_ic_layers" />
+
+                    <ImageButton
+                        android:id="@+id/rw_map_btn_my_location"
+                        android:layout_width="@dimen/rw_design_touch_target_min"
+                        android:layout_height="@dimen/rw_design_touch_target_min"
+                        android:layout_marginBottom="@dimen/rw_design_space_sm"
+                        android:contentDescription="@string/rw_map_my_location_cd"
+                        android:elevation="4dp"
+                        android:src="@drawable/rw_design_ic_my_location" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rw_map_companion_host"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:gravity="center_vertical|end"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/rw_map_companion_tip"
+                    style="@style/RwDesign_TextCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
                     android:elevation="4dp"
-                    android:src="@drawable/rw_design_ic_layers" />
+                    android:maxWidth="210dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:visibility="gone" />
+
+                <FrameLayout
+                    android:id="@+id/rw_map_companion_orb"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/rw_design_tab_ai"
+                    android:elevation="4dp"
+                    android:focusable="true">
+
+                    <com.example.julang.rework.mascot.JulangMascotView
+                        android:id="@+id/rw_map_mascot"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:id="@+id/rw_map_companion_ring"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:clickable="false"
+                        android:focusable="false" />
+                </FrameLayout>
             </LinearLayout>
         </LinearLayout>
 
@@ -447,8 +569,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start"
-            android:layout_marginStart="@dimen/rw_design_space_md"
-            android:layout_marginBottom="@dimen/rw_design_space_xs"
+            android:layout_marginStart="@dimen/rw_design_space_sm"
+            android:layout_marginBottom="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -461,8 +583,9 @@
                 android:focusable="true"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="3dp"
+                android:singleLine="true"
                 android:text="@string/rw_map_attribution"
-                android:textSize="11sp" />
+                android:textSize="9.5sp" />
         </LinearLayout>
 
         <com.example.julang.rework.design.JulangBottomNavShellView
@@ -471,4 +594,11 @@
             android:layout_height="wrap_content"
             android:visibility="gone" />
     </LinearLayout>
+
+    <com.example.julang.rework.design.JulangOfflineOverlayView
+        android:id="@+id/rw_map_offline_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="12dp"
+        android:visibility="gone" />
 </FrameLayout>

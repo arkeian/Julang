@@ -40,6 +40,7 @@ import com.example.julang.R;
 import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.MascotEvent;
+import com.example.julang.rework.design.JulangSubpageHeader;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.mascot.JulangMascotView;
 import com.example.julang.rework.reviews.PlacesClient;
@@ -152,12 +153,13 @@ public final class ReworkRecognitionFragment extends Fragment {
             return insets;
         });
 
-        LinearLayout topRow = root.findViewById(R.id.rw_discover_recog_top_row);
+        JulangSubpageHeader header = root.findViewById(R.id.rw_discover_recog_header);
         if (getParentFragmentManager().getBackStackEntryCount() > 0) {
-            topRow.addView(ui.chip(ui.s(R.string.rw_discover_back), ui.s(R.string.rw_discover_back), false,
-                    () -> getParentFragmentManager().popBackStack()));
+            header.setTitle(ui.s(R.string.rw_discover_recognize));
+            header.applyTokens(ui.tokens, ui.profile.fontScaleMultiplier);
+            header.setOnBackClickListener(v -> getParentFragmentManager().popBackStack());
         } else {
-            topRow.setVisibility(View.GONE);
+            header.setVisibility(View.GONE);
         }
 
         mascotView = root.findViewById(R.id.rw_discover_recog_mascot);
@@ -207,7 +209,7 @@ public final class ReworkRecognitionFragment extends Fragment {
             privacyDialog = new AlertDialog.Builder(requireContext())
                     .setTitle(ui.s(R.string.rw_discover_privacy_info_title))
                     .setMessage(ui.s(R.string.rw_discover_privacy_intro))
-                    .setPositiveButton(ui.s(R.string.rw_discover_back), null)
+                    .setPositiveButton(android.R.string.ok, null)
                     .show();
         });
 

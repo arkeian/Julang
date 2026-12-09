@@ -36,12 +36,15 @@ import com.example.julang.R;
 import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PlaceRef;
+import com.example.julang.rework.design.JulangFilterChip;
+import com.example.julang.rework.design.JulangShimmerView;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.mascot.JulangMascotView;
 import com.example.julang.rework.places.AndroidPlaceDirectory;
 import com.example.julang.rework.places.AndroidSavedPlacesStore;
 import com.example.julang.rework.places.CanonicalPlaceRepository;
 import com.example.julang.rework.places.SavedPlacesStore;
+import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.example.julang.rework.reviews.AndroidReviewsView;
 import com.example.julang.rework.settings.JulangPreferencesStore;
 
@@ -78,6 +81,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
     private RecyclerView recyclerView;
     private LinearLayout missingSavedContainer;
     private LinearLayout detailSavePanel;
+    private LinearLayout skeletonContainer;
+    private ImageButton searchMicBtn;
     private EditText searchInput;
 
     private String query = "";
@@ -98,6 +103,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
     private Runnable unsubscribeSaves;
     private AlertDialog clearDialog;
     private AlertDialog sourceDialog;
+    private JulangVoiceSearchHelper voiceHelper;
 
     public static ReworkDiscoveryFragment place(String id) {
         ReworkDiscoveryFragment f = new ReworkDiscoveryFragment();
@@ -105,6 +111,12 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         b.putString("place", ContractIds.requireValidId("place", id));
         f.setArguments(b);
         return f;
+    }
+
+    @Override
+    public void onCreate(@androidx.annotation.Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        voiceHelper = new JulangVoiceSearchHelper(this);
     }
 
     @Override
@@ -142,7 +154,21 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         resultHeading = root.findViewById(R.id.rw_discover_result_heading);
         recyclerView = root.findViewById(R.id.rw_discover_recycler);
         missingSavedContainer = root.findViewById(R.id.rw_discover_missing_saved_container);
+        skeletonContainer = root.findViewById(R.id.rw_discover_skeleton);
+        searchMicBtn = root.findViewById(R.id.rw_discover_search_mic_btn);
         searchInput = root.findViewById(R.id.rw_discover_search_input);
+        if (searchMicBtn != null) {
+            searchMicBtn.setOnClickListener(v -> {
+                if (voiceHelper != null) {
+                    voiceHelper.startVoiceInput(text -> {
+                        if (searchInput != null) {
+                            searchInput.setText(text);
+                            searchInput.setSelection(text.length());
+                        }
+                    });
+                }
+            });
+        }
 
         applyInsets(browseBody);
         applyInsets(detailHost);
@@ -152,6 +178,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
 
         View heroCard = root.findViewById(R.id.rw_discover_hero_card);
         heroCard.setBackground(ui.tactileCardBg());
+        View heroArt = root.findViewById(R.id.rw_discover_hero_art);
+        heroArt.setClipToOutline(true);
         LinearLayout heroCta = root.findViewById(R.id.rw_discover_hero_cta);
         GradientDrawable ctaBg = new GradientDrawable();
         ctaBg.setColor(ui.tokens.primary);
@@ -228,6 +256,24 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         ImageView searchIc = root.findViewById(R.id.rw_discover_search_icon);
         if (searchIc.getDrawable() != null) {
             DrawableCompat.setTint(DrawableCompat.wrap(searchIc.getDrawable().mutate()), ui.tokens.inkMuted);
+        }
+        if (searchMicBtn != null) {
+            searchMicBtn.setColorFilter(ui.tokens.primary);
+        }
+        if (skeletonContainer != null) {
+            applyShimmerTokens(skeletonContainer);
+        }
+    }
+
+    private void applyShimmerTokens(ViewGroup parent) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child instanceof JulangShimmerView) {
+                ((JulangShimmerView) child).applyTokens(ui.tokens);
+                ((JulangShimmerView) child).setReducedMotion(ui.profile.reducedMotionEffective);
+            } else if (child instanceof ViewGroup) {
+                applyShimmerTokens((ViewGroup) child);
+            }
         }
     }
 
@@ -315,19 +361,24 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         for (String label : labels) {
             String display = localizeCategory(label);
             boolean active = label.equals(category);
-            String desc = active ? ui.s(R.string.rw_discover_filter_selected, display) : display;
-            TextView chip = ui.chip(display, desc, active, () -> {
+            JulangFilterChip chip = new JulangFilterChip(requireContext());
+            chip.setText(display);
+            chip.setChipSelected(active);
+            chip.applyTokens(ui.tokens, ui.profile.fontScaleMultiplier);
+            chip.setContentDescription(active ? ui.s(R.string.rw_discover_filter_selected, display) : display);
+            chip.setOnClickListener(v -> {
                 category = label;
                 render();
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMarginEnd(ui.dp(8));
-            categoryRow.addView(chip, lp);
+            categoryRow.addView(chip);
         }
     }
 
     private void renderList() {
         if (directory == null || adapter == null || selected != null) return;
+        if (skeletonContainer != null) {
+            skeletonContainer.setVisibility(View.GONE);
+        }
         List<PlaceRef> rows = new ArrayList<>(directory.search(query, category));
         if (savedOnly) rows.removeIf(p -> !savesCurrent() || saved == null || !saved.ids.contains(p.getPlaceId()));
 
@@ -423,10 +474,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         thumb.setImageResource(photoRes != 0 ? photoRes : R.drawable.photo_borobudur);
 
         TextView badge = detailView.findViewById(R.id.rw_discover_detail_badge);
-        GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(ui.tokens.primaryContainer);
-        badgeBg.setCornerRadius(ui.dp(8));
-        badge.setBackground(badgeBg);
+        badge.setBackground(null);
+        badge.setPadding(0, 0, 0, 0);
         badge.setTextColor(ui.tokens.primary);
         badge.setText(localizeCategory(p.getCategory()));
 
@@ -829,6 +878,9 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         detailScroll = null;
         detailHost = null;
         recyclerView = null;
+        if (voiceHelper != null) {
+            voiceHelper.release();
+        }
         super.onDestroyView();
     }
 }

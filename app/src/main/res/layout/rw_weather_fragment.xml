@@ -12,53 +12,22 @@
         android:orientation="vertical"
         android:padding="@dimen/rw_design_space_lg">
 
-        <LinearLayout
-            android:id="@+id/rw_weather_header_row"
+        <com.example.julang.rework.design.JulangSubpageHeader
+            android:id="@+id/rw_weather_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginBottom="@dimen/rw_design_space_sm" />
 
-            <ImageButton
-                android:id="@+id/rw_weather_back_btn"
-                android:layout_width="@dimen/rw_design_touch_target_min"
-                android:layout_height="@dimen/rw_design_touch_target_min"
-                android:layout_marginEnd="@dimen/rw_design_space_sm"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/rw_weather_back_cd"
-                android:src="@drawable/rw_design_ic_arrow_back" />
+        <include
+            android:id="@+id/rw_weather_skeleton"
+            layout="@layout/rw_skeleton_weather"
+            android:visibility="gone" />
 
-            <LinearLayout
-                android:id="@+id/rw_weather_header_text_col"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/rw_weather_title_tv"
-                    style="@style/RwDesign_TextDisplay"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/rw_weather_title" />
-
-                <TextView
-                    android:id="@+id/rw_weather_subtitle_tv"
-                    style="@style/RwDesign_TextCaption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/rw_design_space_xs"
-                    android:text="@string/rw_weather_subtitle" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/rw_weather_refresh_btn"
-                android:layout_width="@dimen/rw_design_touch_target_min"
-                android:layout_height="@dimen/rw_design_touch_target_min"
-                android:background="@drawable/rw_design_bg_card"
-                android:contentDescription="@string/rw_weather_refresh_cd"
-                android:src="@drawable/rw_design_ic_reset" />
-        </LinearLayout>
+        <com.example.julang.rework.design.JulangOfflineOverlayView
+            android:id="@+id/rw_weather_offline_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/rw_weather_location_label_tv"

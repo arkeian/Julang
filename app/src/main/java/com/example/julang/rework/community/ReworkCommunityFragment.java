@@ -3,12 +3,23 @@ package com.example.julang.rework.community;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextWatcher;
+import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +36,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.Insets;
@@ -44,7 +58,14 @@ import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PlaceRef;
+import com.example.julang.rework.design.JulangFeedback;
+import com.example.julang.rework.design.JulangFilterChip;
+import com.example.julang.rework.design.JulangOfflineOverlayView;
+import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.mascot.JulangMascotView;
+import com.example.julang.rework.mascot.MascotAnimationState;
+import com.example.julang.rework.sensors.ConnectivityMonitor;
+import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -53,6 +74,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
+import java.io.ByteArrayOutputStream;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -66,18 +88,25 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Consumer-grade XML + RecyclerView Community feed, thread detail, composer, outbox, and moderation.
- * Integrates live JulangMascotView into empty/guest states while preserving W06 domain contracts.
+ * Integrates live JulangMascotView into empty/guest/offline states and ITS Now social parity.
  */
 public final class ReworkCommunityFragment extends Fragment
         implements AuthSessionManager.SessionObserver, CommunityFeedAdapter.Listener {
     private static final String[] KINDS = {"DISCUSSION", "QUESTION", "RECOMMENDATION", "BROADCAST"};
     private static final String[] VISIBILITY = {"PUBLIC", "AUTHENTICATED", "PRIVATE"};
     private static final String[] SCOPES = {"topic", "region", "city", "place"};
+    private static final String[] SORT_ORDERS = {"NEWEST", "OLDEST", "BEST", "HOT", "CONTROVERSIAL"};
+    private static final int[] SORT_CHIP_ORDER = {0, 3, 2, 1, 4};
+    private static final Pattern MENTION_PATTERN = Pattern.compile("@([a-zA-Z][a-zA-Z0-9_-]{1,31})");
 
     private CommunityReconnect reconnect;
+    private ConnectivityMonitor connectivityMonitor;
+    private JulangVoiceSearchHelper voiceHelper;
     private CommunityHost host;
     private CommunityRepository repo;
     private CommunityViews ui;
@@ -93,7 +122,11 @@ public final class ReworkCommunityFragment extends Fragment
     private TextView notice;
     private LinearLayout feedControls;
     private EditText searchInput;
+    private ImageButton searchMicBtn;
+    private LinearLayout sortRow;
     private LinearLayout filterRow;
+    private LinearLayout skeletonLayout;
+    private JulangOfflineOverlayView offlineOverlay;
     private LinearLayout stateCard;
     private JulangMascotView stateMascot;
     private TextView stateTitleTv;
@@ -117,7 +150,7 @@ public final class ReworkCommunityFragment extends Fragment
     private String order = "NEWEST";
     private boolean saved;
     private EditText titleField;
-    private EditText bodyField;
+    private RichContentEditText bodyField;
     private EditText communityField;
     private RadioGroup scopeField;
     private RadioGroup kindField;
@@ -134,7 +167,13 @@ public final class ReworkCommunityFragment extends Fragment
     private int editRevision;
     private CommunityRepository.Identity draftIdentity;
     private final ArrayList<String> selectedPlaces = new ArrayList<>();
+    private final ArrayList<String> pendingMediaIds = new ArrayList<>();
+    private final ArrayList<String> pendingMediaUrls = new ArrayList<>();
+    private final Set<String> locallyHiddenIds = new HashSet<>();
     private LinearLayout selectedPlaceViews;
+    private LinearLayout mediaPreviewRow;
+    private ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
+    private ActivityResultLauncher<Void> takePhotoLauncher;
     private final List<AlertDialog> dialogs = new ArrayList<>();
     private String restoredDraft;
     private String focusedComment;
@@ -178,6 +217,17 @@ public final class ReworkCommunityFragment extends Fragment
     public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         renderAction = this::render;
+        voiceHelper = new JulangVoiceSearchHelper(this);
+        pickMediaLauncher = registerForActivityResult(
+                new ActivityResultContracts.PickVisualMedia(),
+                uri -> {
+                    if (uri != null) uploadMediaUri(uri);
+                });
+        takePhotoLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicturePreview(),
+                bitmap -> {
+                    if (bitmap != null) uploadBitmap(bitmap);
+                });
         if (state == null && getArguments() != null) {
             placeFilter = getArguments().getString(ARG_PLACE);
             String dTitle = getArguments().getString(ARG_DRAFT_TITLE);
@@ -243,7 +293,27 @@ public final class ReworkCommunityFragment extends Fragment
         notice = root.findViewById(R.id.rw_community_notice_tv);
         feedControls = root.findViewById(R.id.rw_community_feed_controls);
         searchInput = root.findViewById(R.id.rw_community_search_input);
+        searchMicBtn = root.findViewById(R.id.rw_community_search_mic_btn);
+        sortRow = root.findViewById(R.id.rw_community_sort_row);
         filterRow = root.findViewById(R.id.rw_community_filter_row);
+        skeletonLayout = root.findViewById(R.id.rw_community_skeleton);
+        offlineOverlay = root.findViewById(R.id.rw_community_offline_overlay);
+        if (searchMicBtn != null) {
+            searchMicBtn.setColorFilter(ui.tokens.inkMuted);
+            searchMicBtn.setOnClickListener(v -> {
+                if (voiceHelper != null) {
+                    voiceHelper.startVoiceInput(text -> {
+                        if (searchInput != null) {
+                            searchInput.setText(text);
+                            query = text;
+                            cursor = null;
+                            screen = "feed";
+                            dispatchRender();
+                        }
+                    });
+                }
+            });
+        }
         stateCard = root.findViewById(R.id.rw_community_state_card);
         stateMascot = root.findViewById(R.id.rw_community_state_mascot);
         stateTitleTv = root.findViewById(R.id.rw_community_state_title);
@@ -343,10 +413,20 @@ public final class ReworkCommunityFragment extends Fragment
             if (root != null && !"compose".equals(screen)) dispatchRender();
         });
         reconnect.start();
+        connectivityMonitor = new ConnectivityMonitor(requireContext());
+        connectivityMonitor.start((online, metered) -> {
+            if (online && offlineOverlay != null && offlineOverlay.getVisibility() == View.VISIBLE) {
+                feed();
+            }
+        });
     }
 
     @Override
     public void onStop() {
+        if (connectivityMonitor != null) {
+            connectivityMonitor.stop();
+            connectivityMonitor = null;
+        }
         if (reconnect != null) {
             reconnect.close();
             reconnect = null;
@@ -366,12 +446,18 @@ public final class ReworkCommunityFragment extends Fragment
         titleField = null;
         bodyField = null;
         communityField = null;
+        mediaPreviewRow = null;
+        skeletonLayout = null;
+        offlineOverlay = null;
         main.removeCallbacks(draftSaver);
         super.onDestroyView();
     }
 
     @Override
     public void onDestroy() {
+        if (voiceHelper != null) {
+            voiceHelper.release();
+        }
         worker.shutdown();
         super.onDestroy();
     }
@@ -512,9 +598,12 @@ public final class ReworkCommunityFragment extends Fragment
             feedControls.setVisibility(View.VISIBLE);
             feedRecycler.setVisibility(View.VISIBLE);
             subviewContainer.setVisibility(View.GONE);
+            if (offlineOverlay != null) offlineOverlay.setVisibility(View.GONE);
         } else {
             feedControls.setVisibility(View.GONE);
             feedRecycler.setVisibility(View.GONE);
+            if (skeletonLayout != null) skeletonLayout.setVisibility(View.GONE);
+            if (offlineOverlay != null) offlineOverlay.setVisibility(View.GONE);
             subviewContainer.setVisibility(View.VISIBLE);
         }
 
@@ -590,6 +679,20 @@ public final class ReworkCommunityFragment extends Fragment
     private void feed() {
         configureHeader(R.string.rw_community_title, true);
 
+        if (sortRow != null) {
+            sortRow.removeAllViews();
+            String[] orderLabels = getResources().getStringArray(R.array.rw_community_orders);
+            for (int ordIdx : SORT_CHIP_ORDER) {
+                final String targetOrder = SORT_ORDERS[ordIdx];
+                String chipText = ordIdx < orderLabels.length ? orderLabels[ordIdx] : targetOrder;
+                addFeedChip(sortRow, chipText, targetOrder.equals(order), () -> {
+                    order = targetOrder;
+                    cursor = null;
+                    feed();
+                });
+            }
+        }
+
         filterRow.removeAllViews();
         addFeedChip(filterRow, getString(R.string.rw_community_all),
                 !saved && kind.isEmpty() && community.isEmpty() && placeFilter == null, () -> {
@@ -620,14 +723,43 @@ public final class ReworkCommunityFragment extends Fragment
         }
         addFeedChip(filterRow, getString(R.string.rw_community_filter), false, this::filters);
 
-        notice.setVisibility(View.VISIBLE);
-        notice.setText(R.string.rw_community_loading);
+        if (skeletonLayout != null) {
+            skeletonLayout.setVisibility(View.VISIBLE);
+        }
+        if (offlineOverlay != null) {
+            offlineOverlay.setVisibility(View.GONE);
+        }
+        if (feedAdapter.getItemCount() == 0) {
+            feedRecycler.setVisibility(View.GONE);
+        }
+        notice.setVisibility(View.GONE);
 
         job(() -> repo.feed(query, community, placeFilter, kind, saved, cursor, order), r -> {
+            if (skeletonLayout != null) {
+                skeletonLayout.setVisibility(View.GONE);
+            }
+            boolean offlineEmpty = "OFFLINE".equals(r.state) && (r.data == null || r.data.items.isEmpty());
+            if (offlineEmpty && offlineOverlay != null) {
+                notice.setVisibility(View.GONE);
+                stateCard.setVisibility(View.GONE);
+                feedRecycler.setVisibility(View.GONE);
+                pagingSlot.removeAllViews();
+                offlineOverlay.applyTokens(ui.tokens, host.communityPreferences(), ui.fontScale());
+                offlineOverlay.setOnRetryListener(this::feed);
+                offlineOverlay.setVisibility(View.VISIBLE);
+                return;
+            }
             state(r.state, r.code);
             if (r.data != null) {
-                feedAdapter.submitItems(r.data.items);
-                if (r.data.items.isEmpty()) {
+                List<CommunityModels.Content> visibleItems = new ArrayList<>();
+                for (CommunityModels.Content c : r.data.items) {
+                    if (!c.hidden && !locallyHiddenIds.contains(c.id)) {
+                        visibleItems.add(c);
+                    }
+                }
+                feedRecycler.setVisibility(View.VISIBLE);
+                feedAdapter.submitItems(visibleItems);
+                if (visibleItems.isEmpty()) {
                     showStateCard(R.string.rw_community_title, R.string.rw_community_empty, MascotEvent.Type.REASSURE);
                 } else {
                     stateCard.setVisibility(View.GONE);
@@ -646,15 +778,19 @@ public final class ReworkCommunityFragment extends Fragment
                     });
                 }
                 restoreScroll();
+            } else {
+                feedRecycler.setVisibility(View.VISIBLE);
             }
         });
     }
 
     private void addFeedChip(LinearLayout parent, CharSequence label, boolean active, Runnable action) {
-        TextView chip = ui.chip(label, active, action);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.setMarginEnd(ui.dp(8));
-        parent.addView(chip, lp);
+        JulangFilterChip chip = new JulangFilterChip(requireContext());
+        chip.applyTokens(ui.tokens, ui.fontScale());
+        chip.setText(label);
+        chip.setChipSelected(active);
+        chip.setOnClickListener(v -> action.run());
+        parent.addView(chip);
     }
 
     @Override
@@ -663,6 +799,69 @@ public final class ReworkCommunityFragment extends Fragment
         commentCursor = null;
         screen = "detail";
         detail();
+    }
+
+    @Override
+    public void onVoteFromFeed(CommunityModels.Content contentItem, int targetVote) {
+        if (repo.current() == null) {
+            host.communitySignIn();
+            return;
+        }
+        mutate("PUT", "/content/" + contentItem.id + "/vote", body("value", targetVote), this::feed);
+    }
+
+    @Override
+    public void onOpenAuthorProfile(CommunityModels.Content contentItem) {
+        openProfileFor(contentItem.authorUserId, authorNameFor(contentItem), contentItem.authorAvatarUrl);
+    }
+
+    @Override
+    public void onOpenPostMenu(CommunityModels.Content contentItem) {
+        actions(contentItem, false);
+    }
+
+    @Override
+    public CommunityRepository repository() {
+        return repo;
+    }
+
+    @Override
+    public ExecutorService mediaExecutor() {
+        return worker;
+    }
+
+    private String authorNameFor(CommunityModels.Content c) {
+        if (c.authorUserId != null && c.authorUserId.equals(account())) {
+            return getString(R.string.rw_community_own);
+        }
+        return (c.authorDisplayName == null || c.authorDisplayName.trim().isEmpty())
+                ? getString(R.string.rw_community_member)
+                : c.authorDisplayName;
+    }
+
+    private void openProfileFor(String userId, String fallbackName, @Nullable String fallbackAvatarUrl) {
+        if (userId == null || userId.trim().isEmpty()) return;
+        boolean self = userId.equals(account());
+        PublicProfileSheet.show(
+                requireContext(),
+                ui.tokens,
+                userId,
+                fallbackName == null || fallbackName.isEmpty() ? getString(R.string.rw_community_member) : fallbackName,
+                fallbackAvatarUrl,
+                self,
+                repo,
+                worker,
+                self ? null : () -> {
+                    if (repo.current() == null) {
+                        host.communitySignIn();
+                        return;
+                    }
+                    confirm(R.string.rw_community_block_confirm,
+                            () -> mutate("PUT", "/accounts/" + userId + "/block", body("blocked", true), () -> {
+                                screen = "feed";
+                                render();
+                            }));
+                });
     }
 
     @Override
@@ -790,9 +989,7 @@ public final class ReworkCommunityFragment extends Fragment
         }
 
         boolean isOwn = c.authorUserId.equals(account());
-        String authorName = isOwn
-                ? getString(R.string.rw_community_own)
-                : (c.authorDisplayName == null ? getString(R.string.rw_community_member) : c.authorDisplayName);
+        String authorName = authorNameFor(c);
         String initial = authorName.isEmpty() ? "?" : authorName.substring(0, 1).toUpperCase(Locale.ROOT);
         TextView avatar = rowView.findViewById(R.id.rw_community_comment_avatar);
         GradientDrawable avBg = new GradientDrawable();
@@ -802,6 +999,23 @@ public final class ReworkCommunityFragment extends Fragment
         avatar.setTextColor(isOwn ? ui.tokens.onPrimary : ui.tokens.primary);
         avatar.setText(initial);
 
+        ImageView avatarImg = rowView.findViewById(R.id.rw_community_comment_avatar_img);
+        if (avatarImg != null) {
+            avatarImg.setClipToOutline(true);
+            CommunityMediaHelper.bindImage(avatarImg, c.authorAvatarUrl, repo, worker);
+        }
+
+        View authorRow = rowView.findViewById(R.id.rw_community_comment_author_row);
+        if (authorRow != null) {
+            authorRow.setOnClickListener(v -> onOpenAuthorProfile(c));
+        }
+
+        ImageButton headerMore = rowView.findViewById(R.id.rw_community_comment_more);
+        if (headerMore != null) {
+            headerMore.setColorFilter(ui.tokens.inkMuted);
+            headerMore.setOnClickListener(v -> actions(c, comment));
+        }
+
         TextView authorTv = rowView.findViewById(R.id.rw_community_comment_author);
         String dateStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, new Locale("id", "ID"))
                 .format(new Date(c.updatedAtEpochMs));
@@ -810,7 +1024,7 @@ public final class ReworkCommunityFragment extends Fragment
 
         TextView bodyTv = rowView.findViewById(R.id.rw_community_comment_body);
         bodyTv.setTextColor(ui.tokens.ink);
-        bodyTv.setText(c.body);
+        applyMentionText(bodyTv, c.body);
 
         if (focusedComment != null && focusedComment.equals(c.id)) {
             card.setFocusableInTouchMode(true);
@@ -831,38 +1045,115 @@ public final class ReworkCommunityFragment extends Fragment
             });
         }
 
+        ImageView mediaImg = rowView.findViewById(R.id.rw_community_comment_image);
+        String mediaUrl = (c.mediaUrls != null && !c.mediaUrls.isEmpty())
+                ? c.mediaUrls.get(0)
+                : (!c.mediaIds.isEmpty() ? "/api/v1/community/media/" + c.mediaIds.get(0) : null);
+        if (mediaImg != null && mediaUrl != null) {
+            mediaImg.setClipToOutline(true);
+            CommunityMediaHelper.bindImage(mediaImg, mediaUrl, repo, worker);
+        }
+
         TextView attachTv = rowView.findViewById(R.id.rw_community_comment_attachments);
-        if (!c.mediaIds.isEmpty()) {
+        if (!c.mediaIds.isEmpty() && mediaUrl == null) {
             attachTv.setVisibility(View.VISIBLE);
             attachTv.setTextColor(ui.tokens.inkMuted);
         }
 
         LinearLayout actionRow = rowView.findViewById(R.id.rw_community_comment_actions);
-        String scoreTxt = getResources().getQuantityString(R.plurals.rw_community_score, Math.max(0, c.score), c.score);
-        TextView voteBtn = ui.chip(scoreTxt, c.myVote == 1,
+        int upCount = c.upvotes > 0 || c.downvotes > 0 ? c.upvotes : Math.max(0, c.score);
+        addDetailPill(actionRow, R.drawable.rw_design_ic_thumb_up, String.valueOf(upCount),
+                c.myVote == 1, true,
                 () -> mutate("PUT", "/content/" + c.id + "/vote", body("value", c.myVote == 1 ? 0 : 1), this::detail));
-        LinearLayout.LayoutParams vLp = new LinearLayout.LayoutParams(-2, -2);
-        vLp.setMarginEnd(ui.dp(8));
-        actionRow.addView(voteBtn, vLp);
-
-        TextView replyBtn = ui.chip(getString(R.string.rw_community_reply_child), false, () -> openComposer(null, c.id, null));
-        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-2, -2);
-        rLp.setMarginEnd(ui.dp(8));
-        actionRow.addView(replyBtn, rLp);
-
-        TextView moreBtn = ui.chip(getString(R.string.rw_community_actions), false, () -> actions(c, comment));
-        moreBtn.setContentDescription(getString(R.string.rw_community_actions_desc));
-        actionRow.addView(moreBtn);
+        addDetailPill(actionRow, R.drawable.rw_design_ic_thumb_down, String.valueOf(c.downvotes),
+                c.myVote == -1, false,
+                () -> mutate("PUT", "/content/" + c.id + "/vote", body("value", c.myVote == -1 ? 0 : -1), this::detail));
+        addDetailPill(actionRow, R.drawable.rw_design_ic_comment, getString(R.string.rw_community_reply_child),
+                false, false, () -> openComposer(null, c.id, null));
 
         parent.addView(rowView);
     }
 
+    private void addDetailPill(
+            LinearLayout parent,
+            int iconRes,
+            String label,
+            boolean active,
+            boolean positiveAccent,
+            Runnable action) {
+        LinearLayout pill = new LinearLayout(requireContext());
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setMinimumHeight(ui.dp(40));
+        pill.setPadding(ui.dp(12), ui.dp(6), ui.dp(12), ui.dp(6));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(ui.dp(18));
+        int activeColor = positiveAccent ? ui.tokens.primary : ui.tokens.error;
+        int activeInk = positiveAccent ? ui.tokens.onPrimary : ui.tokens.onError;
+        bg.setColor(active ? activeColor : ui.tokens.surfaceElevated);
+        bg.setStroke(ui.dp(1), active ? activeColor : ui.tokens.outline);
+        pill.setBackground(bg);
+
+        ImageView iv = ui.icon(iconRes, active ? activeInk : ui.tokens.inkMuted, 16);
+        LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(ui.dp(16), ui.dp(16));
+        iLp.setMarginEnd(ui.dp(6));
+        pill.addView(iv, iLp);
+
+        TextView tv = ui.text(label, 13, false);
+        tv.setTextColor(active ? activeInk : ui.tokens.ink);
+        tv.setPadding(0, 0, 0, 0);
+        pill.addView(tv);
+
+        pill.setClickable(true);
+        pill.setFocusable(true);
+        pill.setOnClickListener(v -> action.run());
+        ui.applyTactilePress(pill);
+        LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(-2, -2);
+        pLp.setMarginEnd(ui.dp(8));
+        parent.addView(pill, pLp);
+    }
+
+    private void applyMentionText(TextView target, String rawText) {
+        if (rawText == null) {
+            target.setText("");
+            return;
+        }
+        Matcher m = MENTION_PATTERN.matcher(rawText);
+        if (!m.find()) {
+            target.setText(rawText);
+            return;
+        }
+        m.reset();
+        SpannableString span = new SpannableString(rawText);
+        while (m.find()) {
+            final String handle = m.group(1);
+            ClickableSpan cs = new ClickableSpan() {
+                @Override
+                public void onClick(@NonNull View widget) {
+                    openProfileFor(handle.toLowerCase(Locale.ROOT), handle, null);
+                }
+
+                @Override
+                public void updateDrawState(@NonNull TextPaint ds) {
+                    ds.setColor(ui.tokens.primary);
+                    ds.setUnderlineText(false);
+                    ds.setFakeBoldText(true);
+                }
+            };
+            span.setSpan(cs, m.start(), m.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        target.setText(span);
+        target.setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
     private void actions(CommunityModels.Content c, boolean comment) {
-        ArrayList<Integer> labels = new ArrayList<>(Arrays.asList(
-                R.string.rw_community_vote_down,
-                R.string.rw_community_vote_clear,
-                R.string.rw_community_report));
-        if (!comment) labels.add(c.saved ? R.string.rw_community_unsave : R.string.rw_community_save);
+        ArrayList<Integer> labels = new ArrayList<>();
+        labels.add(R.string.rw_community_view_profile);
+        if (!comment) {
+            labels.add(R.string.rw_community_hide_post);
+            labels.add(c.saved ? R.string.rw_community_unsave : R.string.rw_community_save);
+        }
+        labels.add(R.string.rw_community_report);
         if (c.authorUserId.equals(account())) {
             labels.add(R.string.rw_community_edit);
             labels.add(R.string.rw_community_delete);
@@ -875,11 +1166,22 @@ public final class ReworkCommunityFragment extends Fragment
 
         dialog().setItems(choices, (d, n) -> {
             int label = labels.get(n);
-            if (label == R.string.rw_community_vote_down || label == R.string.rw_community_vote_clear) {
-                mutate("PUT", "/content/" + c.id + "/vote",
-                        body("value", label == R.string.rw_community_vote_clear ? 0 : -1), this::detail);
+            if (label == R.string.rw_community_view_profile) {
+                onOpenAuthorProfile(c);
+            } else if (label == R.string.rw_community_hide_post) {
+                locallyHiddenIds.add(c.id);
+                if (repo.current() != null) {
+                    mutate("POST", "/content/" + c.id + "/hide", body("hidden", true), () -> {
+                        JulangFeedback.showSuccess(this, getString(R.string.rw_community_hidden_done));
+                        feed();
+                    });
+                } else {
+                    JulangFeedback.showSuccess(this, getString(R.string.rw_community_hidden_done));
+                    feed();
+                }
             } else if (label == R.string.rw_community_save || label == R.string.rw_community_unsave) {
-                mutate("PUT", "/content/" + c.id + "/saved", body("saved", !c.saved), this::detail);
+                mutate("PUT", "/content/" + c.id + "/saved", body("saved", !c.saved),
+                        () -> { if ("feed".equals(screen)) feed(); else detail(); });
             } else if (label == R.string.rw_community_edit) {
                 openComposer(c, null, null);
             } else if (label == R.string.rw_community_delete) {
@@ -912,6 +1214,8 @@ public final class ReworkCommunityFragment extends Fragment
         editRevision = editing == null ? 0 : editing.revision;
         replyParent = parent;
         selectedPlaces.clear();
+        pendingMediaIds.clear();
+        pendingMediaUrls.clear();
         JsonObject draft = new JsonObject();
         if (editing != null) {
             threadId = editing.threadId;
@@ -921,6 +1225,14 @@ public final class ReworkCommunityFragment extends Fragment
             draft.addProperty("kind", editing.kind);
             draft.addProperty("visibility", editing.visibility);
             selectedPlaces.addAll(editing.placeIds);
+            pendingMediaIds.addAll(editing.mediaIds);
+            if (editing.mediaUrls != null && !editing.mediaUrls.isEmpty()) {
+                pendingMediaUrls.addAll(editing.mediaUrls);
+            } else {
+                for (String mid : editing.mediaIds) {
+                    pendingMediaUrls.add("/api/v1/community/media/" + mid);
+                }
+            }
         } else if (copy != null) {
             draft.addProperty("body", copy);
         }
@@ -943,7 +1255,8 @@ public final class ReworkCommunityFragment extends Fragment
         LinearLayout formCard = ui.card(ui.tokens.surface);
         if (!replying) titleField = ui.input(formCard, R.string.rw_community_heading, 160, false);
         else titleField = null;
-        bodyField = ui.input(formCard, R.string.rw_community_body, 4000, true);
+        bodyField = ui.richInput(formCard, R.string.rw_community_body, 4000);
+        bodyField.setOnRichMediaListener((uri, mime) -> uploadMediaUri(uri));
 
         if (!editing && !replying) {
             communityField = ui.input(formCard, R.string.rw_community_community, 64, false);
@@ -967,12 +1280,31 @@ public final class ReworkCommunityFragment extends Fragment
         placeSelection();
         ui.button(formCard, R.string.rw_community_place, false, () -> placePicker(false));
 
+        LinearLayout mediaActions = ui.row();
+        mediaActions.setPadding(0, ui.dp(10), 0, ui.dp(4));
+        JulangTactileButton photoBtn = buildCompactActionBtn(R.drawable.rw_design_ic_photo, R.string.rw_community_add_photo, this::openPhotoSourcePicker);
+        LinearLayout.LayoutParams phLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        phLp.setMarginEnd(ui.dp(8));
+        mediaActions.addView(photoBtn, phLp);
+
+        JulangTactileButton stickerBtn = buildCompactActionBtn(R.drawable.rw_design_ic_gif_badge, R.string.rw_community_add_gif, this::openMascotStickerPicker);
+        LinearLayout.LayoutParams stLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        mediaActions.addView(stickerBtn, stLp);
+        formCard.addView(mediaActions);
+
+        mediaPreviewRow = ui.row();
+        mediaPreviewRow.setPadding(0, ui.dp(6), 0, ui.dp(2));
+        formCard.addView(mediaPreviewRow);
+        renderMediaPreviewRow();
+
         consent = new CheckBox(requireContext());
-        consent.setText(R.string.rw_community_policy);
+        applyPolicyCheckboxSpan(consent);
         consent.setTextColor(ui.tokens.ink);
         consent.setButtonTintList(ColorStateList.valueOf(ui.tokens.primary));
         consent.setMinHeight(ui.dp(48));
-        formCard.addView(consent);
+        LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(-1, -2);
+        cbLp.topMargin = ui.dp(10);
+        formCard.addView(consent, cbLp);
         subviewContainer.addView(formCard);
 
         if (initial != null) restoreDraft(initial);
@@ -989,6 +1321,224 @@ public final class ReworkCommunityFragment extends Fragment
         bodyField.addTextChangedListener(watcher);
         if (titleField != null) titleField.addTextChangedListener(watcher);
         ui.button(footer, R.string.rw_community_send, true, this::sendComposer);
+    }
+
+    private JulangTactileButton buildCompactActionBtn(int iconRes, int textRes, Runnable action) {
+        JulangTactileButton b = new JulangTactileButton(requireContext());
+        b.setButtonStyle(JulangTactileButton.Style.SECONDARY);
+        String label = getString(textRes);
+        if (label.contains(" / ")) {
+            label = label.substring(0, label.indexOf(" / ")).trim();
+        }
+        b.setText(label);
+        b.setLeadingIcon(iconRes, false);
+        b.applyTokens(ui.tokens, ui.reducedMotion(), true, true, false, ui.fontScale());
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    private void applyPolicyCheckboxSpan(CheckBox box) {
+        String full = getString(R.string.rw_community_policy);
+        String linkWord = getString(R.string.rw_community_policy_link_word);
+        int idx = full.toLowerCase(Locale.ROOT).indexOf(linkWord.toLowerCase(Locale.ROOT));
+        if (idx < 0) {
+            box.setText(full);
+            return;
+        }
+        SpannableString ss = new SpannableString(full);
+        ss.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(@NonNull View widget) {
+                dialog()
+                        .setTitle(R.string.rw_community_help)
+                        .setMessage(R.string.rw_community_policy_text)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+
+            @Override
+            public void updateDrawState(@NonNull TextPaint ds) {
+                ds.setColor(ui.tokens.primary);
+                ds.setUnderlineText(true);
+            }
+        }, idx, idx + linkWord.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        box.setText(ss);
+        box.setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
+    private void openPhotoSourcePicker() {
+        if (pendingMediaIds.size() >= 3) {
+            JulangFeedback.showShort(this, getString(R.string.rw_community_attachments));
+            return;
+        }
+        String[] choices = new String[]{
+                getString(R.string.rw_community_camera),
+                getString(R.string.rw_community_gallery)
+        };
+        dialog().setTitle(R.string.rw_community_add_photo)
+                .setItems(choices, (d, which) -> {
+                    if (which == 0) {
+                        takePhotoLauncher.launch(null);
+                    } else {
+                        pickMediaLauncher.launch(new PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+                    }
+                })
+                .setNegativeButton(R.string.rw_community_cancel, null)
+                .show();
+    }
+
+    private void openMascotStickerPicker() {
+        if (pendingMediaIds.size() >= 3) {
+            JulangFeedback.showShort(this, getString(R.string.rw_community_attachments));
+            return;
+        }
+        MascotAnimationState[] states = new MascotAnimationState[]{
+                MascotAnimationState.WAVE,
+                MascotAnimationState.AMAZED,
+                MascotAnimationState.THINK,
+                MascotAnimationState.SCOUTING_BINOCULARS,
+                MascotAnimationState.CELEBRATE
+        };
+        LinearLayout container = ui.column();
+        container.setPadding(ui.dp(16), ui.dp(10), ui.dp(16), ui.dp(10));
+        LinearLayout row = ui.row();
+        AlertDialog d = dialog().setTitle(R.string.rw_community_gif_tray_title)
+                .setView(container)
+                .setNegativeButton(R.string.rw_community_cancel, null)
+                .create();
+        for (MascotAnimationState st : states) {
+            JulangMascotView mv = new JulangMascotView(requireContext());
+            mv.setBaselineLoopState(st);
+            mv.setFacingRight(true);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(ui.dp(14));
+            bg.setColor(ui.tokens.primaryContainer);
+            mv.setBackground(bg);
+            mv.setOnClickListener(v -> {
+                d.dismiss();
+                renderAndUploadMascotSticker(st);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ui.dp(62), ui.dp(62));
+            lp.setMarginEnd(ui.dp(8));
+            row.addView(mv, lp);
+        }
+        container.addView(row);
+        d.show();
+    }
+
+    private void renderAndUploadMascotSticker(MascotAnimationState state) {
+        int w = 480;
+        int h = 360;
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bgPaint.setColor(ui.tokens.primaryContainer);
+        canvas.drawRoundRect(new RectF(0, 0, w, h), 32f, 32f, bgPaint);
+
+        JulangMascotView offscreen = new JulangMascotView(requireContext());
+        offscreen.setBaselineLoopState(state);
+        offscreen.setFacingRight(true);
+        offscreen.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        offscreen.layout(0, 0, w, h);
+        offscreen.draw(canvas);
+        uploadBitmap(bmp);
+    }
+
+    private void uploadMediaUri(Uri uri) {
+        if (pendingMediaIds.size() >= 3) return;
+        JulangFeedback.showShort(this, getString(R.string.rw_community_uploading_photo));
+        job(() -> {
+            byte[] jpeg = CommunityMediaHelper.compressToSanitizedJpeg(requireContext(), uri);
+            if (jpeg == null || jpeg.length == 0) {
+                return new CommunityRepository.Result<CommunityModels.MediaUpload>("ERROR", "INVALID", null);
+            }
+            return repo.uploadImage("image/jpeg", jpeg);
+        }, res -> onMediaUploaded(res));
+    }
+
+    private void uploadBitmap(Bitmap bmp) {
+        if (pendingMediaIds.size() >= 3) {
+            bmp.recycle();
+            return;
+        }
+        JulangFeedback.showShort(this, getString(R.string.rw_community_uploading_photo));
+        job(() -> {
+            int maxDim = 1280;
+            int w = bmp.getWidth();
+            int h = bmp.getHeight();
+            Bitmap scaled = bmp;
+            if (w > maxDim || h > maxDim) {
+                float s = Math.min((float) maxDim / w, (float) maxDim / h);
+                scaled = Bitmap.createScaledBitmap(bmp, Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)), true);
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            scaled.compress(Bitmap.CompressFormat.JPEG, 84, out);
+            if (scaled != bmp) scaled.recycle();
+            bmp.recycle();
+            return repo.uploadImage("image/jpeg", out.toByteArray());
+        }, res -> onMediaUploaded(res));
+    }
+
+    private void onMediaUploaded(CommunityRepository.Result<CommunityModels.MediaUpload> res) {
+        if (res.data != null && res.data.id != null) {
+            pendingMediaIds.add(res.data.id);
+            pendingMediaUrls.add(res.data.url != null ? res.data.url : "/api/v1/community/media/" + res.data.id);
+            renderMediaPreviewRow();
+            JulangFeedback.showSuccess(this, getString(R.string.rw_community_photo_attached));
+            saveDraft();
+        } else {
+            JulangFeedback.showError(this, getString(R.string.rw_community_photo_failed));
+        }
+    }
+
+    private void renderMediaPreviewRow() {
+        if (mediaPreviewRow == null) return;
+        mediaPreviewRow.removeAllViews();
+        if (pendingMediaUrls.isEmpty()) {
+            mediaPreviewRow.setVisibility(View.GONE);
+            return;
+        }
+        mediaPreviewRow.setVisibility(View.VISIBLE);
+        for (int i = 0; i < pendingMediaUrls.size(); i++) {
+            final int idx = i;
+            String url = pendingMediaUrls.get(i);
+            FrameLayout box = new FrameLayout(requireContext());
+            ImageView iv = new ImageView(requireContext());
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(ui.dp(12));
+            bg.setColor(ui.tokens.surfaceElevated);
+            iv.setBackground(bg);
+            iv.setClipToOutline(true);
+            CommunityMediaHelper.bindImage(iv, url, repo, worker);
+            box.addView(iv, new FrameLayout.LayoutParams(ui.dp(84), ui.dp(84)));
+
+            ImageButton rm = new ImageButton(requireContext());
+            rm.setImageResource(R.drawable.rw_design_ic_close);
+            rm.setColorFilter(ui.tokens.onError);
+            GradientDrawable rmBg = new GradientDrawable();
+            rmBg.setShape(GradientDrawable.OVAL);
+            rmBg.setColor(ui.tokens.error);
+            rm.setBackground(rmBg);
+            rm.setContentDescription(getString(R.string.rw_community_photo_remove));
+            rm.setOnClickListener(v -> {
+                if (idx < pendingMediaIds.size()) pendingMediaIds.remove(idx);
+                if (idx < pendingMediaUrls.size()) pendingMediaUrls.remove(idx);
+                renderMediaPreviewRow();
+                saveDraft();
+            });
+            FrameLayout.LayoutParams rmLp = new FrameLayout.LayoutParams(ui.dp(24), ui.dp(24), Gravity.TOP | Gravity.END);
+            rmLp.setMargins(0, ui.dp(4), ui.dp(4), 0);
+            box.addView(rm, rmLp);
+
+            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(ui.dp(84), ui.dp(84));
+            bLp.setMarginEnd(ui.dp(8));
+            mediaPreviewRow.addView(box, bLp);
+        }
     }
 
     private void restoreDraft(String raw) {
@@ -1016,6 +1566,16 @@ public final class ReworkCommunityFragment extends Fragment
                 }
                 placeSelection();
             }
+            if (o.has("mediaIds") && pendingMediaIds.isEmpty()) {
+                for (JsonElement m : o.getAsJsonArray("mediaIds")) {
+                    if (pendingMediaIds.size() < 3) {
+                        String mid = ContractIds.requireValidId("media", m.getAsString());
+                        pendingMediaIds.add(mid);
+                        pendingMediaUrls.add("/api/v1/community/media/" + mid);
+                    }
+                }
+                renderMediaPreviewRow();
+            }
         } catch (RuntimeException e) {
             showError("INVALID_RESPONSE");
         }
@@ -1023,13 +1583,14 @@ public final class ReworkCommunityFragment extends Fragment
 
     private String draftJson() {
         JsonObject o = new JsonObject();
-        if (bodyField != null) o.addProperty("body", bodyField.getText().toString());
+        if (bodyField != null) o.addProperty("body", bodyField.getText() == null ? "" : bodyField.getText().toString());
         if (titleField != null) o.addProperty("title", titleField.getText().toString());
         if (communityField != null) o.addProperty("communityName", communityField.getText().toString());
         if (scopeField != null) o.addProperty("scope", SCOPES[index(scopeField)]);
         if (kindField != null) o.addProperty("kind", KINDS[index(kindField)]);
         if (visibilityField != null) o.addProperty("visibility", VISIBILITY[index(visibilityField)]);
         o.add("placeIds", gson.toJsonTree(selectedPlaces));
+        o.add("mediaIds", gson.toJsonTree(pendingMediaIds));
         return gson.toJson(o);
     }
 
@@ -1044,8 +1605,7 @@ public final class ReworkCommunityFragment extends Fragment
     private void sendComposer() {
         try {
             if (!consent.isChecked()) {
-                notice.setVisibility(View.VISIBLE);
-                notice.setText(R.string.rw_community_policy);
+                JulangFeedback.showError(this, getString(R.string.rw_community_policy_required));
                 return;
             }
             final String activeThreadId = threadId;
@@ -1093,6 +1653,8 @@ public final class ReworkCommunityFragment extends Fragment
                 restoredDraft = null;
                 replyParent = null;
                 editId = null;
+                pendingMediaIds.clear();
+                pendingMediaUrls.clear();
                 if (!Boolean.TRUE.equals(syncedAll)) {
                     threadId = null;
                     screen = "pending";
@@ -1202,7 +1764,8 @@ public final class ReworkCommunityFragment extends Fragment
         RadioGroup types = choices(box, R.string.rw_community_type, R.array.rw_community_kinds);
         if (!kind.isEmpty()) select(types, Arrays.asList(KINDS).indexOf(kind));
         RadioGroup orders = choices(box, R.string.rw_community_order, R.array.rw_community_orders);
-        select(orders, "OLDEST".equals(order) ? 1 : 0);
+        int curOrderIdx = Math.max(0, Arrays.asList(SORT_ORDERS).indexOf(order));
+        select(orders, curOrderIdx);
         ScrollView sc = new ScrollView(requireContext());
         sc.addView(box);
 
@@ -1217,7 +1780,8 @@ public final class ReworkCommunityFragment extends Fragment
                 return;
             }
             kind = KINDS[index(types)];
-            order = index(orders) == 1 ? "OLDEST" : "NEWEST";
+            int ordIdx = index(orders);
+            order = (ordIdx >= 0 && ordIdx < SORT_ORDERS.length) ? SORT_ORDERS[ordIdx] : "NEWEST";
             cursor = null;
             feed();
         }).setNeutralButton(R.string.rw_community_all, (d, n) -> {

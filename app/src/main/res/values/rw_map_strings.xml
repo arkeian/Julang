@@ -2,7 +2,7 @@
 <resources>
     <string name="rw_map_search_hint">Cari candi, situs, atau wilayah…</string>
     <string name="rw_map_clear_search_cd">Bersihkan pencarian</string>
-    <string name="rw_map_attribution">© OSM · OpenFreeMap</string>
+    <string name="rw_map_attribution">© OpenStreetMap · OpenFreeMap</string>
     <string name="rw_map_attribution_title">Sumber Peta &amp; Sensor</string>
     <string name="rw_map_attribution_body">Peta vektor 3D menggunakan OpenFreeMap dan data © kontributor OpenStreetMap.\n\nStatus perangkat saat ini:\n%1$s\n%2$s</string>
     <string name="rw_map_mode_cd">Beralih tampilan peta 2D dan bangunan 3D</string>

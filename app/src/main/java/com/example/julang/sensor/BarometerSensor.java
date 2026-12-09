@@ -20,6 +20,7 @@ public class BarometerSensor implements SensorEventListener {
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean started;
     private float pressure;
+    private float seaLevelPressureHpa = SensorManager.PRESSURE_STANDARD_ATMOSPHERE;
     private float altitude;
     private boolean hasValue;
     private Listener listener;
@@ -36,6 +37,15 @@ public class BarometerSensor implements SensorEventListener {
 
     public void setListener(Listener listener) {
         this.listener = listener;
+    }
+
+    public void setSeaLevelPressureHpa(float seaLevelHpa) {
+        if (seaLevelHpa >= 950f && seaLevelHpa <= 1060f) {
+            this.seaLevelPressureHpa = seaLevelHpa;
+            if (hasValue) {
+                altitude = SensorManager.getAltitude(seaLevelPressureHpa, pressure);
+            }
+        }
     }
 
     public void start() {
@@ -78,8 +88,7 @@ public class BarometerSensor implements SensorEventListener {
         } else {
             pressure = pressure + 0.2f * (raw - pressure);
         }
-        altitude = SensorManager.getAltitude(
-                SensorManager.PRESSURE_STANDARD_ATMOSPHERE, pressure);
+        altitude = SensorManager.getAltitude(seaLevelPressureHpa, pressure);
         if (listener != null) {
             listener.onPressure(pressure, altitude);
         }

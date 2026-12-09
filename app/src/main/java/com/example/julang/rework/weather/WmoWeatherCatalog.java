@@ -96,6 +96,27 @@ public final class WmoWeatherCatalog {
                 Severity.CAUTION, "rw_design_ic_info_help", false);
     }
 
+    public static String resolveVisualIconKey(int weatherCode, boolean isNight) {
+        if (weatherCode == 95 || weatherCode == 96 || weatherCode == 99) {
+            return "storm";
+        }
+        if ((weatherCode >= 61 && weatherCode <= 67)
+                || (weatherCode >= 71 && weatherCode <= 77)
+                || (weatherCode >= 80 && weatherCode <= 86)) {
+            return "rain";
+        }
+        if (weatherCode >= 51 && weatherCode <= 57) {
+            return "drizzle";
+        }
+        if (weatherCode == 3 || weatherCode == 45 || weatherCode == 48) {
+            return "cloud";
+        }
+        if (weatherCode == 2) {
+            return isNight ? "night" : "partly_cloudy";
+        }
+        return isNight ? "night" : "sun";
+    }
+
     public static String travelCaution(int code, int rainChancePercent) {
         Entry e = lookup(code);
         if (!e.known) {

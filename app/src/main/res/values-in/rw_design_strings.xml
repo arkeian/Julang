@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_design_tab_map">Peta</string>
+    <string name="rw_design_tab_discover">Jelajah</string>
+    <string name="rw_design_tab_ai">AI</string>
+    <string name="rw_design_tab_community">Diskusi</string>
+    <string name="rw_design_tab_settings">Pengaturan</string>
+
+    <string name="rw_design_state_loading_title">Sedang menyiapkan data…</string>
+    <string name="rw_design_state_loading_body">Tunggu sebentar, Julang sedang memuat informasi budaya untuk Anda.</string>
+    <string name="rw_design_state_empty_title">Belum ada data di sini</string>
+    <string name="rw_design_state_empty_body">Coba ubah kata kunci pencarian atau pilih kategori lain.</string>
+    <string name="rw_design_state_error_title">Koneksi bermasalah</string>
+    <string name="rw_design_state_error_body">Permintaan belum berhasil. Periksa jaringan lalu coba lagi.</string>
+    <string name="rw_design_state_auth_title">Data akun belum sesuai</string>
+    <string name="rw_design_state_auth_body">Periksa kembali email, nama pengguna, atau kata sandi Anda.</string>
+    <string name="rw_design_state_offline_title">Sedang luring</string>
+    <string name="rw_design_state_offline_body">Data tersimpan tetap bisa dilihat. Sambungkan internet untuk pembaruan terbaru.</string>
+    <string name="rw_design_state_permission_title">Izin diperlukan</string>
+    <string name="rw_design_state_permission_body">Izinkan akses yang diminta agar fitur ini dapat berjalan dengan baik.</string>
+    <string name="rw_design_state_stale_title">Menampilkan data tersimpan</string>
+    <string name="rw_design_state_stale_body">Informasi ini mungkin sudah berubah. Ketuk muat ulang untuk data terbaru.</string>
+    <string name="rw_design_action_retry">Coba Lagi</string>
+    <string name="rw_design_showcase_title">Pratinjau Komponen Julang</string>
+    <string name="rw_design_showcase_subtitle">Contoh tombol taktil, status layar, dan bilah navigasi lima tab.</string>
+    <string name="rw_design_showcase_primary_cta">Jelajahi Sekitar</string>
+    <string name="rw_design_showcase_secondary_cta">Lihat Pengaturan</string>
+    <string name="rw_design_back">Kembali</string>
+    <string name="rw_design_close">Tutup</string>
+    <string name="rw_design_toast_dismiss">Ketuk atau geser ke atas untuk menutup</string>
+    <string name="rw_design_voice_search">Pencarian suara</string>
+    <string name="rw_design_help">Bantuan</string>
+    <string name="rw_design_exit_app">Keluar Aplikasi</string>
+</resources>

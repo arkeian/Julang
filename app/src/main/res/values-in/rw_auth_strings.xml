@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language Picker -->
+    <string name="rw_lang_picker_title">Pilih bahasamu</string>
+    <string name="rw_lang_picker_subtitle">Bahasa aplikasi, pencarian suara, dan panduan perjalanan dapat diubah kapan saja di Pengaturan.</string>
+    <string name="rw_lang_picker_cta">Lanjutkan</string>
+
+    <!-- Onboarding -->
+    <string name="rw_auth_onboarding_title">Jelajahi warisan Nusantara</string>
+    <string name="rw_auth_onboarding_subtitle">Peta 3D interaktif, cerita budaya, dan panduan perjalanan dalam genggaman.</string>
+    <string name="rw_auth_onboarding_tour_map_title">Peta &amp; Bangunan 3D</string>
+    <string name="rw_auth_onboarding_tour_map_desc">Temukan candi, keraton, dan rute wisata dalam tampilan 3D.</string>
+    <string name="rw_auth_onboarding_tour_discover_title">Cerita &amp; Pengenal Foto</string>
+    <string name="rw_auth_onboarding_tour_discover_desc">Pelajari sejarah tiap situs dan kenali arsitektur dari kamera.</string>
+    <string name="rw_auth_onboarding_tour_community_title">Komunitas &amp; Cuaca</string>
+    <string name="rw_auth_onboarding_tour_community_desc">Baca pengalaman pengunjung dan pantau cuaca sebelum berangkat.</string>
+    <string name="rw_auth_onboarding_cta_start">Mulai Jelajahi</string>
+    <string name="rw_auth_onboarding_cta_signin">Sudah punya akun? Masuk</string>
+
+    <!-- Sign-In / Register / Recovery -->
+    <string name="rw_auth_back_cd">Kembali</string>
+    <string name="rw_auth_signin_title">Masuk ke Julang</string>
+    <string name="rw_auth_register_title">Buat Akun Julang</string>
+    <string name="rw_auth_recovery_title">Pulihkan Kata Sandi</string>
+    <string name="rw_auth_signin_subtitle">Simpan tempat favorit, tulis ulasan, dan ikut berdiskusi.</string>
+    <string name="rw_auth_mode_login">Masuk</string>
+    <string name="rw_auth_mode_register">Daftar</string>
+    <string name="rw_auth_forgot_password">Lupa kata sandi?</string>
+    <string name="rw_auth_back_to_login">Kembali ke Masuk</string>
+    <string name="rw_auth_google_cta">Lanjutkan dengan Google</string>
+    <string name="rw_auth_facebook_cta">Lanjutkan dengan Facebook</string>
+    <string name="rw_auth_email_cta">Masuk dengan Email</string>
+    <string name="rw_auth_divider_or">atau</string>
+    <string name="rw_auth_hint_username">Nama pengguna</string>
+    <string name="rw_auth_hint_display_name">Nama tampilan</string>
+    <string name="rw_auth_hint_email">Email</string>
+    <string name="rw_auth_hint_password">Kata sandi</string>
+    <string name="rw_auth_password_helper">Minimal 8 karakter dengan huruf besar, huruf kecil, dan angka.</string>
+    <string name="rw_auth_hint_recovery_token">Kode pemulihan</string>
+    <string name="rw_auth_hint_new_password">Kata sandi baru</string>
+    <string name="rw_auth_consent_terms">Saya menyetujui Ketentuan Layanan dan Kebijakan Privasi Julang.</string>
+    <string name="rw_auth_consent_remote_ai">Izinkan Julang AI menjawab dengan pemrosesan awan saat masuk akun.</string>
+    <string name="rw_auth_submit_login">Masuk</string>
+    <string name="rw_auth_submit_register">Daftar Sekarang</string>
+    <string name="rw_auth_submit_recovery_request">Kirim Kode Pemulihan</string>
+    <string name="rw_auth_submit_recovery_confirm">Simpan Kata Sandi</string>
+    <string name="rw_auth_cancel_request">Batalkan</string>
+    <string name="rw_auth_continue_guest">Jelajahi Tanpa Masuk</string>
+
+    <!-- Profile & Account Lifecycle -->
+    <string name="rw_auth_profile_title">Profil Akun</string>
+    <string name="rw_auth_profile_guest_title">Sedang menjelajah sebagai tamu</string>
+    <string name="rw_auth_profile_guest_body">Kamu dapat melihat peta 3D, info tempat budaya, cuaca, dan diskusi publik. Masuk untuk mengirim ulasan dan komentar.</string>
+    <string name="rw_auth_profile_signin_cta">Masuk atau Daftar</string>
+    <string name="rw_auth_profile_display_name_hint">Nama tampilan</string>
+    <string name="rw_auth_profile_bio_hint">Bio singkat (opsional)</string>
+    <string name="rw_auth_profile_visibility_label">Visibilitas profil</string>
+    <string name="rw_auth_profile_visibility_public">Publik</string>
+    <string name="rw_auth_profile_visibility_auth">Pengguna masuk</string>
+    <string name="rw_auth_profile_visibility_private">Pribadi</string>
+    <string name="rw_auth_profile_save">Simpan Perubahan</string>
+    <string name="rw_auth_profile_switch_account">Ganti Akun</string>
+    <string name="rw_auth_profile_logout">Keluar</string>
+    <string name="rw_auth_profile_delete">Hapus Akun</string>
+    <string name="rw_auth_delete_dialog_title">Hapus akun secara permanen?</string>
+    <string name="rw_auth_delete_dialog_body">Profil, sesi aktif, dan data lokal akan dihapus dan tidak dapat dipulihkan.</string>
+    <string name="rw_auth_delete_password_hint">Masukkan kata sandi</string>
+    <string name="rw_auth_delete_phrase_hint">Ketik HAPUS AKUN</string>
+    <string name="rw_auth_delete_confirm">Hapus Permanen</string>
+    <string name="rw_auth_common_cancel">Batal</string>
+    <string name="rw_auth_profile_meta_format">\@%1$s · %2$s</string>
+    <string name="rw_auth_profile_role_traveler">Penjelajah</string>
+    <string name="rw_auth_profile_change_photo">Ubah Foto</string>
+    <string name="rw_auth_profile_photo_camera">Ambil foto</string>
+    <string name="rw_auth_profile_photo_gallery">Pilih dari galeri</string>
+    <string name="rw_auth_profile_avatar_uploading">Mengunggah foto profil&#8230;</string>
+    <string name="rw_auth_profile_avatar_ready">Foto profil diperbarui. Tekan Simpan Perubahan.</string>
+    <string name="rw_auth_profile_avatar_failed">Gagal mengunggah foto profil.</string>
+    <string name="rw_auth_recovery_updated">Kata sandi diperbarui. Silakan masuk.</string>
+    <string name="rw_auth_request_canceled">Permintaan dibatalkan.</string>
+</resources>

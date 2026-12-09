@@ -55,8 +55,8 @@ function main(): void {
           return false;
         }
       },
-      mediaAllowed() {
-        return false;
+      mediaAllowed(mediaId) {
+        return communityStore.hasMedia(mediaId);
       },
     });
   } catch (err) {

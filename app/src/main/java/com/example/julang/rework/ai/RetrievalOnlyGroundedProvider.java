@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class RetrievalOnlyGroundedProvider implements AiInferenceProvider {
 
     public static final String STANDARD_LIMITATIONS_ID =
-            "Informasi AI bersifat panduan ringkas dari catatan yang tersedia—jam buka, stok terkini, rute jalan, dan kondisi cuaca di lapangan tetap perlu dipastikan ulang.";
+            "Informasi AI bersifat panduan ringkas dari catatan yang tersedia—jam buka, harga tiket, rute jalan, dan kondisi cuaca di lapangan tetap perlu dipastikan ulang.";
 
     @Override
     public AiModels.AiProviderMode getMode() {
@@ -162,7 +162,7 @@ public final class RetrievalOnlyGroundedProvider implements AiInferenceProvider 
         if (text == null) return "";
         String t = text.replaceAll("\\s+", " ").trim();
         if (t.isEmpty()) return "";
-        return (t.endsWith(".") || t.endsWith("!") || t.endsWith("?")) ? t : t + ".";
+        return (t.endsWith(".") || t.endsWith("!") || t.endsWith("?") || t.endsWith("…")) ? t : t + ".";
     }
 
     private static String lowercaseFirst(String text) {
@@ -173,6 +173,14 @@ public final class RetrievalOnlyGroundedProvider implements AiInferenceProvider 
     private static String shorten(String text, int maxLen) {
         if (text == null) return "";
         String t = text.trim();
-        return t.length() <= maxLen ? t : t.substring(0, maxLen - 1).trim() + "…";
+        if (t.length() <= maxLen) {
+            return t;
+        }
+        int limit = Math.max(12, maxLen - 1);
+        int lastSpace = t.lastIndexOf(' ', limit);
+        if (lastSpace >= (limit * 65) / 100) {
+            return t.substring(0, lastSpace).trim() + "…";
+        }
+        return t.substring(0, limit).trim() + "…";
     }
 }

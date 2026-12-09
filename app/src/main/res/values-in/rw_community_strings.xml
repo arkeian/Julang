@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_community_title">Komunitas</string>
+    <string name="rw_community_intro">Berbagi cerita perjalanan dan bertanya pada sesama penjelajah.</string>
+    <string name="rw_community_more">Opsi lainnya</string>
+    <string name="rw_community_help">Panduan komunitas</string>
+    <string name="rw_community_write">Mulai percakapan</string>
+    <string name="rw_community_back">Kembali</string>
+    <string name="rw_community_search_hint">Cari cerita atau pertanyaan&#8230;</string>
+    <string name="rw_community_search">Cari</string>
+    <string name="rw_community_actions">Lainnya</string>
+    <string name="rw_community_actions_desc">Tindakan lainnya</string>
+    <string name="rw_community_filter">Saring</string>
+    <string name="rw_community_saved">Tersimpan</string>
+    <string name="rw_community_all">Semua</string>
+    <string name="rw_community_empty">Belum ada percakapan di sini. Jadilah yang pertama memulai cerita!</string>
+    <string name="rw_community_loading">Memuat percakapan&#8230;</string>
+    <string name="rw_community_retry">Coba lagi</string>
+    <string name="rw_community_signin">Masuk untuk berdiskusi</string>
+    <string name="rw_community_guest">Masuk ke akun Julang untuk membaca, menyimpan, dan ikut berdiskusi bersama warga lainnya.</string>
+    <string name="rw_community_offline">Sedang offline. Hubungkan internet lalu coba lagi.</string>
+    <string name="rw_community_stale">Menampilkan salinan tersimpan saat offline.</string>
+    <string name="rw_community_error">Percakapan belum dapat dibuka saat ini. Silakan coba lagi.</string>
+    <string name="rw_community_invalid">Periksa kembali isianmu. Gunakan teks biasa tanpa HTML atau tautan, dan pilih tempat dari daftar.</string>
+    <string name="rw_community_conflict">Tulisan sudah diperbarui di tempat lain. Muat ulang lalu salin perbaikan dari drafmu.</string>
+    <string name="rw_community_forbidden">Tindakan ini tidak tersedia untuk akunmu.</string>
+    <string name="rw_community_limited">Terlalu cepat. Tunggu sebentar sebelum mencoba lagi.</string>
+    <string name="rw_community_next">Muat lebih banyak</string>
+    <string name="rw_community_first">Kembali ke atas</string>
+    <string name="rw_community_reply">Balas percakapan</string>
+    <string name="rw_community_reply_child">Balas</string>
+    <string name="rw_community_replies">Percakapan</string>
+    <string name="rw_community_reply_context">Membalas komentar sebelumnya</string>
+    <string name="rw_community_parent_unavailable">Komentar induk sudah dihapus atau berada di halaman lain.</string>
+    <string name="rw_community_save">Simpan</string>
+    <string name="rw_community_unsave">Tersimpan</string>
+    <string name="rw_community_vote_down">Kurang membantu</string>
+    <string name="rw_community_vote_clear">Batalkan suara</string>
+    <plurals name="rw_community_score">
+        <item quantity="other">&#9650; %1$d membantu</item>
+    </plurals>
+    <string name="rw_community_voted_you">Kamu mendukung</string>
+    <string name="rw_community_author">Oleh %1$s · %2$s</string>
+    <string name="rw_community_own">Kamu</string>
+    <string name="rw_community_member">Penjelajah</string>
+    <string name="rw_community_edit">Ubah tulisan</string>
+    <string name="rw_community_delete">Hapus tulisan</string>
+    <string name="rw_community_delete_confirm">Hapus tulisanmu? Balasan peserta lain tetap tersimpan, sedangkan topik utama yang dihapus tidak bisa dibuka lagi.</string>
+    <string name="rw_community_confirm">Lanjutkan</string>
+    <string name="rw_community_cancel">Batal</string>
+    <string name="rw_community_report">Laporkan</string>
+    <string name="rw_community_report_hint">Ceritakan hal yang perlu ditinjau moderator (tanpa data pribadi)</string>
+    <string name="rw_community_report_sent">Laporan diterima dan akan ditinjau moderator.</string>
+    <string name="rw_community_block">Blokir penulis</string>
+    <string name="rw_community_block_confirm">Percakapan kalian akan disembunyikan satu sama lain. Kamu dapat membuka blokir kapan saja di menu Akun diblokir.</string>
+    <string name="rw_community_unblock">Akun diblokir</string>
+    <string name="rw_community_heading">Judul pertanyaan atau cerita</string>
+    <string name="rw_community_body">Bagikan cerita atau pertanyaanmu&#8230;</string>
+    <string name="rw_community_community">Nama ruang atau kota</string>
+    <string name="rw_community_community_help">Pilih wilayah, kota, topik, atau tandai langsung tempatnya dari direktori.</string>
+    <string name="rw_community_place">Tandai tempat</string>
+    <string name="rw_community_place_search">Cari nama tempat&#8230;</string>
+    <string name="rw_community_place_unavailable">Tempat belum ditemukan di direktori.</string>
+    <string name="rw_community_clear_places">Hapus tanda tempat</string>
+    <string name="rw_community_open_place">Lihat %1$s</string>
+    <string name="rw_community_reviews">Ulasan tempat</string>
+    <string name="rw_community_route">Rute ke tempat</string>
+    <string name="rw_community_scope">Kategori ruang</string>
+    <string name="rw_community_default_topic">wisata</string>
+    <string name="rw_community_place_pending">Memuat tempat&#8230;</string>
+    <string-array name="rw_community_scopes">
+        <item>Topik</item>
+        <item>Wilayah</item>
+        <item>Kota</item>
+        <item>Tempat</item>
+    </string-array>
+    <string name="rw_community_plain">Tulisan tanpa format HTML.</string>
+    <string name="rw_community_policy">Saya setuju mematuhi panduan komunitas Julang</string>
+    <string name="rw_community_policy_text">Saling menghormati, berbagi cerita yang jujur, dan hindari spam atau data pribadi. Keputusan moderasi selalu dapat diajukan banding.</string>
+    <string name="rw_community_send">Kirim tulisan</string>
+    <string name="rw_community_pending_notice">Mengirim tulisan&#8230;</string>
+    <string name="rw_community_outbox">Kiriman tertunda</string>
+    <string name="rw_community_sync">Kirim ulang sekarang</string>
+    <string name="rw_community_no_pending">Semua tulisanmu sudah terkirim.</string>
+    <string name="rw_community_outbox_full">Antrean kiriman penuh. Sinkronkan atau hapus kiriman lama sebelum menulis lagi.</string>
+    <string name="rw_community_pending">Menunggu koneksi untuk dikirim</string>
+    <string name="rw_community_rejected">Kiriman perlu diperbaiki sebelum dikirim ulang.</string>
+    <string name="rw_community_auth_required">Masuk ulang ke akunmu untuk melanjutkan.</string>
+    <string name="rw_community_discard">Hapus dari daftar</string>
+    <string name="rw_community_copy_draft">Salin ke editor</string>
+    <string name="rw_community_filters">Saring percakapan</string>
+    <string name="rw_community_apply">Terapkan</string>
+    <string name="rw_community_type">Jenis percakapan</string>
+    <string name="rw_community_visibility">Siapa yang dapat melihat?</string>
+    <string name="rw_community_order">Urutan tampilan</string>
+    <string name="rw_community_moderation">Peninjauan moderator</string>
+    <string name="rw_community_mod_empty">Belum ada tulisan yang memerlukan peninjauan di wilayahmu.</string>
+    <string name="rw_community_mod_reason">Catatan keputusan untuk penulis</string>
+    <string name="rw_community_hide">Sembunyikan</string>
+    <string name="rw_community_restore">Tampilkan</string>
+    <string name="rw_community_approve">Setujui siaran</string>
+    <string name="rw_community_status">Status tulisan</string>
+    <string name="rw_community_appeal">Ajukan peninjauan ulang</string>
+    <string name="rw_community_appeal_hint">Jelaskan alasan peninjauan ulang</string>
+    <string name="rw_community_active">Aktif &amp; terlihat</string>
+    <string name="rw_community_hidden">Disembunyikan moderator</string>
+    <string name="rw_community_approval_pending">Menunggu persetujuan siaran</string>
+    <string name="rw_community_attachments">Lampiran foto</string>
+    <string name="rw_community_sort_best">Terbaik</string>
+    <string name="rw_community_sort_hot">Populer</string>
+    <string name="rw_community_sort_controversial">Kontroversial</string>
+    <string name="rw_community_add_photo">Foto / Kamera</string>
+    <string name="rw_community_add_gif">Stiker / GIF</string>
+    <string name="rw_community_camera">Ambil foto</string>
+    <string name="rw_community_gallery">Pilih dari galeri</string>
+    <string name="rw_community_uploading_photo">Mengunggah foto&#8230;</string>
+    <string name="rw_community_photo_attached">Foto terpasang</string>
+    <string name="rw_community_photo_remove">Hapus foto</string>
+    <string name="rw_community_photo_failed">Foto gagal diunggah. Coba lagi.</string>
+    <string name="rw_community_gif_tray_title">Stiker Reaksi Julang</string>
+    <string name="rw_community_view_profile">Lihat profil penulis</string>
+    <string name="rw_community_hide_post">Sembunyikan postingan</string>
+    <string name="rw_community_hidden_done">Postingan disembunyikan dari linimasamu.</string>
+    <string name="rw_community_policy_required">Centang persetujuan panduan komunitas terlebih dahulu.</string>
+    <string name="rw_community_policy_link_word">panduan komunitas</string>
+    <string name="rw_community_profile_bio_empty">Penjelajah budaya Nusantara di Julang.</string>
+    <string-array name="rw_community_kinds">
+        <item>Diskusi</item>
+        <item>Pertanyaan</item>
+        <item>Rekomendasi</item>
+        <item>Siaran</item>
+    </string-array>
+    <string-array name="rw_community_visibilities">
+        <item>Publik</item>
+        <item>Hanya anggota masuk</item>
+        <item>Pribadi</item>
+    </string-array>
+    <string-array name="rw_community_orders">
+        <item>Terbaru</item>
+        <item>Terlama</item>
+        <item>Terbaik</item>
+        <item>Populer</item>
+        <item>Kontroversial</item>
+    </string-array>
+    <string-array name="rw_community_reports">
+        <item>Spam</item>
+        <item>Pelecehan</item>
+        <item>Tidak aman</item>
+        <item>Lainnya</item>
+    </string-array>
+</resources>

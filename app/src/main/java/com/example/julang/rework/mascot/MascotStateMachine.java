@@ -98,6 +98,18 @@ public final class MascotStateMachine {
         }
     }
 
+    public synchronized void triggerExpressiveState(MascotAnimationState state, long nowMs) {
+        if (state == null) {
+            return;
+        }
+        if (state.isLooping()) {
+            this.baselineLoopState = state;
+            transitionTo(state, 0, nowMs, null);
+        } else {
+            transitionTo(state, 65, nowMs, null);
+        }
+    }
+
     public synchronized void enqueueEvent(MascotEvent event, long nowMs) {
         Objects.requireNonNull(event, "event");
         lastTickMs = Math.max(lastTickMs, nowMs);

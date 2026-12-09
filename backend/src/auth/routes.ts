@@ -105,13 +105,16 @@ const safeHttpsUrlSchema = z
   .trim()
   .max(512)
   .refine((val) => {
+    if (/^\/api\/v1\/community\/media\/m_[a-f0-9]{24}$/.test(val)) {
+      return true;
+    }
     try {
       const parsed = new URL(val);
       return parsed.protocol === "https:";
     } catch {
       return false;
     }
-  }, "URL avatar harus menggunakan https:// yang valid");
+  }, "URL avatar harus menggunakan https:// atau media Julang yang valid");
 
 const updateProfileSchema = z
   .object({
@@ -119,7 +122,7 @@ const updateProfileSchema = z
     bio: z.string().trim().max(500).optional(),
     avatarUrl: safeHttpsUrlSchema.nullable().optional(),
     interests: z.array(z.string().trim().min(1).max(32)).max(12).optional(),
-    language: z.enum(["id", "en"]).optional(),
+    language: z.enum(["id", "en", "ms", "es", "fr", "nl"]).optional(),
     privacy: z
       .object({
         profileVisibility: z.enum(["PUBLIC", "AUTHENTICATED", "PRIVATE"]).optional(),
@@ -317,6 +320,26 @@ export function createAuthRouter(deps: AuthRouterDependencies): Router {
     }
   });
 
+  router.post("/facebook", (_req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    const configured = Boolean(process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET);
+    if (!configured) {
+      return next(
+        new AppError(
+          503,
+          "UNAVAILABLE",
+          "Masuk dengan Facebook belum aktif pada peladen ini. Gunakan Google atau akun email."
+        )
+      );
+    }
+    return next(
+      new AppError(
+        503,
+        "UNAVAILABLE",
+        "Verifikasi token Facebook membutuhkan konfigurasi App Secret peladen."
+      )
+    );
+  });
+
   router.post("/refresh", async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const body = refreshSchema.parse(req.body);
@@ -460,55 +483,53 @@ export function createUsersRouter(deps: {
     }
   });
 
-  router.patch(
-    "/me",
-    requireAuth,
-    accountWriteLimit,
-    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-      try {
-        const raw = req.body as Record<string, unknown> | undefined;
-        if (raw && typeof raw === "object") {
-          if ("role" in raw || "badge" in raw || "userId" in raw || "passwordHash" in raw) {
-            throw new AppError(
-              403,
-              "FORBIDDEN",
-              "Perubahan peran, lencana, atau identitas akun tidak diizinkan"
-            );
-          }
+  const updateMeHandler = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+      const raw = req.body as Record<string, unknown> | undefined;
+      if (raw && typeof raw === "object") {
+        if ("role" in raw || "badge" in raw || "userId" in raw || "passwordHash" in raw) {
+          throw new AppError(
+            403,
+            "FORBIDDEN",
+            "Perubahan peran, lencana, atau identitas akun tidak diizinkan"
+          );
         }
-
-        const body = updateProfileSchema.parse(req.body);
-        const current = await deps.store.findActiveUserById(req.auth!.userId);
-        if (!current) {
-          throw new AppError(401, "UNAUTHORIZED", "Akun tidak ditemukan");
-        }
-
-        const updated = await deps.store.updateUserProfile(current.userId, {
-          displayName: body.displayName,
-          bio: body.bio,
-          avatarUrl: body.avatarUrl,
-          interests: body.interests,
-          language: body.language,
-          privacy: body.privacy
-            ? {
-                profileVisibility:
-                  body.privacy.profileVisibility ?? current.privacy.profileVisibility,
-                remoteAiConsent:
-                  body.privacy.remoteAiConsent ?? current.privacy.remoteAiConsent,
-              }
-            : undefined,
-        });
-
-        if (!updated) {
-          throw new AppError(404, "NOT_FOUND", "Akun tidak ditemukan");
-        }
-
-        res.json(okEnvelope({ user: toSelfUser(updated) }));
-      } catch (err) {
-        next(err);
       }
+
+      const body = updateProfileSchema.parse(req.body);
+      const current = await deps.store.findActiveUserById(req.auth!.userId);
+      if (!current) {
+        throw new AppError(401, "UNAUTHORIZED", "Akun tidak ditemukan");
+      }
+
+      const updated = await deps.store.updateUserProfile(current.userId, {
+        displayName: body.displayName,
+        bio: body.bio,
+        avatarUrl: body.avatarUrl,
+        interests: body.interests,
+        language: body.language,
+        privacy: body.privacy
+          ? {
+              profileVisibility:
+                body.privacy.profileVisibility ?? current.privacy.profileVisibility,
+              remoteAiConsent:
+                body.privacy.remoteAiConsent ?? current.privacy.remoteAiConsent,
+            }
+          : undefined,
+      });
+
+      if (!updated) {
+        throw new AppError(404, "NOT_FOUND", "Akun tidak ditemukan");
+      }
+
+      res.json(okEnvelope({ user: toSelfUser(updated) }));
+    } catch (err) {
+      next(err);
     }
-  );
+  };
+
+  router.patch("/me", requireAuth, accountWriteLimit, updateMeHandler);
+  router.put("/me", requireAuth, accountWriteLimit, updateMeHandler);
 
   router.delete(
     "/me",

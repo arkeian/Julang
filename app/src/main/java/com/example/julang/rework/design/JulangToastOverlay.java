@@ -308,3 +308,4 @@ public class JulangToastOverlay extends FrameLayout {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
+

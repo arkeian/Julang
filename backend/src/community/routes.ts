@@ -25,12 +25,53 @@ function createCommunityRouter(d: CommunityDependencies) {
     const r = Router();
     const retrieval = createCommunityRetrieval(d.store, d.authStore);
     const ipLimiter = createRateLimitMiddleware({ windowMs: 60000, maxRequests: 120, keyExtractor: req => req.ip || 'ip' });
+    const requireAuthForMedia = createRequireAuth(d.config, d.authStore);
     const guestActor: NonNullable<AuthenticatedRequest['auth']> = {
         userId: 'guest_public_reader',
         sessionId: 'guest_public_session',
         role: 'MEMBER',
         jti: 'guest_public_jti',
     };
+
+    // Binary image upload & fetch routes (validated <= 2 MB magic-byte PNG/JPEG) mounted BEFORE 8 KB JSON cap.
+    r.get('/media/:id', ipLimiter, async (req, res, next) => {
+        try {
+            const mediaId = parse(id, req.params.id);
+            const item = d.store.getMedia(mediaId);
+            if (!item) {
+                throw new AppError(404, 'NOT_FOUND', 'Media tidak ditemukan');
+            }
+            const activeOwner = await d.authStore.findActiveUserById(item.owner);
+            if (!activeOwner) {
+                throw new AppError(404, 'NOT_FOUND', 'Media tidak tersedia');
+            }
+            res.setHeader('Content-Type', item.mime);
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.send(item.bytes);
+        } catch (err) {
+            next(err);
+        }
+    });
+
+    r.post(
+        '/media',
+        requireAuthForMedia,
+        express.raw({ type: ['image/png', 'image/jpeg'], limit: '2mb' }),
+        (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+            try {
+                const rawCt = String(req.header('Content-Type') || '').split(';')[0].trim().toLowerCase();
+                if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+                    throw new AppError(400, 'VALIDATION_ERROR', 'Berkas gambar kosong atau tipe tidak didukung');
+                }
+                const saved = d.store.saveMedia(req.auth!, rawCt, req.body);
+                res.status(201).json(okEnvelope(saved));
+            } catch (err) {
+                next(err);
+            }
+        }
+    );
+
     r.use((req, res, next) => {
         const length = Number(req.header('Content-Length') || 0);
         if (length > 8192 || Buffer.byteLength(JSON.stringify(req.body || {})) > 8192)
@@ -45,7 +86,7 @@ function createCommunityRouter(d: CommunityDependencies) {
             const author = await d.authStore.findActiveUserById(dto.authorUserId);
             const root = dto.id === dto.threadId ? dto : d.store.get(viewer!, dto.threadId);
             if (!author || !await d.authStore.findActiveUserById(root.authorUserId as string)) return null;
-            return {...dto, authorDisplayName: author.displayName};
+            return { ...dto, authorDisplayName: author.displayName, authorAvatarUrl: author.avatarUrl ?? null };
         }
         if (Array.isArray(dto.items)) {
             const items = [];
@@ -167,6 +208,8 @@ function createCommunityRouter(d: CommunityDependencies) {
     r.post('/threads/:id/comments', handle(req => d.store.reply(who(req), op(req), target(req), req.body)));
     r.put('/content/:id/vote', handle(req => { const b = parse(z.object({ value: z.number().int().min(-1).max(1) }).strict(), req.body); return d.store.setVote(who(req), op(req), target(req), b.value); }));
     r.put('/content/:id/saved', handle(req => { const b = parse(z.object({ saved: z.boolean() }).strict(), req.body); return d.store.setSaved(who(req), op(req), target(req), b.saved); }));
+    r.post('/content/:id/hide', handle(req => d.store.setHidden(who(req), target(req), true)));
+    r.delete('/content/:id/hide', handle(req => d.store.setHidden(who(req), target(req), false)));
     r.put('/accounts/:id/block', handle(req => { const b = parse(z.object({ blocked: z.boolean() }).strict(), req.body); return d.store.setBlocked(who(req), op(req), target(req), b.blocked); }));
     r.post('/content/:id/reports', handle(req => { const b = parse(z.object({ reason: z.string(), note: z.string() }).strict(), req.body); return d.store.report(who(req), op(req), target(req), b.reason, b.note); }));
     r.get('/mine', handle(req => d.store.owned(who(req), query(req))));

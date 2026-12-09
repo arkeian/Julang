@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_mascot_companion_cd">Pintasan Julang AI. Ketuk dua kali untuk membuka asisten budaya, tahan untuk opsi tata letak dan bisukan.</string>
+    <string name="rw_mascot_snippet_close_cd">Tutup pesan singkat Julang</string>
+    <string name="rw_mascot_menu_title">Atur Pendamping Julang</string>
+    <string name="rw_mascot_menu_move_left">Pindahkan ke Sisi Kiri</string>
+    <string name="rw_mascot_menu_move_right">Pindahkan ke Sisi Kanan</string>
+    <string name="rw_mascot_menu_mute">Bisukan Tips Proaktif</string>
+    <string name="rw_mascot_menu_dismiss">Sembunyikan untuk Sesi Ini</string>
+    <string name="rw_mascot_menu_disable">Matikan Pendamping Julang</string>
+    <string name="rw_mascot_menu_open_ai">Buka Percakapan Julang AI</string>
+</resources>

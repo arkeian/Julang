@@ -43,6 +43,9 @@ public final class Nusantara3dLandmarksLayer {
     }
 
     public static void install(@NonNull Style style, boolean show3d) {
+        if (!style.isFullyLoaded()) {
+            return;
+        }
         String vis = show3d ? Property.VISIBLE : Property.NONE;
 
         // 1. OpenFreeMap 3D buildings across cities/towns at street zoom
@@ -85,7 +88,7 @@ public final class Nusantara3dLandmarksLayer {
     }
 
     public static void setVisible(@Nullable Style style, boolean show3d) {
-        if (style == null) {
+        if (style == null || !style.isFullyLoaded()) {
             return;
         }
         String vis = show3d ? Property.VISIBLE : Property.NONE;

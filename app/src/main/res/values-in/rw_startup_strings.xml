@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_startup_brand_title">Julang</string>
+    <string name="rw_startup_scene_cd">Pemandangan hutan Nusantara berwarna hijau dengan maskot Julang terbang di tempat</string>
+    <string name="rw_startup_status_loading">Menyiapkan Julang&#8230;</string>
+    <string name="rw_startup_action_continue_offline">Lanjut Mode Luring</string>
+</resources>

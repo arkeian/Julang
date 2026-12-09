@@ -40,7 +40,7 @@ public final class AiModels {
     }
 
     public enum ClaimClassification {
-        VERIFIED_METADATA("Data Katalog"),
+        VERIFIED_METADATA("Panduan Julang"),
         COMMUNITY_OPINION("Pengalaman Komunitas"),
         OUTDATED_REPORT("Laporan Lama (>14 hari)"),
         MODEL_INFERENCE("Ringkasan AI");

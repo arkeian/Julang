@@ -19,6 +19,7 @@ public class CompassSensor implements SensorEventListener {
     }
 
     private final SensorManager sensorManager;
+    private final Sensor rotationVector;
     private final Sensor accelerometer;
     private final Sensor magnetometer;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -29,6 +30,7 @@ public class CompassSensor implements SensorEventListener {
     private final float[] orientation = new float[3];
     private boolean hasGravity;
     private boolean hasMagnetic;
+    private boolean usingRotationVector;
     private boolean started;
 
     private int accuracy = SensorManager.SENSOR_STATUS_UNRELIABLE;
@@ -37,6 +39,8 @@ public class CompassSensor implements SensorEventListener {
 
     public CompassSensor(Context context) {
         sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+        rotationVector = sensorManager == null ? null
+                : sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         accelerometer = sensorManager == null ? null
                 : sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         magnetometer = sensorManager == null ? null
@@ -44,7 +48,7 @@ public class CompassSensor implements SensorEventListener {
     }
 
     public boolean isAvailable() {
-        return accelerometer != null && magnetometer != null;
+        return rotationVector != null || (accelerometer != null && magnetometer != null);
     }
 
     public void setListener(Listener listener) {
@@ -56,14 +60,21 @@ public class CompassSensor implements SensorEventListener {
             return;
         }
         started = true;
-        sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI,
-                main);
-        sensorManager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_UI,
-                main);
+        if (rotationVector != null) {
+            usingRotationVector = sensorManager.registerListener(
+                    this, rotationVector, SensorManager.SENSOR_DELAY_UI, main);
+        }
+        if (!usingRotationVector && accelerometer != null && magnetometer != null) {
+            sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI,
+                    main);
+            sensorManager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_UI,
+                    main);
+        }
     }
 
     public void stop() {
         started = false;
+        usingRotationVector = false;
         if (sensorManager != null) {
             sensorManager.unregisterListener(this);
         }
@@ -81,6 +92,18 @@ public class CompassSensor implements SensorEventListener {
 
     @Override
     public void onSensorChanged(SensorEvent event) {
+        if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+            SensorManager.getRotationMatrixFromVector(rotation, event.values);
+            SensorManager.getOrientation(rotation, orientation);
+            float raw = (float) ((Math.toDegrees(orientation[0]) + 360) % 360);
+            azimuth = smoothAngle(azimuth, raw, 0.24f);
+            if (listener != null) {
+                listener.onCompass(azimuth, accuracy,
+                        new float[]{gravity[0], gravity[1], gravity[2]},
+                        new float[]{magnetic[0], magnetic[1], magnetic[2]});
+            }
+            return;
+        }
         if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
             lowPass(event.values, gravity, hasGravity);
             hasGravity = true;
@@ -131,7 +154,9 @@ public class CompassSensor implements SensorEventListener {
     @Override
     public void onAccuracyChanged(Sensor sensor, int newAccuracy) {
         int type = sensor.getType();
-        if (type == Sensor.TYPE_ACCELEROMETER || type == Sensor.TYPE_MAGNETIC_FIELD) {
+        if (type == Sensor.TYPE_ROTATION_VECTOR
+                || type == Sensor.TYPE_ACCELEROMETER
+                || type == Sensor.TYPE_MAGNETIC_FIELD) {
             accuracy = newAccuracy;
         }
     }

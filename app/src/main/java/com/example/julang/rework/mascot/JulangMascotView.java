@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.View;
@@ -56,6 +57,9 @@ public class JulangMascotView extends View {
     private final Path morphFarPrimary = new Path();
     private final Path morphFarSecondary = new Path();
     private final Path morphFarCover = new Path();
+    private final Path propPath = new Path();
+    private final Path propPath2 = new Path();
+    private final RectF propRect = new RectF();
     private final float[] tempPts = new float[MascotRigModel.EXPECTED_MORPH_VERTEX_COUNT * 2];
 
     private MascotRigModel rigModel;
@@ -147,6 +151,14 @@ public class JulangMascotView extends View {
     public void setBaselineLoopState(@NonNull MascotAnimationState loopState) {
         long now = System.currentTimeMillis();
         stateMachine.setBaselineLoopState(loopState, now);
+        lastFrame = stateMachine.step(now);
+        updateTickerState();
+        invalidate();
+    }
+
+    public void triggerExpressiveState(@NonNull MascotAnimationState state) {
+        long now = System.currentTimeMillis();
+        stateMachine.triggerExpressiveState(state, now);
         lastFrame = stateMachine.step(now);
         updateTickerState();
         invalidate();
@@ -265,11 +277,12 @@ public class JulangMascotView extends View {
         }
         float vbW = rigModel.getViewBoxWidth();
         float vbH = rigModel.getViewBoxHeight();
-        float zoom = bustCrop ? 1.12f : 0.92f;
+        float zoom = bustCrop ? 1.32f : 0.92f;
         float scale = Math.min(targetWidth / vbW, targetHeight / vbH) * zoom;
-        float tx = (targetWidth - vbW * scale) * 0.5f - rigModel.getViewBoxMinX() * scale;
+        float bustOffsetX = bustCrop ? (mirrorRight ? -targetWidth * 0.08f : targetWidth * 0.08f) : 0f;
+        float tx = (targetWidth - vbW * scale) * 0.5f - rigModel.getViewBoxMinX() * scale + bustOffsetX;
         float ty = bustCrop
-                ? (targetHeight * 0.06f) - rigModel.getViewBoxMinY() * scale
+                ? (targetHeight * 0.14f) - rigModel.getViewBoxMinY() * scale
                 : (targetHeight - vbH * scale) * 0.5f - rigModel.getViewBoxMinY() * scale;
 
         rootMatrix.reset();
@@ -361,6 +374,10 @@ public class JulangMascotView extends View {
         drawPart(canvas, "casque_side_shade");
         drawPart(canvas, "eye_tip");
 
+        int sEyeZoom = canvas.save();
+        if (Math.abs(pose.eyeScale - 1.0f) > 0.01f) {
+            canvas.scale(pose.eyeScale, pose.eyeScale, 580f, 353f);
+        }
         drawPart(canvas, "eye_white");
         Path eyeClip = compiledClips.get("clip_eye_white");
         int sEye = canvas.save();
@@ -391,10 +408,22 @@ public class JulangMascotView extends View {
                 canvas.translate(pose.pupilOffsetX, pose.pupilOffsetY);
                 drawPart(canvas, "pupil");
                 drawPart(canvas, "catchlight");
+                if (pose.eyeScale > 1.08f) {
+                    fillPaint.setColor(0xFFFFFFFF);
+                    fillPaint.setAlpha(220);
+                    canvas.drawCircle(595f, 378f, 9f, fillPaint);
+                }
                 canvas.restoreToCount(sP);
                 break;
         }
         canvas.restoreToCount(sEye);
+        canvas.restoreToCount(sEyeZoom);
+
+        if (pose.propMode == MascotPose.PropMode.TEARDROPS) {
+            drawCryingTeardrops(canvas, pose.propPhase);
+        } else if (pose.propMode == MascotPose.PropMode.BINOCULARS) {
+            drawBinocularsProp(canvas, pose.propPhase);
+        }
 
         if (pose.browAlpha > 0.05f && pose.headRotationDeg >= 8f) {
             strokePartUnclipped(canvas, "brow_curious", 0xFFB87E2A, 9f);
@@ -413,6 +442,10 @@ public class JulangMascotView extends View {
             drawMorphWing(canvas, false,
                     pose.wingMode == MascotPose.WingMode.WAVE ? Math.max(0f, pose.wingMorphPhase) : pose.wingMorphPhase,
                     pose.wingMode);
+        }
+
+        if (pose.propMode == MascotPose.PropMode.PAPER_MAP) {
+            drawPaperMapProp(canvas, pose.propPhase);
         }
 
         canvas.restoreToCount(rootSave);
@@ -517,6 +550,107 @@ public class JulangMascotView extends View {
         linePaint.setColor(color);
         linePaint.setStrokeWidth(strokeWidth);
         canvas.drawPath(p, linePaint);
+    }
+
+    private void drawBinocularsProp(Canvas canvas, float scanPhase) {
+        int save = canvas.save();
+        canvas.rotate(scanPhase * 4.5f, 545f, 360f);
+        // Dark slate body extending forward from eye area
+        fillPaint.setColor(0xFF233242);
+        fillPaint.setAlpha(255);
+        propRect.set(418f, 326f, 565f, 392f);
+        canvas.drawRoundRect(propRect, 24f, 24f, fillPaint);
+
+        // Highlight bridge & upper barrel ridge
+        fillPaint.setColor(0xFF3E5873);
+        propRect.set(428f, 332f, 550f, 358f);
+        canvas.drawRoundRect(propRect, 14f, 14f, fillPaint);
+
+        // Gold lens collar
+        fillPaint.setColor(0xFFE5A93C);
+        propRect.set(404f, 322f, 444f, 396f);
+        canvas.drawRoundRect(propRect, 18f, 18f, fillPaint);
+
+        // Luminous sky-teal objective lens
+        fillPaint.setColor(0xFF6DD4EC);
+        canvas.drawCircle(420f, 359f, 22f, fillPaint);
+        fillPaint.setColor(0xFFFFFFFF);
+        fillPaint.setAlpha(185);
+        canvas.drawCircle(414f, 350f, 7f, fillPaint);
+        canvas.restoreToCount(save);
+    }
+
+    private void drawPaperMapProp(Canvas canvas, float tiltPhase) {
+        int save = canvas.save();
+        canvas.rotate(-12f + 4f * tiltPhase, 420f, 640f);
+        // Folded parchment three-panel silhouette
+        propPath.reset();
+        propPath.moveTo(310f, 578f);
+        propPath.lineTo(395f, 558f);
+        propPath.lineTo(468f, 586f);
+        propPath.lineTo(548f, 566f);
+        propPath.lineTo(532f, 718f);
+        propPath.lineTo(454f, 738f);
+        propPath.lineTo(382f, 708f);
+        propPath.lineTo(298f, 728f);
+        propPath.close();
+
+        fillPaint.setColor(0xFFFAF4E2);
+        fillPaint.setAlpha(255);
+        canvas.drawPath(propPath, fillPaint);
+
+        linePaint.setColor(0xFFD6CBB0);
+        linePaint.setStrokeWidth(7f);
+        canvas.drawPath(propPath, linePaint);
+        canvas.drawLine(395f, 558f, 382f, 708f, linePaint);
+        canvas.drawLine(468f, 586f, 454f, 738f, linePaint);
+
+        // Emerald trail & crimson destination X
+        propPath2.reset();
+        propPath2.moveTo(334f, 672f);
+        propPath2.quadTo(396f, 622f, 434f, 658f);
+        propPath2.quadTo(476f, 686f, 502f, 626f);
+        linePaint.setColor(0xFF009353);
+        linePaint.setStrokeWidth(9f);
+        canvas.drawPath(propPath2, linePaint);
+
+        linePaint.setColor(0xFFC02A34);
+        linePaint.setStrokeWidth(9f);
+        canvas.drawLine(490f, 612f, 514f, 636f, linePaint);
+        canvas.drawLine(514f, 612f, 490f, 636f, linePaint);
+        canvas.restoreToCount(save);
+    }
+
+    private void drawCryingTeardrops(Canvas canvas, float cycle) {
+        float drop1 = (cycle % 1.0f);
+        float drop2 = ((cycle + 0.45f) % 1.0f);
+
+        // Pooled tear rim on lower lid
+        fillPaint.setColor(0xFF67C3F3);
+        fillPaint.setAlpha(220);
+        propRect.set(538f, 404f, 622f, 432f);
+        canvas.drawRoundRect(propRect, 14f, 14f, fillPaint);
+
+        // Falling teardrop 1
+        drawSingleDrop(canvas, 554f, 430f + drop1 * 125f, 1f - drop1 * 0.45f);
+        // Falling teardrop 2
+        drawSingleDrop(canvas, 608f, 426f + drop2 * 115f, 1f - drop2 * 0.45f);
+    }
+
+    private void drawSingleDrop(Canvas canvas, float cx, float topY, float alphaFrac) {
+        propPath.reset();
+        propPath.moveTo(cx, topY - 14f);
+        propPath.quadTo(cx + 16f, topY + 8f, cx, topY + 22f);
+        propPath.quadTo(cx - 16f, topY + 8f, cx, topY - 14f);
+        propPath.close();
+
+        fillPaint.setColor(0xFF56B7F0);
+        fillPaint.setAlpha(Math.max(40, Math.round(235f * alphaFrac)));
+        canvas.drawPath(propPath, fillPaint);
+
+        fillPaint.setColor(0xFFFFFFFF);
+        fillPaint.setAlpha(Math.max(30, Math.round(180f * alphaFrac)));
+        canvas.drawCircle(cx - 3f, topY + 6f, 4f, fillPaint);
     }
 
     private float systemAnimatorScale() {

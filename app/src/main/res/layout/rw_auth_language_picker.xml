@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_lang_picker_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rw_design_canvas"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/rw_design_space_lg"
+            android:paddingTop="@dimen/rw_design_space_md"
+            android:paddingBottom="@dimen/rw_design_space_sm">
+
+            <ImageView
+                android:id="@+id/rw_lang_picker_wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginTop="4dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/rw_design_wordmark" />
+
+            <com.example.julang.rework.mascot.JulangMascotView
+                android:id="@+id/rw_lang_picker_mascot"
+                android:layout_width="92dp"
+                android:layout_height="92dp"
+                android:layout_marginTop="8dp"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/rw_lang_picker_title_tv"
+                style="@style/RwDesign_TextDisplay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/quicksand_bold"
+                android:gravity="center"
+                android:text="@string/rw_lang_picker_title" />
+
+            <TextView
+                android:id="@+id/rw_lang_picker_subtitle_tv"
+                style="@style/RwDesign_TextBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/rw_lang_picker_subtitle" />
+
+            <LinearLayout
+                android:id="@+id/rw_lang_picker_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/rw_design_space_lg"
+        android:paddingTop="8dp"
+        android:paddingBottom="@dimen/rw_design_space_md">
+
+        <com.example.julang.rework.design.JulangTactileButton
+            android:id="@+id/rw_lang_picker_continue_btn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </FrameLayout>
+</LinearLayout>

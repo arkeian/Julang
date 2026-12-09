@@ -171,11 +171,22 @@ final class CommunityViews {
     }
 
     EditText input(LinearLayout parent, int label, int max, boolean multiline) {
+        EditText field = new EditText(context);
+        configureInput(parent, field, label, max, multiline);
+        return field;
+    }
+
+    RichContentEditText richInput(LinearLayout parent, int label, int max) {
+        RichContentEditText field = new RichContentEditText(context);
+        configureInput(parent, field, label, max, true);
+        return field;
+    }
+
+    private void configureInput(LinearLayout parent, EditText field, int label, int max, boolean multiline) {
         TextView l = text(label, 14, true);
         l.setPadding(0, dp(8), 0, dp(4));
         parent.addView(l);
 
-        EditText field = new EditText(context);
         field.setTextColor(tokens.ink);
         field.setHintTextColor(tokens.inkMuted);
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15 * fontScale());
@@ -200,7 +211,6 @@ final class CommunityViews {
         bg.addState(new int[]{}, outline(tokens.outline, Math.max(1, tokens.outlineStrokeDp)));
         field.setBackground(bg);
         parent.addView(field, new LinearLayout.LayoutParams(-1, -2));
-        return field;
     }
 
     private GradientDrawable outline(int color, int width) {

@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment;
 import com.example.julang.R;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PreferencesContract;
+import com.example.julang.rework.design.JulangSubpageHeader;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
@@ -124,20 +125,22 @@ public final class LandmarkViewerFragment extends Fragment {
         noteBodyTv.setTextColor(tokens.inkMuted);
 
         GradientDrawable badgeBg = new GradientDrawable();
-        badgeBg.setColor(tokens.primaryContainer);
+        badgeBg.setColor(tokens.surfaceElevated);
         badgeBg.setCornerRadius(dp(99));
+        badgeBg.setStroke(dp(1), tokens.outline);
         badgeTv.setBackground(badgeBg);
-        badgeTv.setTextColor(tokens.primary);
+        badgeTv.setTextColor(tokens.inkMuted);
 
         panoramaView.setThemeColors(tokens.primary, tokens.warning);
         panoramaView.setHotspotListener(this::selectHotspot);
 
-        LinearLayout topBar = root.findViewById(R.id.rw_landmarks_topbar);
+        JulangSubpageHeader header = root.findViewById(R.id.rw_landmarks_header);
         if (getParentFragmentManager().getBackStackEntryCount() > 0) {
-            topBar.addView(buildChip(getString(R.string.rw_landmarks_back), false,
-                    () -> getParentFragmentManager().popBackStack()));
+            header.setTitle(getString(R.string.rw_map_action_3d));
+            header.applyTokens(tokens, 1.0f);
+            header.setOnBackClickListener(v -> getParentFragmentManager().popBackStack());
         } else {
-            topBar.setVisibility(View.GONE);
+            header.setVisibility(View.GONE);
         }
 
         LinearLayout controlsRow = root.findViewById(R.id.rw_landmarks_controls_row);

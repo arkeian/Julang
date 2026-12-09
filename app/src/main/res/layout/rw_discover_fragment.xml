@@ -20,6 +20,15 @@
             android:paddingTop="12dp"
             android:paddingBottom="28dp">
 
+            <ImageView
+                android:id="@+id/rw_discover_wordmark"
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:layout_marginBottom="6dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/rw_design_wordmark" />
+
             <TextView
                 android:id="@+id/rw_discover_title"
                 style="@style/RwDesign_TextDisplay"
@@ -127,6 +136,14 @@
                     android:textColorHint="@color/rw_design_ink_muted"
                     android:textSize="15sp"
                     tools:ignore="LabelFor,UnusedAttribute" />
+
+                <ImageButton
+                    android:id="@+id/rw_discover_search_mic_btn"
+                    android:layout_width="@dimen/rw_design_touch_target_min"
+                    android:layout_height="@dimen/rw_design_touch_target_min"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/rw_design_voice_search"
+                    android:src="@drawable/rw_design_ic_mic" />
             </LinearLayout>
 
             <!-- Segmented Browse / Saved Mode Row -->
@@ -166,6 +183,18 @@
                 android:layout_marginBottom="8dp"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="@color/rw_design_ink" />
+
+            <LinearLayout
+                android:id="@+id/rw_discover_skeleton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <include layout="@layout/rw_skeleton_discover_card" />
+
+                <include layout="@layout/rw_skeleton_discover_card" />
+            </LinearLayout>
 
             <!-- Empty state card with live Julang hornbill mascot -->
             <LinearLayout

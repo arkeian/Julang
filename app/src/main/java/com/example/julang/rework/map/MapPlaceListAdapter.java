@@ -113,7 +113,9 @@ public final class MapPlaceListAdapter extends RecyclerView.Adapter<MapPlaceList
         if (showingManeuvers) {
             RouteRef.Maneuver mv = maneuvers.get(position);
             holder.icon.setImageResource(R.drawable.rw_design_ic_navigation);
-            holder.title.setText(mv.instructionText);
+            String cleanInstruction = mv.instructionText == null ? "" : mv.instructionText
+                    .replaceFirst("\\s*\\(\\d+(?:[.,]\\d+)?\\s*(?:m|km)\\)\\s*$", "");
+            holder.title.setText(cleanInstruction);
             holder.subtitle.setText(mv.roadName.isEmpty() ? "Langkah navigasi" : mv.roadName);
             holder.distance.setText(MapGeoMath.formatDistanceIndonesian(mv.distanceMeters));
             holder.root.setOnClickListener(null);
