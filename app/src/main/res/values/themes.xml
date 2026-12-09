@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Julang" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">@font/quicksand</item>
-        <item name="fontFamily">@font/quicksand</item>
+    <style name="Theme.Julang" parent="RwDesign_Theme">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -55,38 +55,38 @@
     </style>
 
     <style name="TextAppearance.Julang.Display" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">@font/quicksand_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Julang.Title" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">@font/quicksand_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Julang.Section" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="TextAppearance.Julang.Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
 
     <style name="TextAppearance.Julang.Caption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/text_muted</item>
     </style>
 
     <style name="Widget.Julang.PrimaryButton" parent="Widget.Material3.Button">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Widget.Julang.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">18dp</item>
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="Widget.Julang.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
@@ -94,4 +94,3 @@
         <item name="tint">@color/primary</item>
     </style>
 </resources>
-

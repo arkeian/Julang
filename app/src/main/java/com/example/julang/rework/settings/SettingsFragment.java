@@ -39,6 +39,10 @@ public class SettingsFragment extends Fragment implements
         PreferencesContract.PreferenceObserver,
         SettingsAdapter.Listener {
 
+    public interface SettingsHost {
+        void configureSettingsAdapters(SettingsAdapterRegistry registry);
+    }
+
     private JulangPreferencesStore store;
     private final SettingsAdapterRegistry adapters = new SettingsAdapterRegistry();
     private SettingsAdapter adapter;
@@ -63,7 +67,14 @@ public class SettingsFragment extends Fragment implements
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        store = JulangPreferencesStore.create(requireContext(), "guest_local");
+        if (getActivity() instanceof com.example.julang.rework.auth.AuthSessionManager.Host) {
+            store = ((com.example.julang.rework.auth.AuthSessionManager.Host) getActivity()).preferencesStore();
+        } else {
+            store = JulangPreferencesStore.create(requireContext(), "guest_local");
+        }
+        if (getActivity() instanceof SettingsHost) {
+            ((SettingsHost) getActivity()).configureSettingsAdapters(adapters);
+        }
 
         rootView = view.findViewById(R.id.rw_settings_root);
         titleView = view.findViewById(R.id.rw_settings_title_tv);
@@ -142,7 +153,12 @@ public class SettingsFragment extends Fragment implements
         searchClearBtn.setColorFilter(tokens.inkMuted);
 
         String permSummary = SystemDiagnosticsAdapter.permissionStatusSummary(requireContext());
-        List<SettingsCatalog.Item> items = SettingsCatalog.build(snapshot, adapters, permSummary);
+        com.example.julang.rework.notifications.NotificationPreferences notifPrefs = null;
+        if (requireContext().getApplicationContext() instanceof com.example.julang.JulangApplication) {
+            notifPrefs = ((com.example.julang.JulangApplication) requireContext().getApplicationContext())
+                    .getNotificationManager().preferences();
+        }
+        List<SettingsCatalog.Item> items = SettingsCatalog.build(snapshot, adapters, permSummary, notifPrefs);
         List<SettingsSearchFilter.Row> rows = SettingsSearchFilter.filterToRows(items, currentQuery);
 
         adapter.submit(rows, tokens, profile);
@@ -197,6 +213,19 @@ public class SettingsFragment extends Fragment implements
                 break;
             case "remote_ai_consent":
                 store.setRemoteAiConsent(newValue);
+                break;
+            case "notif_weather":
+            case "notif_community":
+            case "notif_general":
+                if (requireContext().getApplicationContext() instanceof com.example.julang.JulangApplication) {
+                    com.example.julang.rework.notifications.NotificationPreferences np =
+                            ((com.example.julang.JulangApplication) requireContext().getApplicationContext())
+                                    .getNotificationManager().preferences();
+                    if ("notif_weather".equals(item.id)) np.setWeatherAlertsEnabled(newValue);
+                    else if ("notif_community".equals(item.id)) np.setCommunityRepliesEnabled(newValue);
+                    else np.setGeneralTipsEnabled(newValue);
+                    render(store.snapshot());
+                }
                 break;
             default:
                 break;
@@ -261,6 +290,22 @@ public class SettingsFragment extends Fragment implements
                         .setPositiveButton(R.string.rw_settings_ok, null)
                         .show();
                 break;
+            case "account_session":
+                invokeSlot(SettingsAdapterRegistry.AdapterSlot.ACCOUNT_SESSION);
+                break;
+            case "weather_provider":
+                invokeSlot(SettingsAdapterRegistry.AdapterSlot.WEATHER_PROVIDER);
+                break;
+            case "offline_packs":
+                invokeSlot(SettingsAdapterRegistry.AdapterSlot.OFFLINE_PACKS);
+                break;
+            case "local_ai_packs":
+                invokeSlot(SettingsAdapterRegistry.AdapterSlot.LOCAL_AI_MODELS);
+                break;
+            case "notif_test":
+                invokeSlot(SettingsAdapterRegistry.AdapterSlot.NOTIFICATIONS);
+                render(store.snapshot());
+                break;
             case "reset_defaults":
                 new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.rw_settings_reset_title)
@@ -271,6 +316,13 @@ public class SettingsFragment extends Fragment implements
                 break;
             default:
                 break;
+        }
+    }
+
+    private void invokeSlot(SettingsAdapterRegistry.AdapterSlot slot) {
+        SettingsAdapterRegistry.SettingsActionAdapter adapter = adapters.get(slot);
+        if (adapter != null && adapter.isActionable()) {
+            adapter.invoke();
         }
     }
 

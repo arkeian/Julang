@@ -55,7 +55,7 @@
                     style="@style/RwDesign_TextCaption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/quicksand_medium"
+                    android:fontFamily="sans-serif"
                     android:text="@string/rw_landmarks_mode_note"
                     android:textColor="@color/rw_design_ink_muted" />
             </LinearLayout>
@@ -68,7 +68,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:paddingHorizontal="12dp"
             android:paddingVertical="4dp"
             android:text="@string/rw_landmarks_reconstruction_badge" />
@@ -95,7 +95,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:accessibilityLiveRegion="polite"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/rw_design_ink" />
 
         <!-- Non-gesture accessible controls (Previous, Next, Zoom) ([3D014]) -->
@@ -122,7 +122,7 @@
                 style="@style/RwDesign_TextHeading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/quicksand_bold"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/rw_design_ink" />
 
             <TextView
@@ -131,7 +131,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/quicksand_medium"
+                android:fontFamily="sans-serif"
                 android:text="@string/rw_landmarks_hotspot_select"
                 android:textColor="@color/rw_design_ink_muted" />
         </LinearLayout>
@@ -142,7 +142,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="6dp"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/rw_landmarks_hotspots_heading"
             android:textColor="@color/rw_design_ink" />
 

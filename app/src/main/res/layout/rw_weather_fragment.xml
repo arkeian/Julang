@@ -19,6 +19,15 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageButton
+                android:id="@+id/rw_weather_back_btn"
+                android:layout_width="@dimen/rw_design_touch_target_min"
+                android:layout_height="@dimen/rw_design_touch_target_min"
+                android:layout_marginEnd="@dimen/rw_design_space_sm"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/rw_weather_back_cd"
+                android:src="@drawable/rw_design_ic_arrow_back" />
+
             <LinearLayout
                 android:id="@+id/rw_weather_header_text_col"
                 android:layout_width="0dp"

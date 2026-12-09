@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/rw_reviews_heading"
             android:textColor="@color/rw_design_ink" />
 
@@ -35,7 +35,7 @@
         style="@style/RwDesign_TextBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/quicksand_bold"
+        android:fontFamily="sans-serif-medium"
         android:textColor="@color/rw_design_primary" />
 
     <TextView
@@ -45,7 +45,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
         android:accessibilityLiveRegion="polite"
-        android:fontFamily="@font/quicksand_medium"
+        android:fontFamily="sans-serif"
         android:textColor="@color/rw_design_ink_muted" />
 
     <!-- Tactile Review Composer Card -->
@@ -63,7 +63,7 @@
             style="@style/RwDesign_TextHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/rw_reviews_own_heading"
             android:textColor="@color/rw_design_ink" />
 
@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="6dp"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:text="@string/rw_reviews_rating_prompt"
             android:textColor="@color/rw_design_ink_muted" />
 

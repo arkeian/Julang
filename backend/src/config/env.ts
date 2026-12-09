@@ -15,6 +15,11 @@ export interface AppConfig {
   rateLimitMaxIp: number;
   rateLimitMaxAccount: number;
   trustProxyHops: number;
+  geminiApiKey: string | null;
+  geminiModel: string;
+  llmBaseUrl: string | null;
+  llmApiKey: string | null;
+  llmModel: string;
 }
 
 const PLACEHOLDER_PATTERNS = [
@@ -177,6 +182,11 @@ export function loadConfig(
   const trustProxyHops = parsePositiveInt(env, "TRUST_PROXY_HOPS", 0, 0, 5);
 
   const googleClientId = env.GOOGLE_CLIENT_ID?.trim() || null;
+  const geminiApiKey = env.GEMINI_API_KEY?.trim() || null;
+  const geminiModel = env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const llmBaseUrl = env.LLM_BASE_URL?.trim()?.replace(/\/+$/, "") || null;
+  const llmApiKey = env.LLM_API_KEY?.trim() || null;
+  const llmModel = env.LLM_MODEL?.trim() || "gpt-4o-mini";
 
   return Object.freeze({
     port,
@@ -193,5 +203,10 @@ export function loadConfig(
     rateLimitMaxIp,
     rateLimitMaxAccount,
     trustProxyHops,
+    geminiApiKey,
+    geminiModel,
+    llmBaseUrl,
+    llmApiKey,
+    llmModel,
   });
 }

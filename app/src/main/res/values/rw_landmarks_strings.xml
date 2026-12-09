@@ -2,7 +2,7 @@
 <resources>
     <string name="rw_landmarks_back">Kembali</string>
     <string name="rw_landmarks_mode_note">Mode Lanskap 3D · Terpisah dari peta 2D</string>
-    <string name="rw_landmarks_reconstruction_badge">Rekonstruksi Ilustratif · Bukan Foto Asli</string>
+    <string name="rw_landmarks_reconstruction_badge">Model 3D Situs Budaya</string>
     <string name="rw_landmarks_prev_view">Sudut sebelumnya</string>
     <string name="rw_landmarks_next_view">Sudut berikutnya</string>
     <string name="rw_landmarks_zoom_toggle">Perbesar sudut pandang</string>

@@ -1,9 +1,11 @@
 package com.example.julang.rework.discover;
 
+import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -13,7 +15,10 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
+import com.example.julang.data.CulturePlace;
+import com.example.julang.data.CultureRepository;
 import com.example.julang.rework.core.contracts.PlaceRef;
 import com.example.julang.rework.places.CanonicalPlaceRepository;
 
@@ -107,12 +112,13 @@ public final class DiscoverPlaceAdapter extends ListAdapter<DiscoverPlaceAdapter
         private final TextView region;
         private final TextView title;
         private final TextView excerpt;
-        private final TextView saveChip;
+        private final ImageButton saveChip;
         private final ImageView chevron;
 
         PlaceViewHolder(@NonNull View itemView) {
             super(itemView);
             thumb = itemView.findViewById(R.id.rw_discover_card_thumb);
+            thumb.setClipToOutline(true);
             badge = itemView.findViewById(R.id.rw_discover_card_badge);
             region = itemView.findViewById(R.id.rw_discover_card_region);
             title = itemView.findViewById(R.id.rw_discover_card_title);
@@ -133,11 +139,11 @@ public final class DiscoverPlaceAdapter extends ListAdapter<DiscoverPlaceAdapter
             itemView.setOnClickListener(v -> listener.onPlaceSelected(p));
             ui.applyTactilePress(itemView);
 
-            thumb.setImageResource(thumbnailForCategory(p.getCategory()));
+            thumb.setImageResource(realPhotoResForPlace(itemView.getContext(), p));
 
             GradientDrawable badgeBg = new GradientDrawable();
             badgeBg.setColor(ui.tokens.primaryContainer);
-            badgeBg.setCornerRadius(ui.dp(99));
+            badgeBg.setCornerRadius(ui.dp(8));
             badge.setBackground(badgeBg);
             badge.setTextColor(ui.tokens.primary);
             badge.setText(listener.localizeCategory(p.getCategory()));
@@ -157,12 +163,10 @@ public final class DiscoverPlaceAdapter extends ListAdapter<DiscoverPlaceAdapter
                 excerpt.setVisibility(View.GONE);
             }
 
-            GradientDrawable chipBg = new GradientDrawable();
-            chipBg.setCornerRadius(ui.dp(99));
-            chipBg.setColor(isSaved ? ui.tokens.primary : ui.tokens.primaryContainer);
-            saveChip.setBackground(chipBg);
-            saveChip.setTextColor(isSaved ? ui.tokens.onPrimary : ui.tokens.primary);
-            saveChip.setText(ui.s(isSaved ? R.string.rw_discover_saved_tab : R.string.rw_discover_saved_add));
+            saveChip.setImageResource(isSaved
+                    ? R.drawable.rw_design_ic_bookmark_filled
+                    : R.drawable.rw_design_ic_bookmark_outline);
+            saveChip.setColorFilter(isSaved ? ui.tokens.primary : ui.tokens.inkMuted);
             saveChip.setContentDescription(ui.s(
                     isSaved ? R.string.rw_discover_saved_remove_named : R.string.rw_discover_saved_add_named,
                     p.getDisplayName()));
@@ -175,10 +179,19 @@ public final class DiscoverPlaceAdapter extends ListAdapter<DiscoverPlaceAdapter
             }
         }
 
-        private static int thumbnailForCategory(String category) {
-            if ("Candi".equals(category)) return R.drawable.rw_discover_thumb_candi;
-            if ("Museum".equals(category)) return R.drawable.rw_discover_thumb_museum;
-            return R.drawable.rw_discover_thumb_heritage;
+        private static int realPhotoResForPlace(Context ctx, PlaceRef place) {
+            CultureRepository repo = ctx.getApplicationContext() instanceof JulangApplication
+                    ? ((JulangApplication) ctx.getApplicationContext()).getCultureRepository()
+                    : new CultureRepository(ctx.getApplicationContext());
+            CulturePlace legacy = repo.byId(place.getPlaceId());
+            if (legacy != null && legacy.imageName != null && !legacy.imageName.trim().isEmpty()) {
+                int id = ctx.getResources().getIdentifier(
+                        legacy.imageName.trim(), "drawable", ctx.getPackageName());
+                if (id != 0) return id;
+            }
+            if ("Candi".equals(place.getCategory())) return R.drawable.photo_borobudur;
+            if ("Masjid".equals(place.getCategory())) return R.drawable.photo_istiqlal;
+            return R.drawable.photo_keraton;
         }
     }
 }

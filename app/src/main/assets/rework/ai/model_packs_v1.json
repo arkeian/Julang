@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "models": [
+    {
+      "packId": "julang_qwen25_15b_int4",
+      "assetId": "asset_ai_qwen25_15b_int4_v1",
+      "title": "Qwen 2.5 1.5B Instruct (Q4_K_M · Evaluasi Opsional)",
+      "runtime": "llama.cpp (Android arm64-v8a / JNI candidate)",
+      "quantization": "Q4_K_M (INT4)",
+      "minRamMb": 4096,
+      "version": "1.0.0",
+      "minAppVersionCode": 1,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byteSize": 986000000,
+      "license": "Apache-2.0 (evaluated candidate; pack binary not hosted in repository)",
+      "downloadPath": "/api/v1/assets/packs/julang_qwen25_15b_int4/download",
+      "fileName": "julang_qwen25_15b_int4.pack.zip",
+      "updatedAtEpochMs": 1765238400000,
+      "capabilities": ["arm64-v8a", "int4", "indonesian_summary"]
+    },
+    {
+      "packId": "julang_gemma_2b_int4",
+      "assetId": "asset_ai_gemma_2b_int4_v1",
+      "title": "Gemma 2B IT (INT4 · MediaPipe/llama.cpp Candidate)",
+      "runtime": "MediaPipe LLM Inference / llama.cpp candidate",
+      "quantization": "INT4",
+      "minRamMb": 6144,
+      "version": "1.0.0",
+      "minAppVersionCode": 1,
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "byteSize": 1450000000,
+      "license": "Gemma Terms of Use (gate check required before bundle distribution)",
+      "downloadPath": "/api/v1/assets/packs/julang_gemma_2b_int4/download",
+      "fileName": "julang_gemma_2b_int4.pack.zip",
+      "updatedAtEpochMs": 1765238400000,
+      "capabilities": ["arm64-v8a", "int4", "gpu_optional"]
+    }
+  ]
+}

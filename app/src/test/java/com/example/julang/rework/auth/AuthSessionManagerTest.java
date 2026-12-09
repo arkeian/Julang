@@ -96,6 +96,13 @@ public class AuthSessionManagerTest {
             } catch (IOException ignored) {
             }
         }
+        if (serverThread != null && serverThread != Thread.currentThread()) {
+            try {
+                serverThread.join(1000);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     private void handleConnection(Socket client) throws IOException {

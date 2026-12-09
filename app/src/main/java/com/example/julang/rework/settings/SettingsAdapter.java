@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.julang.R;
@@ -85,6 +86,7 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             hh.title.setText(row.category.titleIndonesian);
             hh.title.setTextColor(tokens.ink);
             hh.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * profile.fontScaleMultiplier);
+            TextViewCompat.setLineHeight(hh.title, Math.round(hh.title.getTextSize() * 1.32f));
         } else {
             ((ItemHolder) holder).bind(row.item, tokens, profile, listener);
         }
@@ -162,17 +164,20 @@ public final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.Vie
             title.setTextColor(item.supportedNow ? tokens.ink : tokens.inkMuted);
             title.setTypeface(null, Typeface.BOLD);
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f * profile.fontScaleMultiplier);
+            TextViewCompat.setLineHeight(title, Math.round(title.getTextSize() * 1.32f));
 
             subtitle.setText(item.subtitle);
             subtitle.setTextColor(tokens.inkMuted);
             subtitle.setTypeface(null, profile.boldText ? Typeface.BOLD : Typeface.NORMAL);
             subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f * profile.fontScaleMultiplier);
+            TextViewCompat.setLineHeight(subtitle, Math.round(subtitle.getTextSize() * 1.32f));
 
             if (item.statusBadge != null && !item.statusBadge.isEmpty()) {
                 status.setVisibility(View.VISIBLE);
                 status.setText(item.statusBadge);
                 status.setTextColor(item.supportedNow ? tokens.primary : tokens.warning);
                 status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f * profile.fontScaleMultiplier);
+                TextViewCompat.setLineHeight(status, Math.round(status.getTextSize() * 1.32f));
             } else {
                 status.setVisibility(View.GONE);
             }

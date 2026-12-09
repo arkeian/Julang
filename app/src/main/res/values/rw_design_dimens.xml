@@ -5,15 +5,17 @@
     <dimen name="rw_design_space_md">12dp</dimen>
     <dimen name="rw_design_space_lg">16dp</dimen>
     <dimen name="rw_design_space_xl">24dp</dimen>
+    <dimen name="rw_design_space_xxl">32dp</dimen>
 
-    <dimen name="rw_design_radius_sm">10dp</dimen>
-    <dimen name="rw_design_radius_md">14dp</dimen>
-    <dimen name="rw_design_radius_lg">20dp</dimen>
+    <!-- Concentric radius system: card 16dp, control/input 12dp, compact chip 8dp -->
+    <dimen name="rw_design_radius_sm">8dp</dimen>
+    <dimen name="rw_design_radius_md">12dp</dimen>
+    <dimen name="rw_design_radius_lg">16dp</dimen>
     <dimen name="rw_design_radius_pill">999dp</dimen>
 
     <dimen name="rw_design_stroke_normal">1dp</dimen>
     <dimen name="rw_design_stroke_hc">2dp</dimen>
-    <dimen name="rw_design_tactile_lip">3dp</dimen>
+    <dimen name="rw_design_tactile_lip">2dp</dimen>
 
     <dimen name="rw_design_touch_target_min">48dp</dimen>
     <dimen name="rw_design_touch_target_large">56dp</dimen>

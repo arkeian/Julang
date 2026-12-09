@@ -9,6 +9,7 @@ import android.os.StatFs;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -22,6 +23,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
 import com.example.julang.rework.core.contracts.PreferencesContract;
 import com.example.julang.rework.design.JulangThemeResolver;
@@ -43,23 +45,39 @@ import java.util.concurrent.Executors;
  * Enforces explicit download consent, Wi-Fi preference, SHA-256 verification, and delete reclamation.
  */
 public final class AssetPacksFragment extends Fragment implements AssetPackAdapter.Listener {
+    public interface Host {
+        String assetPacksBaseUrl();
+    }
+
     private static final String PACK_CATALOG_ASSET = "rework/landmarks/pack_catalog_v1.json";
 
     private final ExecutorService downloadExecutor = Executors.newSingleThreadExecutor();
     private JulangTokens tokens;
+    private JulangPreferencesStore prefsStore;
     private AssetPackDownloadManager manager;
     private AssetPackAdapter adapter;
     private final List<AssetPackManifest> manifests = new ArrayList<>();
     private SwitchCompat wifiSwitch;
     private TextView emptyTv;
     private AlertDialog activeDialog;
-    private String baseEndpoint = "http://10.0.2.2:3000";
+    private String baseEndpoint = "http://127.0.0.1:8080";
+
+    public void setBaseEndpoint(String endpoint) {
+        if (endpoint != null && !endpoint.trim().isEmpty()) {
+            this.baseEndpoint = endpoint.trim();
+        }
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
-        PreferencesContract.PreferencesSnapshot snap =
-                JulangPreferencesStore.create(requireContext(), "guest_local").snapshot();
+        if (getActivity() instanceof Host) {
+            setBaseEndpoint(((Host) getActivity()).assetPacksBaseUrl());
+        }
+        prefsStore = requireContext().getApplicationContext() instanceof JulangApplication
+                ? ((JulangApplication) requireContext().getApplicationContext()).getPreferencesStore()
+                : JulangPreferencesStore.create(requireContext(), "guest_local");
+        PreferencesContract.PreferencesSnapshot snap = prefsStore.snapshot();
         tokens = JulangThemeResolver.resolve(requireContext(), snap);
 
         View root = inflater.inflate(R.layout.rw_downloads_fragment, container, false);
@@ -71,10 +89,22 @@ public final class AssetPacksFragment extends Fragment implements AssetPackAdapt
             return insets;
         });
 
+        ImageButton backBtn = root.findViewById(R.id.rw_downloads_back_btn);
+        backBtn.setColorFilter(tokens.ink);
+        backBtn.setOnClickListener(v -> {
+            if (isAdded()) getParentFragmentManager().popBackStack();
+        });
+
         ((TextView) root.findViewById(R.id.rw_downloads_title_tv)).setTextColor(tokens.ink);
         ((TextView) root.findViewById(R.id.rw_downloads_intro_tv)).setTextColor(tokens.inkMuted);
         wifiSwitch = root.findViewById(R.id.rw_downloads_wifi_switch);
         wifiSwitch.setTextColor(tokens.ink);
+        wifiSwitch.setChecked(snap.wifiOnlyDownloads);
+        wifiSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            if (prefsStore != null && prefsStore.snapshot().wifiOnlyDownloads != checked) {
+                prefsStore.setWifiOnlyDownloads(checked);
+            }
+        });
         emptyTv = root.findViewById(R.id.rw_downloads_empty_tv);
 
         File packsRoot = new File(requireContext().getNoBackupFilesDir(), "rw_packs");

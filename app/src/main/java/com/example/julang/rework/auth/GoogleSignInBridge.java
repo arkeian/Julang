@@ -77,13 +77,13 @@ public final class GoogleSignInBridge {
         DataProvenance.ReleaseSafetyGuard.assertAllowed(provenance, releaseBuild);
         if (!client.isConfigured()) {
             return AppResult.error(
-                    "Masuk dengan Google belum aktif. Konfigurasi ID Klien OAuth oleh pemilik proyek diperlukan.",
+                    "Masuk dengan Google belum tersedia saat ini. Silakan masuk dengan email.",
                     "google_oauth_unconfigured_dec05",
                     false);
         }
         if (request == null || request.serverClientId.isEmpty()) {
             return AppResult.error(
-                    "Konfigurasi OAuth Client ID belum tersedia.",
+                    "Layanan masuk Google sedang dalam persiapan.",
                     "missing_server_client_id",
                     false);
         }

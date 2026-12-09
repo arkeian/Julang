@@ -11,17 +11,15 @@
     android:orientation="horizontal"
     android:padding="14dp">
 
-    <!-- Nusantara illustrated category thumbnail -->
     <ImageView
         android:id="@+id/rw_discover_card_thumb"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="68dp"
+        android:layout_height="68dp"
         android:layout_marginEnd="12dp"
         android:background="@drawable/rw_discover_search_bg"
         android:importantForAccessibility="no"
-        android:padding="2dp"
         android:scaleType="centerCrop"
-        android:src="@drawable/rw_discover_thumb_candi" />
+        android:src="@drawable/photo_borobudur" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -41,7 +39,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:fontFamily="@font/quicksand_bold"
+                android:fontFamily="sans-serif-medium"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="3dp" />
 
@@ -52,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="@font/quicksand_medium"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:textColor="@color/rw_design_ink_muted" />
         </LinearLayout>
@@ -63,7 +61,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/rw_design_ink" />
 
         <TextView
@@ -73,25 +71,18 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:maxLines="2"
             android:textColor="@color/rw_design_ink_muted" />
     </LinearLayout>
 
-    <TextView
+    <ImageButton
         android:id="@+id/rw_discover_card_save_chip"
-        style="@style/RwDesign_TextCaption"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:fontFamily="@font/quicksand_bold"
-        android:gravity="center"
-        android:minHeight="@dimen/rw_design_touch_target_min"
-        android:minWidth="@dimen/rw_design_touch_target_min"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="6dp" />
+        android:layout_width="@dimen/rw_design_touch_target_min"
+        android:layout_height="@dimen/rw_design_touch_target_min"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/rw_design_ic_bookmark_outline" />
 
     <ImageView
         android:id="@+id/rw_discover_card_chevron"

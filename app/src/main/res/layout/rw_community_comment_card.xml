@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:visibility="gone" />
 
         <TextView
@@ -55,7 +55,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_marginEnd="8dp"
-                android:fontFamily="@font/quicksand_bold"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:importantForAccessibility="no" />
 
@@ -65,7 +65,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/quicksand_medium" />
+                android:fontFamily="sans-serif" />
         </LinearLayout>
 
         <TextView
@@ -73,7 +73,7 @@
             style="@style/RwDesign_TextBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:textIsSelectable="true" />
 
         <LinearLayout
@@ -89,7 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:text="@string/rw_community_attachments"
             android:visibility="gone" />
 

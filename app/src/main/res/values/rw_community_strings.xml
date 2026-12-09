@@ -2,7 +2,8 @@
 <resources>
     <string name="rw_community_title">Komunitas</string>
     <string name="rw_community_intro">Berbagi cerita perjalanan dan bertanya pada sesama penjelajah.</string>
-    <string name="rw_community_more">Menu</string>
+    <string name="rw_community_more">Opsi lainnya</string>
+    <string name="rw_community_help">Panduan komunitas</string>
     <string name="rw_community_write">Mulai percakapan</string>
     <string name="rw_community_back">Kembali</string>
     <string name="rw_community_search_hint">Cari cerita atau pertanyaan&#8230;</string>
@@ -73,7 +74,7 @@
         <item>Kota</item>
         <item>Tempat</item>
     </string-array>
-    <string name="rw_community_plain">Gunakan teks biasa maksimal 4.000 karakter dan jaga privasi data pribadi.</string>
+    <string name="rw_community_plain">Tulisan tanpa format HTML.</string>
     <string name="rw_community_policy">Saya setuju mematuhi panduan komunitas Julang</string>
     <string name="rw_community_policy_text">Saling menghormati, berbagi cerita yang jujur, dan hindari spam atau data pribadi. Keputusan moderasi selalu dapat diajukan banding.</string>
     <string name="rw_community_send">Kirim tulisan</string>

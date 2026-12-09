@@ -15,6 +15,8 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -81,11 +83,12 @@ public final class ReworkCommunityFragment extends Fragment
     private CommunityViews ui;
     private CommunityFeedAdapter feedAdapter;
 
-    private LinearLayout root;
+    private FrameLayout root;
     private NestedScrollView scroll;
     private LinearLayout backRow;
     private TextView titleTv;
     private LinearLayout menuSlot;
+    private ImageButton fabAdd;
     private TextView subtitleTv;
     private TextView notice;
     private LinearLayout feedControls;
@@ -149,10 +152,44 @@ public final class ReworkCommunityFragment extends Fragment
         repo = host.communityRepository();
     }
 
+    private static final String ARG_PLACE = "arg_place";
+    private static final String ARG_DRAFT_TITLE = "arg_draft_title";
+    private static final String ARG_DRAFT_BODY = "arg_draft_body";
+
+    public static ReworkCommunityFragment createForPlace(String placeId) {
+        ReworkCommunityFragment f = new ReworkCommunityFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_PLACE, placeId);
+        f.setArguments(args);
+        return f;
+    }
+
+    public static ReworkCommunityFragment createWithDraft(String title, String body, String placeId) {
+        ReworkCommunityFragment f = new ReworkCommunityFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_DRAFT_TITLE, title);
+        args.putString(ARG_DRAFT_BODY, body);
+        if (placeId != null) args.putString(ARG_PLACE, placeId);
+        f.setArguments(args);
+        return f;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         renderAction = this::render;
+        if (state == null && getArguments() != null) {
+            placeFilter = getArguments().getString(ARG_PLACE);
+            String dTitle = getArguments().getString(ARG_DRAFT_TITLE);
+            String dBody = getArguments().getString(ARG_DRAFT_BODY);
+            if (dTitle != null || dBody != null) {
+                screen = "compose";
+                JsonObject obj = new JsonObject();
+                obj.addProperty("title", dTitle == null ? "" : dTitle);
+                obj.addProperty("body", dBody == null ? "" : dBody);
+                restoredDraft = obj.toString();
+            }
+        }
         if (state != null) {
             screen = state.getString("screen", "feed");
             restoredScroll = state.getInt("scroll");
@@ -180,11 +217,11 @@ public final class ReworkCommunityFragment extends Fragment
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
         ui = new CommunityViews(requireContext(), host.communityPreferences());
-        root = (LinearLayout) inflater.inflate(R.layout.rw_community_fragment, container, false);
+        root = (FrameLayout) inflater.inflate(R.layout.rw_community_fragment, container, false);
         root.setBackgroundColor(ui.tokens.canvas);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(ui.dp(20), ui.dp(12) + bars.top, ui.dp(20), ui.dp(14) + bars.bottom);
+            v.setPadding(0, bars.top, 0, bars.bottom);
             return insets;
         });
 
@@ -192,6 +229,16 @@ public final class ReworkCommunityFragment extends Fragment
         backRow = root.findViewById(R.id.rw_community_back_row);
         titleTv = root.findViewById(R.id.rw_community_title_tv);
         menuSlot = root.findViewById(R.id.rw_community_menu_slot);
+        fabAdd = root.findViewById(R.id.rw_community_fab_add);
+        GradientDrawable fabBg = new GradientDrawable();
+        fabBg.setShape(GradientDrawable.OVAL);
+        fabBg.setColor(ui.tokens.primary);
+        fabAdd.setBackground(fabBg);
+        fabAdd.setColorFilter(ui.tokens.onPrimary);
+        fabAdd.setOnClickListener(v -> {
+            threadId = null;
+            openComposer(null, null, null);
+        });
         subtitleTv = root.findViewById(R.id.rw_community_subtitle_tv);
         notice = root.findViewById(R.id.rw_community_notice_tv);
         feedControls = root.findViewById(R.id.rw_community_feed_controls);
@@ -216,7 +263,7 @@ public final class ReworkCommunityFragment extends Fragment
         View searchBox = root.findViewById(R.id.rw_community_search_container);
         GradientDrawable searchBg = new GradientDrawable();
         searchBg.setColor(ui.tokens.surface);
-        searchBg.setCornerRadius(ui.dp(24));
+        searchBg.setCornerRadius(ui.dp(12));
         searchBg.setStroke(ui.dp(Math.max(1, ui.tokens.outlineStrokeDp)), ui.tokens.outline);
         searchBox.setBackground(searchBg);
 
@@ -410,21 +457,50 @@ public final class ReworkCommunityFragment extends Fragment
         if (backCallback != null) backCallback.setEnabled(!"feed".equals(screen));
 
         titleTv.setText(headingRes);
-        subtitleTv.setVisibility(isFeed && repo.current() != null ? View.VISIBLE : View.GONE);
+        subtitleTv.setVisibility(isFeed ? View.VISIBLE : View.GONE);
         notice.setVisibility(View.GONE);
         notice.setText("");
 
         backRow.removeAllViews();
         if (!"feed".equals(screen)) {
             backRow.setVisibility(View.VISIBLE);
-            backRow.addView(ui.chip(getString(R.string.rw_community_back), false, this::back));
+            ImageButton backBtn = new ImageButton(requireContext());
+            backBtn.setImageResource(R.drawable.rw_design_ic_arrow_back);
+            backBtn.setColorFilter(ui.tokens.ink);
+            backBtn.setBackgroundResource(android.R.color.transparent);
+            backBtn.setContentDescription(getString(R.string.rw_community_back));
+            backBtn.setOnClickListener(v -> back());
+            backRow.addView(backBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         } else {
             backRow.setVisibility(View.GONE);
         }
 
         menuSlot.removeAllViews();
-        if (isFeed && repo.current() != null) {
-            menuSlot.addView(ui.chip(getString(R.string.rw_community_more), false, this::openFeedMenu));
+        if (isFeed) {
+            ImageButton helpBtn = new ImageButton(requireContext());
+            helpBtn.setImageResource(R.drawable.rw_design_ic_help);
+            helpBtn.setColorFilter(ui.tokens.inkMuted);
+            helpBtn.setBackgroundResource(android.R.color.transparent);
+            helpBtn.setContentDescription(getString(R.string.rw_community_help));
+            helpBtn.setOnClickListener(v -> dialog()
+                    .setTitle(R.string.rw_community_help)
+                    .setMessage(R.string.rw_community_policy_text)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show());
+            menuSlot.addView(helpBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+
+            if (repo.current() != null) {
+                ImageButton moreBtn = new ImageButton(requireContext());
+                moreBtn.setImageResource(R.drawable.rw_design_ic_more_vert);
+                moreBtn.setColorFilter(ui.tokens.ink);
+                moreBtn.setBackgroundResource(android.R.color.transparent);
+                moreBtn.setContentDescription(getString(R.string.rw_community_more));
+                moreBtn.setOnClickListener(v -> openFeedMenu());
+                menuSlot.addView(moreBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+            }
+        }
+        if (fabAdd != null) {
+            fabAdd.setVisibility(isFeed ? View.VISIBLE : View.GONE);
         }
 
         footer.removeAllViews();
@@ -432,14 +508,14 @@ public final class ReworkCommunityFragment extends Fragment
         pagingSlot.removeAllViews();
         stateCard.setVisibility(View.GONE);
 
-        if (isFeed && repo.current() != null) {
+        if (isFeed) {
             feedControls.setVisibility(View.VISIBLE);
             feedRecycler.setVisibility(View.VISIBLE);
             subviewContainer.setVisibility(View.GONE);
         } else {
             feedControls.setVisibility(View.GONE);
             feedRecycler.setVisibility(View.GONE);
-            subviewContainer.setVisibility(isFeed ? View.GONE : View.VISIBLE);
+            subviewContainer.setVisibility(View.VISIBLE);
         }
 
         titleField = null;
@@ -494,14 +570,8 @@ public final class ReworkCommunityFragment extends Fragment
 
     private void render() {
         if (root == null) return;
-        if (repo.current() == null) {
+        if (repo.current() == null && !"feed".equals(screen) && !"detail".equals(screen)) {
             screen = "feed";
-            configureHeader(R.string.rw_community_title, true);
-            feedControls.setVisibility(View.GONE);
-            feedRecycler.setVisibility(View.GONE);
-            showStateCard(R.string.rw_community_intro, R.string.rw_community_guest, MascotEvent.Type.WELCOME);
-            ui.button(footer, R.string.rw_community_signin, true, host::communitySignIn);
-            return;
         }
         switch (screen) {
             case "detail": detail(); break;
@@ -531,6 +601,10 @@ public final class ReworkCommunityFragment extends Fragment
                     feed();
                 });
         addFeedChip(filterRow, getString(R.string.rw_community_saved), saved, () -> {
+            if (repo.current() == null) {
+                host.communitySignIn();
+                return;
+            }
             saved = !saved;
             cursor = null;
             feed();
@@ -573,11 +647,6 @@ public final class ReworkCommunityFragment extends Fragment
                 }
                 restoreScroll();
             }
-        });
-
-        ui.button(footer, R.string.rw_community_write, true, () -> {
-            threadId = null;
-            openComposer(null, null, null);
         });
     }
 
@@ -734,7 +803,7 @@ public final class ReworkCommunityFragment extends Fragment
         avatar.setText(initial);
 
         TextView authorTv = rowView.findViewById(R.id.rw_community_comment_author);
-        String dateStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        String dateStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, new Locale("id", "ID"))
                 .format(new Date(c.updatedAtEpochMs));
         authorTv.setTextColor(ui.tokens.inkMuted);
         authorTv.setText(getString(R.string.rw_community_author, authorName, dateStr));
@@ -834,6 +903,10 @@ public final class ReworkCommunityFragment extends Fragment
     }
 
     private void openComposer(CommunityModels.Content editing, String parent, String copy) {
+        if (repo.current() == null) {
+            host.communitySignIn();
+            return;
+        }
         screen = "compose";
         editId = editing == null ? null : editing.id;
         editRevision = editing == null ? 0 : editing.revision;
@@ -869,8 +942,8 @@ public final class ReworkCommunityFragment extends Fragment
 
         LinearLayout formCard = ui.card(ui.tokens.surface);
         if (!replying) titleField = ui.input(formCard, R.string.rw_community_heading, 160, false);
+        else titleField = null;
         bodyField = ui.input(formCard, R.string.rw_community_body, 4000, true);
-        formCard.addView(ui.text(R.string.rw_community_plain, 13, false));
 
         if (!editing && !replying) {
             communityField = ui.input(formCard, R.string.rw_community_community, 64, false);
@@ -881,6 +954,7 @@ public final class ReworkCommunityFragment extends Fragment
             kindField = choices(formCard, R.string.rw_community_type, R.array.rw_community_kinds);
             visibilityField = choices(formCard, R.string.rw_community_visibility, R.array.rw_community_visibilities);
         } else {
+            communityField = null;
             scopeField = null;
             kindField = null;
             visibilityField = null;
@@ -893,7 +967,6 @@ public final class ReworkCommunityFragment extends Fragment
         placeSelection();
         ui.button(formCard, R.string.rw_community_place, false, () -> placePicker(false));
 
-        formCard.addView(ui.text(R.string.rw_community_policy_text, 14, false));
         consent = new CheckBox(requireContext());
         consent.setText(R.string.rw_community_policy);
         consent.setTextColor(ui.tokens.ink);
@@ -971,9 +1044,12 @@ public final class ReworkCommunityFragment extends Fragment
     private void sendComposer() {
         try {
             if (!consent.isChecked()) {
-                showError("FORBIDDEN");
+                notice.setVisibility(View.VISIBLE);
+                notice.setText(R.string.rw_community_policy);
                 return;
             }
+            final String activeThreadId = threadId;
+            final boolean returnToDetail = editId != null || activeThreadId != null;
             JsonObject payload = JsonParser.parseString(draftJson()).getAsJsonObject();
             payload.addProperty("body", CommunityRules.text(payload.get("body").getAsString(), 4000));
             String method;
@@ -1009,17 +1085,27 @@ public final class ReworkCommunityFragment extends Fragment
             notice.setText(R.string.rw_community_pending_notice);
             job(() -> {
                 repo.queueFor(identity, "POST", "/policy", body("version", "community-v1"));
-                String operation = repo.queueFor(identity, method, path, payload);
+                repo.queueFor(identity, method, path, payload);
                 repo.saveDraftFor(identity, key, "{}");
                 repo.sync();
-                return operation;
-            }, op -> {
+                return repo.pending().isEmpty();
+            }, syncedAll -> {
                 restoredDraft = null;
-                threadId = null;
                 replyParent = null;
                 editId = null;
-                screen = "pending";
-                pending();
+                if (!Boolean.TRUE.equals(syncedAll)) {
+                    threadId = null;
+                    screen = "pending";
+                    pending();
+                } else if (returnToDetail) {
+                    threadId = activeThreadId;
+                    screen = "detail";
+                    render();
+                } else {
+                    threadId = null;
+                    screen = "feed";
+                    render();
+                }
             });
         } catch (RuntimeException e) {
             showError("VALIDATION_ERROR");
@@ -1173,6 +1259,10 @@ public final class ReworkCommunityFragment extends Fragment
 
     private void mutate(String method, String path, JsonObject payload, Runnable success) {
         CommunityRepository.Identity identity = repo.current();
+        if (identity == null) {
+            host.communitySignIn();
+            return;
+        }
         job(() -> {
             repo.queueFor(identity, method, path, payload);
             repo.sync();

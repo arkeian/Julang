@@ -125,8 +125,7 @@ public final class AndroidDiscoveryUi {
         tv.setText(label);
         tv.setTextColor(textColor);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12 * profile.fontScaleMultiplier);
-        Typeface font = ResourcesCompat.getFont(context, R.font.quicksand_bold);
-        if (font != null) tv.setTypeface(font);
+        tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(bgColor);
         bg.setCornerRadius(dp(99));
@@ -141,8 +140,7 @@ public final class AndroidDiscoveryUi {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * profile.fontScaleMultiplier);
         t.setTextColor(heading ? tokens.ink : tokens.inkMuted);
         t.setLineSpacing(dp(3), 1f);
-        Typeface font = ResourcesCompat.getFont(context, heading ? R.font.quicksand_bold : R.font.quicksand_medium);
-        if (font != null) t.setTypeface(font, (heading || profile.boldText) ? Typeface.BOLD : Typeface.NORMAL);
+        t.setTypeface(Typeface.create(heading ? "sans-serif-medium" : "sans-serif", (heading || profile.boldText) ? Typeface.BOLD : Typeface.NORMAL));
         t.setPadding(0, dp(4), 0, dp(4));
         ViewCompat.setAccessibilityHeading(t, heading);
         return t;
@@ -156,8 +154,7 @@ public final class AndroidDiscoveryUi {
         tv.setGravity(Gravity.CENTER);
         tv.setMinHeight(dp(48));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14 * profile.fontScaleMultiplier);
-        Typeface font = ResourcesCompat.getFont(context, selected ? R.font.quicksand_bold : R.font.quicksand_medium);
-        if (font != null) tv.setTypeface(font);
+        tv.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", selected ? Typeface.BOLD : Typeface.NORMAL));
         tv.setTextColor(selected ? tokens.onPrimary : tokens.ink);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(24));

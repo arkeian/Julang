@@ -55,7 +55,7 @@
                     style="@style/RwDesign_TextBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/quicksand_medium"
+                    android:fontFamily="sans-serif"
                     android:text="@string/rw_discover_recognition_sub"
                     android:textColor="@color/rw_design_ink_muted" />
             </LinearLayout>
@@ -101,7 +101,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             android:accessibilityLiveRegion="polite"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:textColor="@color/rw_design_ink_muted" />
 
         <LinearLayout
@@ -149,7 +149,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/quicksand_medium"
+                android:fontFamily="sans-serif"
                 android:text="@string/rw_discover_privacy_short"
                 android:textColor="@color/rw_design_ink_muted" />
 
@@ -160,7 +160,7 @@
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/quicksand_bold"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:minHeight="@dimen/rw_design_touch_target_min"
                 android:paddingHorizontal="12dp"

@@ -342,6 +342,145 @@ ICONS = [
             p_stroke("M12,11.0 L12,16.2"),
         ],
     },
+    {
+        "name": "arrow_back",
+        "role": "Kembali ke layar sebelumnya",
+        "paths": [
+            p_stroke("M19.0,12.0 L5.4,12.0"),
+            p_stroke("M11.2,6.2 L5.4,12.0 L11.2,17.8"),
+        ],
+    },
+    {
+        "name": "more_vert",
+        "role": "Menu opsi tambahan",
+        "paths": [
+            p_fill(circle(12, 5.8, 1.35)),
+            p_fill(circle(12, 12.0, 1.35)),
+            p_fill(circle(12, 18.2, 1.35)),
+        ],
+    },
+    {
+        "name": "close",
+        "role": "Tutup atau bersihkan",
+        "paths": [p_stroke("M6.6,6.6 L17.4,17.4 M17.4,6.6 L6.6,17.4")],
+    },
+    {
+        "name": "help",
+        "role": "Panduan dan informasi kontekstual",
+        "paths": [
+            p_stroke(circle(12, 12, 8.8)),
+            p_stroke("M9.4,9.6 A2.7,2.7 0 1 1 14.2,11.2 C13.7,12.0 12.0,12.4 12.0,14.0"),
+            p_fill(circle(12, 16.9, 1.05)),
+        ],
+    },
+    {
+        "name": "bookmark_outline",
+        "role": "Simpan tempat atau utas",
+        "paths": [
+            p_stroke("M6.8,4.6 Q6.8,3.6 7.8,3.6 L16.2,3.6 Q17.2,3.6 17.2,4.6 L17.2,20.0 L12.0,16.4 L6.8,20.0 Z"),
+        ],
+    },
+    {
+        "name": "bookmark_filled",
+        "role": "Sudah disimpan",
+        "paths": [
+            p_fill("M6.8,4.6 Q6.8,3.6 7.8,3.6 L16.2,3.6 Q17.2,3.6 17.2,4.6 L17.2,20.0 L12.0,16.4 L6.8,20.0 Z"),
+        ],
+    },
+    {
+        "name": "share",
+        "role": "Bagikan tempat atau diskusi",
+        "paths": [
+            p_stroke(circle(17.2, 5.8, 2.1)),
+            p_stroke(circle(6.8, 12.0, 2.1)),
+            p_stroke(circle(17.2, 18.2, 2.1)),
+            p_stroke("M8.7,10.9 L15.3,6.9 M8.7,13.1 L15.3,17.1"),
+        ],
+    },
+    {
+        "name": "send",
+        "role": "Kirim pesan atau pertanyaan",
+        "paths": [
+            p_stroke("M4.2,12.0 L19.6,5.0 L15.4,19.4 L11.6,13.6 L4.2,12.0 Z"),
+            p_stroke("M19.6,5.0 L11.6,13.6"),
+        ],
+    },
+    {
+        "name": "add",
+        "role": "Buat atau tambah baru",
+        "paths": [p_stroke("M12.0,5.2 L12.0,18.8 M5.2,12.0 L18.8,12.0")],
+    },
+    {
+        "name": "notifications",
+        "role": "Pengingat dan notifikasi",
+        "paths": [
+            p_stroke("M6.4,15.8 L6.4,10.6 A5.6,5.6 0 0 1 17.6,10.6 L17.6,15.8 L19.2,17.6 L4.8,17.6 Z"),
+            p_stroke("M10.2,19.4 A1.9,1.9 0 0 0 13.8,19.4"),
+        ],
+    },
+    {
+        "name": "cube_3d",
+        "role": "Tampilan peta 3D",
+        "paths": [
+            p_stroke("M12.0,3.6 L19.4,7.8 L19.4,16.2 L12.0,20.4 L4.6,16.2 L4.6,7.8 Z"),
+            p_stroke("M4.6,7.8 L12.0,12.0 L19.4,7.8 M12.0,12.0 L12.0,20.4"),
+        ],
+    },
+    {
+        "name": "thumb_up",
+        "role": "Dukung atau sukai kiriman",
+        "paths": [
+            p_stroke("M7.0,10.4 L7.0,19.2 L4.2,19.2 L4.2,10.4 Z"),
+            p_stroke("M7.0,10.4 L10.8,4.6 C11.4,3.8 12.6,4.2 12.6,5.4 L12.4,9.2 L17.8,9.2 C19.0,9.2 19.8,10.2 19.5,11.4 L18.2,17.6 C18.0,18.6 17.2,19.2 16.2,19.2 L7.0,19.2"),
+        ],
+    },
+    {
+        "name": "comment",
+        "role": "Buka atau tulis balasan",
+        "paths": [
+            p_stroke("M4.4,6.4 Q4.4,4.8 6.0,4.8 L18.0,4.8 Q19.6,4.8 19.6,6.4 L19.6,14.8 Q19.6,16.4 18.0,16.4 L9.2,16.4 L5.0,19.6 L5.6,16.4 L6.0,16.4 Q4.4,16.4 4.4,14.8 Z"),
+        ],
+    },
+    {
+        "name": "edit",
+        "role": "Sunting teks",
+        "paths": [
+            p_stroke("M4.4,19.6 L5.2,15.4 L15.8,4.8 Q17.0,3.6 18.2,4.8 L19.2,5.8 Q20.4,7.0 19.2,8.2 L8.6,18.8 Z"),
+            p_stroke("M13.8,6.8 L17.2,10.2"),
+        ],
+    },
+    {
+        "name": "delete",
+        "role": "Hapus item",
+        "paths": [
+            p_stroke("M5.2,7.2 L18.8,7.2 M9.4,4.4 L14.6,4.4 M7.2,7.2 L8.0,19.4 L16.0,19.4 L16.8,7.2"),
+            p_stroke("M10.2,10.6 L10.4,16.0 M13.8,10.6 L13.6,16.0"),
+        ],
+    },
+    {
+        "name": "visibility",
+        "role": "Tampilkan kata sandi",
+        "paths": [
+            p_stroke("M3.4,12.0 C5.8,7.4 8.8,5.8 12.0,5.8 C15.2,5.8 18.2,7.4 20.6,12.0 C18.2,16.6 15.2,18.2 12.0,18.2 C8.8,18.2 5.8,16.6 3.4,12.0 Z"),
+            p_stroke(circle(12, 12, 2.7)),
+        ],
+    },
+    {
+        "name": "visibility_off",
+        "role": "Sembunyikan kata sandi",
+        "paths": [
+            p_stroke("M3.4,12.0 C5.8,7.4 8.8,5.8 12.0,5.8 C15.2,5.8 18.2,7.4 20.6,12.0 C18.2,16.6 15.2,18.2 12.0,18.2 C8.8,18.2 5.8,16.6 3.4,12.0 Z"),
+            p_stroke("M4.6,4.6 L19.4,19.4"),
+        ],
+    },
+    {
+        "name": "volume",
+        "role": "Panduan suara navigasi",
+        "paths": [
+            p_stroke("M4.4,9.6 L8.0,9.6 L12.8,5.8 L12.8,18.2 L8.0,14.4 L4.4,14.4 Z"),
+            p_stroke("M15.8,8.6 A4.6,4.6 0 0 1 15.8,15.4 M18.4,6.4 A7.6,7.6 0 0 1 18.4,17.6"),
+        ],
+    },
 ]
 
 
@@ -442,20 +581,20 @@ def render_contact_sheet(name, bg_hex, fg_hex, accent_hex, out_png):
 def render_palette_and_states(out_png):
     swatches = [
         ("Anchor #009353", "#009353", "#FFFFFF"),
-        ("Primary Light #007A45", "#007A45", "#FFFFFF"),
-        ("Primary Lip #005A32", "#005A32", "#FFFFFF"),
-        ("Canvas Light #F7F5EE", "#F7F5EE", "#13241D"),
-        ("Primary Dark #4CE09B", "#4CE09B", "#002916"),
-        ("Canvas Dark #0F1714", "#0F1714", "#EDF4F0"),
-        ("HC Light #005C33", "#005C33", "#FFFFFF"),
-        ("HC Dark #6BF2B3", "#6BF2B3", "#080D0B"),
-        ("Warning #8F5300", "#8F5300", "#FFFFFF"),
-        ("Error #B42318", "#B42318", "#FFFFFF"),
+        ("Primary Light #0B7D4B", "#0B7D4B", "#FFFFFF"),
+        ("Primary Lip #085C37", "#085C37", "#FFFFFF"),
+        ("Canvas Light #F8F9FB", "#F8F9FB", "#161B22"),
+        ("Primary Dark #34B879", "#34B879", "#061E13"),
+        ("Canvas Dark #111318", "#111318", "#ECEFF4"),
+        ("Surface Dark #191C23", "#191C23", "#ECEFF4"),
+        ("Plumage Amber #E5A93C", "#E5A93C", "#241600"),
+        ("Plumage Coral #F27983", "#F27983", "#36070C"),
+        ("Plumage Indigo #245EA6", "#245EA6", "#FFFFFF"),
     ]
     w, h = 1120, 680
-    cmd = ["magick", "-size", f"{w}x{h}", "xc:#F7F5EE",
-           "-fill", "#13241D", "-pointsize", "22", "-annotate", "+28+40",
-           "Julang Nusantara Canopy Craft - Semantic Tokens & Component States"]
+    cmd = ["magick", "-size", f"{w}x{h}", "xc:#F8F9FB",
+           "-fill", "#161B22", "-pointsize", "22", "-annotate", "+28+40",
+           "Julang Restrained Nusantara Craft v3 - Neutral Foundation & Plumage Accents"]
     for idx, (label, bg, fg) in enumerate(swatches):
         col = idx % 5
         row = idx // 5
@@ -463,50 +602,50 @@ def render_palette_and_states(out_png):
         y0 = 72 + row * 124
         x1 = x0 + 196
         y1 = y0 + 102
-        cmd += ["-fill", bg, "-stroke", "#2F453C", "-strokewidth", "2",
-                "-draw", f"roundrectangle {x0},{y0} {x1},{y1} 14,14"]
+        cmd += ["-fill", bg, "-stroke", "#D8DEE9", "-strokewidth", "2",
+                "-draw", f"roundrectangle {x0},{y0} {x1},{y1} 12,12"]
         cmd += ["-fill", fg, "-stroke", "none", "-pointsize", "14",
                 "-annotate", f"+{x0 + 14}+{y0 + 58}", label]
 
     # Component state renders: Primary Normal, Focused, Disabled, Secondary, State cards
-    cmd += ["-fill", "#13241D", "-stroke", "none", "-pointsize", "18",
+    cmd += ["-fill", "#161B22", "-stroke", "none", "-pointsize", "18",
             "-annotate", "+28+348", "Interactive Component States (Normal / Focused / Disabled / Offline / Error)"]
 
     # Primary tactile button (Normal)
-    cmd += ["-fill", "#005A32", "-stroke", "none", "-draw", "roundrectangle 28,376 268,434 14,14",
-            "-fill", "#007A45", "-draw", "roundrectangle 28,372 268,426 14,14",
+    cmd += ["-fill", "#085C37", "-stroke", "none", "-draw", "roundrectangle 28,376 268,432 12,12",
+            "-fill", "#0B7D4B", "-draw", "roundrectangle 28,372 268,426 12,12",
             "-fill", "#FFFFFF", "-pointsize", "15", "-annotate", "+74+405", "Primary Normal"]
 
     # Primary tactile button (Focused)
-    cmd += ["-fill", "#005A32", "-stroke", "none", "-draw", "roundrectangle 296,376 536,434 14,14",
-            "-fill", "#007A45", "-stroke", "#0F4C81", "-strokewidth", "3",
-            "-draw", "roundrectangle 296,372 536,426 14,14",
+    cmd += ["-fill", "#085C37", "-stroke", "none", "-draw", "roundrectangle 296,376 536,432 12,12",
+            "-fill", "#0B7D4B", "-stroke", "#1E56A0", "-strokewidth", "3",
+            "-draw", "roundrectangle 296,372 536,426 12,12",
             "-fill", "#FFFFFF", "-stroke", "none", "-pointsize", "15", "-annotate", "+340+405", "Primary Focused"]
 
     # Primary tactile button (Disabled)
-    cmd += ["-fill", "#C7D0C9", "-stroke", "none", "-draw", "roundrectangle 564,376 804,434 14,14",
-            "-fill", "#E2E6E2", "-stroke", "#C7D0C9", "-strokewidth", "1",
-            "-draw", "roundrectangle 564,372 804,426 14,14",
-            "-fill", "#48554F", "-stroke", "none", "-pointsize", "15", "-annotate", "+612+405", "Disabled (6.19:1)"]
+    cmd += ["-fill", "#D8DEE9", "-stroke", "none", "-draw", "roundrectangle 564,376 804,432 12,12",
+            "-fill", "#E6E9EF", "-stroke", "#D8DEE9", "-strokewidth", "1",
+            "-draw", "roundrectangle 564,372 804,426 12,12",
+            "-fill", "#4A5362", "-stroke", "none", "-pointsize", "15", "-annotate", "+612+405", "Disabled (4.5+)"]
 
     # Secondary tactile button
-    cmd += ["-fill", "#C7D0C9", "-stroke", "none", "-draw", "roundrectangle 832,376 1072,434 14,14",
-            "-fill", "#FFFFFF", "-stroke", "#C7D0C9", "-strokewidth", "2",
-            "-draw", "roundrectangle 832,372 1072,426 14,14",
-            "-fill", "#13241D", "-stroke", "none", "-pointsize", "15", "-annotate", "+884+405", "Secondary Surface"]
+    cmd += ["-fill", "#D8DEE9", "-stroke", "none", "-draw", "roundrectangle 832,376 1072,432 12,12",
+            "-fill", "#FFFFFF", "-stroke", "#D8DEE9", "-strokewidth", "2",
+            "-draw", "roundrectangle 832,372 1072,426 12,12",
+            "-fill", "#161B22", "-stroke", "none", "-pointsize", "15", "-annotate", "+884+405", "Secondary Surface"]
 
     # State cards (Empty, Offline Warning, Error)
     cards = [
-        (28, "#FFFFFF", "#C7D0C9", "#007A45", "EMPTY: Belum ada data", "Ubah kata kunci atau filter"),
-        (392, "#FFFFFF", "#8F5300", "#8F5300", "OFFLINE: Sedang luring", "Data tersimpan tetap terbaca"),
-        (756, "#FFFFFF", "#B42318", "#B42318", "ERROR: Koneksi bermasalah", "Ketuk Coba Lagi untuk ulang"),
+        (28, "#FFFFFF", "#D8DEE9", "#0B7D4B", "EMPTY: Belum ada data", "Ubah kata kunci atau filter"),
+        (392, "#FFFFFF", "#9A5B00", "#9A5B00", "OFFLINE: Sedang luring", "Data tersimpan tetap terbaca"),
+        (756, "#FFFFFF", "#C02A34", "#C02A34", "ERROR: Koneksi bermasalah", "Ketuk Coba Lagi untuk ulang"),
     ]
     for x0, bg, border, accent, title, sub in cards:
         cmd += ["-fill", bg, "-stroke", border, "-strokewidth", "2",
                 "-draw", f"roundrectangle {x0},466 {x0 + 336},630 16,16",
                 "-fill", accent, "-stroke", "none", "-pointsize", "16", "-annotate", f"+{x0 + 22}+516", title,
-                "-fill", "#43574E", "-pointsize", "14", "-annotate", f"+{x0 + 22}+548", sub,
-                "-fill", "#007A45", "-draw", f"roundrectangle {x0 + 22},570 {x0 + 162},608 10,10",
+                "-fill", "#525D6E", "-pointsize", "14", "-annotate", f"+{x0 + 22}+548", sub,
+                "-fill", "#0B7D4B", "-draw", f"roundrectangle {x0 + 22},570 {x0 + 162},608 12,12",
                 "-fill", "#FFFFFF", "-pointsize", "13", "-annotate", f"+{x0 + 48}+594", "Coba Lagi"]
 
     cmd.append(str(out_png))
@@ -541,10 +680,10 @@ def main():
         "icons": manifest_entries,
     }, indent=2) + "\n", encoding="utf-8")
 
-    render_contact_sheet("Light", "#F7F5EE", "#13241D", "#007A45", PREVIEW_DIR / "icons_light.png")
-    render_contact_sheet("Dark", "#0F1714", "#EDF4F0", "#4CE09B", PREVIEW_DIR / "icons_dark.png")
-    render_contact_sheet("HighContrast-Light", "#FFFFFF", "#0D1512", "#005C33", PREVIEW_DIR / "icons_hc_light.png")
-    render_contact_sheet("HighContrast-Dark", "#080D0B", "#FFFFFF", "#6BF2B3", PREVIEW_DIR / "icons_hc_dark.png")
+    render_contact_sheet("Light", "#F8F9FB", "#161B22", "#0B7D4B", PREVIEW_DIR / "icons_light.png")
+    render_contact_sheet("Dark", "#111318", "#ECEFF4", "#34B879", PREVIEW_DIR / "icons_dark.png")
+    render_contact_sheet("HighContrast-Light", "#FFFFFF", "#0D1117", "#075E38", PREVIEW_DIR / "icons_hc_light.png")
+    render_contact_sheet("HighContrast-Dark", "#0A0C10", "#FFFFFF", "#5AD197", PREVIEW_DIR / "icons_hc_dark.png")
     render_palette_and_states(PREVIEW_DIR / "palette_and_states.png")
     print(f"Generated {len(ICONS)} SVGs, VectorDrawables, manifest, and 5 preview PNGs.")
 

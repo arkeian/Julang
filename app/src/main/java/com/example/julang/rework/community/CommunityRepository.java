@@ -52,30 +52,36 @@ public final class CommunityRepository {
         return gate.accepts(i.account,generation);
     }
     private Result<JsonElement> load(String path){
+        return loadPublicOrAuth(path, false);
+    }
+    private Result<JsonElement> loadPublicOrAuth(String path, boolean allowGuestPublic){
         Identity i=identity();
-        if(i==null)return new Result<>("AUTH_REQUIRED","UNAUTHORIZED",null);
+        if(i==null&&!allowGuestPublic)return new Result<>("AUTH_REQUIRED","UNAUTHORIZED",null);
+        String acct = i==null ? "guest_local" : i.account;
+        String sess = i==null ? null : i.session;
+        String wirePath = i==null ? "/public"+path : path;
         long generation=gate.generation();
-        CommunityApi.Response response=api.request(i.account,i.session,"GET",path,null,null);
-        if(!valid(i,generation))return new Result<>("CANCELED","ACCOUNT_CHANGED",null);
+        CommunityApi.Response response=api.request(acct,sess,"GET",wirePath,null,null);
+        if(i!=null&&!valid(i,generation))return new Result<>("CANCELED","ACCOUNT_CHANGED",null);
         if(response.status==401){
-            storage.invalidate(i.account);
+            storage.invalidate(acct);
             return new Result<>("AUTH_REQUIRED","UNAUTHORIZED",null);
         }
         if(response.status==0||response.status>=500){
-            String cached=storage.cached(i.account,path,System.currentTimeMillis());
+            String cached=storage.cached(acct,wirePath,System.currentTimeMillis());
             return cached==null?new Result<>("OFFLINE","OFFLINE",null):new Result<>("STALE","OFFLINE",data(cached));
         }
         if(response.status!=200){
-            storage.invalidate(i.account);
+            storage.invalidate(acct);
             return new Result<>("ERROR",errorCode(response),null);
         }
         try{
             JsonElement parsed=data(response.json);
-            storage.cache(i.account,path,response.json,System.currentTimeMillis());
+            storage.cache(acct,wirePath,response.json,System.currentTimeMillis());
             return new Result<>("SUCCESS",null,parsed);
         }
         catch(RuntimeException e){
-            storage.invalidate(i.account);
+            storage.invalidate(acct);
             return new Result<>("ERROR","INVALID_RESPONSE",null);
         }
     }
@@ -101,10 +107,10 @@ public final class CommunityRepository {
             if(!cursor.matches("[0-9]{1,16}"))throw new IllegalArgumentException("cursor");
             path+="&cursor="+cursor;
         }
-        return page(load(path));
+        return page(loadPublicOrAuth(path, !saved));
     }
     public Result<CommunityModels.Page> comments(String thread,String cursor){
-        return page(load("/threads/"+ContractIds.requireValidId("thread",thread)+"/comments?order=OLDEST"+(cursor==null?"":"&cursor="+encode(cursor))));
+        return page(loadPublicOrAuth("/threads/"+ContractIds.requireValidId("thread",thread)+"/comments?order=OLDEST"+(cursor==null?"":"&cursor="+encode(cursor)), true));
     }
     private Result<CommunityModels.Page> page(Result<JsonElement> response){
         try{
@@ -117,7 +123,7 @@ public final class CommunityRepository {
         }
     }
     public Result<CommunityModels.Content> detail(String id){
-        Result<JsonElement> r=load("/content/"+ContractIds.requireValidId("content",id));
+        Result<JsonElement> r=loadPublicOrAuth("/content/"+ContractIds.requireValidId("content",id), true);
         try{
             CommunityModels.Content c=r.data==null?null:gson.fromJson(r.data,CommunityModels.Content.class);
             if(c!=null)c.validate();

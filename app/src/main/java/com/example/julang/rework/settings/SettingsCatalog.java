@@ -1,6 +1,7 @@
 package com.example.julang.rework.settings;
 
 import com.example.julang.rework.core.contracts.PreferencesContract;
+import com.example.julang.rework.notifications.NotificationPreferences;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +22,7 @@ public final class SettingsCatalog {
         WEATHER("Cuaca"),
         DATA_OFFLINE("Data & Luring"),
         AI_ASSISTANT("Asisten AI"),
+        NOTIFICATIONS("Notifikasi"),
         PRIVACY_PERMISSIONS("Privasi & Izin"),
         HELP_DIAGNOSTICS("Bantuan, Kredit & Diagnostik");
 
@@ -81,6 +83,14 @@ public final class SettingsCatalog {
             PreferencesContract.PreferencesSnapshot prefs,
             SettingsAdapterRegistry adapters,
             String permissionSummary) {
+        return build(prefs, adapters, permissionSummary, null);
+    }
+
+    public static List<Item> build(
+            PreferencesContract.PreferencesSnapshot prefs,
+            SettingsAdapterRegistry adapters,
+            String permissionSummary,
+            NotificationPreferences notifPrefs) {
         PreferencesContract.PreferencesSnapshot s = prefs == null
                 ? PreferencesContract.PreferencesSnapshot.defaults() : prefs;
         SettingsAdapterRegistry reg = adapters == null ? new SettingsAdapterRegistry() : adapters;
@@ -92,14 +102,14 @@ public final class SettingsCatalog {
         out.add(new Item(
                 "account_session",
                 Category.ACCOUNT,
-                "Status Akun & Sinkronisasi",
+                "Akun & Profil",
                 reg.statusFor(SettingsAdapterRegistry.AdapterSlot.ACCOUNT_SESSION,
-                        "Mode Tamu lokal • Masuk akun Google/Julang disiapkan pada paket W03"),
+                        "Sedang menjelajah sebagai tamu · Masuk atau buat akun Julang"),
                 "akun profil masuk google tamu sinkronisasi",
                 hasAccount ? ControlKind.ACTION : ControlKind.STATUS_ONLY,
                 hasAccount,
                 false,
-                hasAccount ? "Terhubung" : "Menunggu integrasi W03",
+                hasAccount ? "Terhubung" : "Mode Tamu",
                 "privacy"));
 
         // 2. Tampilan
@@ -229,17 +239,6 @@ public final class SettingsCatalog {
                 null,
                 "nav_ai_outline"));
         out.add(new Item(
-                "mascot_floating",
-                Category.MOTION_MASCOT,
-                "Maskot Julang Mengambang",
-                "Tampilkan pintasan maskot kontekstual di atas bilah bawah",
-                "maskot burung julang pintasan ai",
-                ControlKind.TOGGLE,
-                true,
-                s.mascotFloatingEnabled,
-                null,
-                "nav_ai_outline"));
-        out.add(new Item(
                 "mascot_snippets",
                 Category.MOTION_MASCOT,
                 "Cuplikan Bantuan Proaktif",
@@ -280,22 +279,22 @@ public final class SettingsCatalog {
         out.add(new Item(
                 "weather_provider",
                 Category.WEATHER,
-                "Sumber Prakiraan Cuaca",
+                "Prakiraan Cuaca",
                 reg.statusFor(SettingsAdapterRegistry.AdapterSlot.WEATHER_PROVIDER,
-                        "Open-Meteo aktif; integrasi peringatan resmi & cache BMKG disiapkan pada paket W04"),
+                        "Prakiraan Open-Meteo & peringatan dini BMKG"),
                 "cuaca prakiraan bmkg open-meteo",
                 hasWeather ? ControlKind.ACTION : ControlKind.STATUS_ONLY,
                 hasWeather,
                 false,
-                hasWeather ? "Aktif" : "Menunggu integrasi W04",
+                hasWeather ? "Aktif" : "Tersedia",
                 "weather"));
 
         // 7. Data & Luring
         out.add(new Item(
                 "wifi_only_downloads",
                 Category.DATA_OFFLINE,
-                "Unduh Paket Hanya via Wi-Fi",
-                "Cegah unduhan besar paket model AI atau lanskap 3D memakai kuota seluler",
+                "Unduh Hanya via Wi-Fi",
+                "Gunakan Wi-Fi saat mengunduh paket peta atau aset 3D luring",
                 "wifi unduhan paket luring kuota offline",
                 ControlKind.TOGGLE,
                 true,
@@ -306,41 +305,92 @@ public final class SettingsCatalog {
         out.add(new Item(
                 "offline_packs",
                 Category.DATA_OFFLINE,
-                "Kelola Paket Luring & 3D",
+                "Paket Luring & 3D",
                 reg.statusFor(SettingsAdapterRegistry.AdapterSlot.OFFLINE_PACKS,
-                        "Pengelola unduhan paket 3D & aset luring tersedia setelah paket W08 terintegrasi"),
+                        "Kelola aset tempat budaya untuk akses luring"),
                 "3d paket luring hapus penyimpanan cache",
                 hasPacks ? ControlKind.ACTION : ControlKind.STATUS_ONLY,
                 hasPacks,
                 false,
-                hasPacks ? "Tersedia" : "Menunggu integrasi W08",
+                hasPacks ? "Tersedia" : "Belum siap",
                 "offline"));
 
         // 8. Asisten AI
         out.add(new Item(
                 "remote_ai_consent",
                 Category.AI_ASSISTANT,
-                "Persetujuan AI Daring",
-                "Izinkan pengiriman pertanyaan atau foto ke layanan AI jarak jauh setelah konfirmasi",
+                "Asisten AI Awan",
+                "Izinkan jawaban AI generatif saat masuk akun",
                 "ai gemini persetujuan privasi daring",
                 ControlKind.TOGGLE,
                 true,
                 s.remoteAiConsent,
-                s.remoteAiConsent ? "Disetujui" : "Hanya lokal",
+                s.remoteAiConsent ? "Aktif" : "Hanya luring",
                 "nav_ai_outline"));
         boolean hasLocalAi = reg.isConnected(SettingsAdapterRegistry.AdapterSlot.LOCAL_AI_MODELS);
         out.add(new Item(
                 "local_ai_packs",
                 Category.AI_ASSISTANT,
-                "Model AI Lokal & Riwayat",
+                "Kemampuan Perangkat & AI",
                 reg.statusFor(SettingsAdapterRegistry.AdapterSlot.LOCAL_AI_MODELS,
-                        "Pemilihan model lokal & penghapusan riwayat AI terhubung pada paket W07"),
+                        "Ringkasan lokal dan riwayat percakapan"),
                 "ai model lokal riwayat hapus",
                 hasLocalAi ? ControlKind.ACTION : ControlKind.STATUS_ONLY,
                 hasLocalAi,
                 false,
-                hasLocalAi ? "Tersedia" : "Menunggu integrasi W07",
+                hasLocalAi ? "Tersedia" : "Lokal",
                 "nav_ai_outline"));
+
+        // 9. Notifikasi
+        boolean weatherNotif = notifPrefs == null || notifPrefs.isWeatherAlertsEnabled();
+        boolean communityNotif = notifPrefs == null || notifPrefs.isCommunityRepliesEnabled();
+        boolean generalNotif = notifPrefs == null || notifPrefs.isGeneralTipsEnabled();
+        out.add(new Item(
+                "notif_weather",
+                Category.NOTIFICATIONS,
+                "Peringatan Cuaca",
+                "Kabarkan perubahan cuaca atau peringatan dini di destinasi",
+                "notifikasi cuaca peringatan hujan",
+                ControlKind.TOGGLE,
+                true,
+                weatherNotif,
+                null,
+                "notifications"));
+        out.add(new Item(
+                "notif_community",
+                Category.NOTIFICATIONS,
+                "Balasan Komunitas",
+                "Beri tahu saat ada komentar baru pada diskusi Anda",
+                "notifikasi komunitas balasan komentar",
+                ControlKind.TOGGLE,
+                true,
+                communityNotif,
+                null,
+                "notifications"));
+        out.add(new Item(
+                "notif_general",
+                Category.NOTIFICATIONS,
+                "Panduan Perjalanan",
+                "Pengingat ringan saat membuka rute atau situs baru",
+                "notifikasi perjalanan panduan tips",
+                ControlKind.TOGGLE,
+                true,
+                generalNotif,
+                null,
+                "notifications"));
+        boolean hasNotif = reg.isConnected(SettingsAdapterRegistry.AdapterSlot.NOTIFICATIONS);
+        out.add(new Item(
+                "notif_test",
+                Category.NOTIFICATIONS,
+                "Kirim Notifikasi Uji",
+                reg.statusFor(SettingsAdapterRegistry.AdapterSlot.NOTIFICATIONS,
+                        "Periksa tampilan notifikasi di perangkat ini"),
+                "notifikasi uji tes izin",
+                ControlKind.ACTION,
+                true,
+                false,
+                hasNotif ? "Uji Sekarang" : "Aktifkan Izin",
+                "notifications"));
 
         // 9. Privasi & Izin
         out.add(new Item(

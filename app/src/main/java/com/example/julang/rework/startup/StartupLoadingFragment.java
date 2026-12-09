@@ -43,6 +43,7 @@ public class StartupLoadingFragment extends Fragment implements PreferencesContr
 
     private static final String ARG_COMPLETED = "completed_tasks";
     private static final String ARG_DEGRADED = "degraded_offline";
+    private static final long MIN_SPLASH_REVEAL_MS = 950L;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ExecutorService executor;
@@ -79,7 +80,12 @@ public class StartupLoadingFragment extends Fragment implements PreferencesContr
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         executor = Executors.newSingleThreadExecutor();
-        preferencesStore = JulangPreferencesStore.create(requireContext(), "guest_local");
+        if (requireContext().getApplicationContext() instanceof com.example.julang.JulangApplication) {
+            preferencesStore = ((com.example.julang.JulangApplication) requireContext().getApplicationContext())
+                    .getPreferencesStore();
+        } else {
+            preferencesStore = JulangPreferencesStore.create(requireContext(), "guest_local");
+        }
 
         sceneView = view.findViewById(R.id.rw_startup_scene_view);
         titleTv = view.findViewById(R.id.rw_startup_title_tv);
@@ -144,6 +150,7 @@ public class StartupLoadingFragment extends Fragment implements PreferencesContr
     private void runInitialization() {
         errorStateView.setVisibility(View.GONE);
         offlineContinueBtn.setVisibility(View.GONE);
+        final long startTimeMs = android.os.SystemClock.elapsedRealtime();
         executor.execute(() -> {
             AppResult<StartupCoordinator.ProgressSnapshot> result = coordinator.executeAll(snap ->
                     mainHandler.post(() -> {
@@ -151,7 +158,12 @@ public class StartupLoadingFragment extends Fragment implements PreferencesContr
                             renderProgress(snap);
                         }
                     }));
-            mainHandler.post(() -> {
+            PreferencesContract.PreferencesSnapshot snap = preferencesStore.snapshot();
+            AccessibilityEffectApplier.AppliedProfile profile =
+                    AccessibilityEffectApplier.compute(snap, readAnimatorScale());
+            long elapsed = android.os.SystemClock.elapsedRealtime() - startTimeMs;
+            long remainingMs = profile.reducedMotionEffective ? 0L : Math.max(0L, MIN_SPLASH_REVEAL_MS - elapsed);
+            mainHandler.postDelayed(() -> {
                 if (!isAdded() || getView() == null) {
                     return;
                 }
@@ -168,7 +180,7 @@ public class StartupLoadingFragment extends Fragment implements PreferencesContr
                             v -> runInitialization());
                     offlineContinueBtn.setVisibility(View.VISIBLE);
                 }
-            });
+            }, remainingMs);
         });
     }
 

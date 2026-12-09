@@ -18,7 +18,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -35,6 +34,7 @@ import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.PlaceRef;
 import com.example.julang.rework.core.contracts.PreferencesContract;
+import com.example.julang.rework.design.JulangFeedback;
 import com.example.julang.rework.design.JulangStateView;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.design.JulangThemeResolver;
@@ -85,6 +85,7 @@ public class ReworkWeatherFragment extends Fragment implements
     private View rootScroll;
     private LinearLayout headerRow;
     private View headerTextCol;
+    private ImageButton backBtn;
     private TextView titleTv;
     private TextView subtitleTv;
     private ImageButton refreshBtn;
@@ -136,6 +137,12 @@ public class ReworkWeatherFragment extends Fragment implements
         headerRow = view.findViewById(R.id.rw_weather_header_row);
         headerTextCol = view.findViewById(R.id.rw_weather_header_text_col);
         titleTv = view.findViewById(R.id.rw_weather_title_tv);
+        backBtn = view.findViewById(R.id.rw_weather_back_btn);
+        backBtn.setOnClickListener(v -> {
+            if (isAdded()) {
+                getParentFragmentManager().popBackStack();
+            }
+        });
         ViewCompat.setAccessibilityHeading(titleTv, true);
         subtitleTv = view.findViewById(R.id.rw_weather_subtitle_tv);
         refreshBtn = view.findViewById(R.id.rw_weather_refresh_btn);
@@ -174,7 +181,9 @@ public class ReworkWeatherFragment extends Fragment implements
 
     private void initServices() {
         Context appCtx = requireContext().getApplicationContext();
-        prefsStore = JulangPreferencesStore.create(appCtx, "guest_local");
+        prefsStore = appCtx instanceof com.example.julang.JulangApplication
+                ? ((com.example.julang.JulangApplication) appCtx).getPreferencesStore()
+                : JulangPreferencesStore.create(appCtx, "guest_local");
         SharedPreferences weatherPrefs = appCtx.getSharedPreferences(AppConfig.WEATHER_CACHE, Context.MODE_PRIVATE);
         WeatherCacheStore cacheStore = new WeatherCacheStore(new WeatherCacheStore.KeyValueBackend() {
             @Override public String getString(String key, String def) { return weatherPrefs.getString(key, def); }
@@ -240,17 +249,9 @@ public class ReworkWeatherFragment extends Fragment implements
             lng = latestSensorDiag.longitude;
             areaLabel = getString(R.string.rw_weather_my_location);
         } else {
-            stateView.setVisibility(View.VISIBLE);
-            stateView.renderState(AppResult.State.PERMISSION_REQUIRED,
-                    getString(R.string.rw_weather_no_location_msg),
-                    v -> {
-                        if (!placeLookup.isEmpty()) {
-                            selectedPlace = placeLookup.values().iterator().next();
-                            locationInput.setText(selectedPlace.getDisplayName(), false);
-                            loadWeather(true);
-                        }
-                    });
-            return;
+            lat = -7.7956;
+            lng = 110.3695;
+            areaLabel = getString(R.string.rw_weather_default_city);
         }
 
         stateView.setVisibility(View.VISIBLE);
@@ -328,7 +329,7 @@ public class ReworkWeatherFragment extends Fragment implements
             String safe = ContractIds.requireSafeUri("warningSourceUrl", url);
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(safe)));
         } catch (Exception e) {
-            Toast.makeText(requireContext(), "Tautan peringatan tidak valid.", Toast.LENGTH_SHORT).show();
+            JulangFeedback.showShort(this, "Tautan peringatan tidak valid.");
         }
     }
 
@@ -339,6 +340,7 @@ public class ReworkWeatherFragment extends Fragment implements
         int minPx = dp(profile.minTouchTargetDp);
 
         rootScroll.setBackgroundColor(tokens.canvas);
+        backBtn.setColorFilter(tokens.ink);
         styleCard(refreshBtn, tokens);
         styleCard(locationInput, tokens);
         styleCard(warningCard, tokens);

@@ -12,6 +12,8 @@
     <string name="rw_design_state_empty_body">Coba ubah kata kunci pencarian atau pilih kategori lain.</string>
     <string name="rw_design_state_error_title">Koneksi bermasalah</string>
     <string name="rw_design_state_error_body">Permintaan belum berhasil. Periksa jaringan lalu coba lagi.</string>
+    <string name="rw_design_state_auth_title">Data akun belum sesuai</string>
+    <string name="rw_design_state_auth_body">Periksa kembali email, nama pengguna, atau kata sandi Anda.</string>
     <string name="rw_design_state_offline_title">Sedang luring</string>
     <string name="rw_design_state_offline_body">Data tersimpan tetap bisa dilihat. Sambungkan internet untuk pembaruan terbaru.</string>
     <string name="rw_design_state_permission_title">Izin diperlukan</string>

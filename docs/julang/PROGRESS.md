@@ -72,3 +72,20 @@ Active Integration Branch: `julang/rework-integration` (`main` preserved untouch
   - **Traceability (`traceability.py report`):** `294 PASS`, `43 BLOCKED`, `131 NOT RUN`, `0 FAIL`, `0 SKIPPED` (`468 / 606` recorded; `0` missing/unsafe evidence paths; `W07` and `W09` ledgers remain uninitialized).
   - **Independent Read-Only Review (`research` subagent):** **`VERDICT: PASS`** with zero Critical/High/Medium blockers (two minor Low non-blocking suggestions recorded).
 - **Honest Remaining Blockers:** Live Android emulator/device UI journeys (`U022`, `MAP024–025`, `F008`, `F019`, `F022`, `3D020`, W05), host `/usr/bin/blender` `.blend` export (`3D006`), shell/server route wiring (`INTEGRATION_REQUEST.md` across W01–W08), and `W07`/`W09` remain open for subsequent integration.
+
+
+## Branch/Worktree Cleanup & W07 Completion — 2026-12-09
+
+- **Git Worktree & Branch Cleanup:**
+  - Verified all 11 linked worktrees under `.julang-worktrees-Julang/` (`W00`–`W06`, `coordinator-{auth,foundation,native-qa,orchestration}`) contained zero unique missing rework code (`W05`/`W06` matched `Julang/`, `coordinator-native-qa` only held the isolated `app/src/debug/` QA harness). Removed all 11 linked worktrees (`git worktree remove --force`), ran `git worktree prune`, removed `.julang-worktrees-Julang/`, and deleted all 11 temporary branches.
+  - `git branch -vv` now shows only `julang/rework-integration` and `main` (current `HEAD`: `1923674 nambah dikit`, `main` at `e61fdd0`); all W05/W06/W07/W08 and SQLite auth deliverables persist cleanly uncommitted in `Julang/`.
+- **W07 Complete (`Julang AI, Grounded Retrieval, Local Inference Research & Companion Integration`):**
+  - **Android Engine (`rework/ai/`):** `AiModels`, `PromptInjectionGuard` (HTML/credential/English+Indonesian injection stripping + `ReworkDeepLink.parse` `julang://` link enforcement), `LocalCatalogSourceAdapter`, `DeterministicSourceRetriever` (pre-retrieval authorization + whole-word specificity gate + >14d stale inventory flagging), `LocalCapabilityEvaluator`, `LocalModelPackCatalog` (reusing W08 `AssetPackManifest`/`AssetRef`), `AiInferenceProvider`, `RetrievalOnlyGroundedProvider` (abstention + `ForumDraftSuggestion.confirmedByUser = false`), `OptionalRemoteBackendProvider` (fail-closed without `remoteAiConsent`), `JulangAiSessionController` (single shared `CompanionAiSessionBridge` session, `ActivityManager` RAM/low-RAM check, account-switch wipe, foreign-snapshot block, cancellation, `MascotEvent` cues), and `AiSettingsAdapter`.
+  - **Declarative UI:** `ReworkAiFragment`, `AiConversationAdapter` (`ListAdapter` + `DiffUtil`), `rw_ai_fragment.xml`, `rw_ai_turn_card.xml`, `rw_ai_source_card.xml`, and `rw_ai_strings.xml`.
+  - **Backend Module (`backend/src/ai/routes.ts`):** `aiRegistrar` on `/api/v1/ai` (`/capabilities`, `/query` backed by `createRequireAuth`, W06 `CommunityRetrieval`, W05 `PlacesService`, injection sanitizer, `403` remote-without-consent check, abstention draft) + `backend/test/ai/ai.test.ts`.
+  - **Eval & Traceability:** `fixtures/ai/indonesian_eval_dataset_v1.json`, `feature-tools/ai/run_eval.py` (**`6 / 6` PASS -> `EVAL_RESULTS.md`**), `LOCAL_INFERENCE_RESEARCH.md`, `INTEGRATION_REQUEST.md`, `TEST_EVIDENCE.md`, `HANDOFF.md`, and `W07/requirements.json` (`23 PASS`, `3 BLOCKED`: `AI011`, `AI024`, `AI025`).
+- **Final Verified Checks (After Hardening Polish):**
+  - **Backend (`npm run build && npm test`):** Exit `0`, **`64 / 64` PASS** (`0` failed, `0` skipped).
+  - **Android (`:app:assembleDebug :app:lintDebug :app:testDebugUnitTest --console=plain`):** Exit `0`, **`106 / 106` JUnit tests PASS** across 39 suites (`0` failures/errors/skipped), **`0` SARIF lint findings** across W05–W08.
+  - **Evaluation & Scans:** `run_eval.py` **`6 / 6` PASS**; `gitleaks` **`0` leaks**; `traceability.py report` `317 PASS / 46 BLOCKED / 131 NOT RUN / 0 FAIL` (`0` missing/unsafe paths; only `W09` ledger uninitialized).
+  - **Independent Read-Only Review (`research`):** **`VERDICT: PASS`** (followed by fixing the Medium `ActivityManager` RAM/low-RAM check and Low touch-target/catalog polish, then re-verifying Gradle + backend).

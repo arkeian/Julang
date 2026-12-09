@@ -11,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -58,6 +59,7 @@ public class AccountProfileFragment extends Fragment
     private HostListener hostListener;
 
     private View rootView;
+    private ImageButton backBtn;
     private View guestCard;
     private View memberCard;
     private TextView titleTv;
@@ -99,7 +101,19 @@ public class AccountProfileFragment extends Fragment
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         executor = Executors.newSingleThreadExecutor();
-        preferencesStore = JulangPreferencesStore.create(requireContext(), "guest_local");
+        if (hostListener == null && getActivity() instanceof HostListener) {
+            hostListener = (HostListener) getActivity();
+        }
+        if (getActivity() instanceof AuthSessionManager.Host) {
+            AuthSessionManager.Host host = (AuthSessionManager.Host) getActivity();
+            preferencesStore = host.preferencesStore();
+            if (sessionManager == null) {
+                sessionManager = host.authSessionManager();
+            }
+        }
+        if (preferencesStore == null) {
+            preferencesStore = JulangPreferencesStore.create(requireContext(), "guest_local");
+        }
         if (sessionManager == null) {
             BackendEndpointConfig cfg = BackendEndpointConfig.create(
                     BuildConfig.DEBUG ? "http://10.0.2.2:8080" : "https://api.julang.local",
@@ -116,6 +130,14 @@ public class AccountProfileFragment extends Fragment
         }
 
         rootView = view.findViewById(R.id.rw_auth_profile_root);
+        backBtn = view.findViewById(R.id.rw_auth_profile_back_btn);
+        if (backBtn != null) {
+            backBtn.setOnClickListener(v -> {
+                if (getActivity() != null) {
+                    getActivity().getOnBackPressedDispatcher().onBackPressed();
+                }
+            });
+        }
         guestCard = view.findViewById(R.id.rw_auth_profile_guest_card);
         memberCard = view.findViewById(R.id.rw_auth_profile_member_card);
         titleTv = view.findViewById(R.id.rw_auth_profile_title_tv);
@@ -348,6 +370,9 @@ public class AccountProfileFragment extends Fragment
         }
 
         titleTv.setTextColor(tokens.ink);
+        if (backBtn != null) {
+            backBtn.setColorFilter(tokens.ink);
+        }
         titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f * profile.fontScaleMultiplier);
         guestHeadingTv.setTextColor(tokens.ink);
         guestBodyTv.setTextColor(tokens.inkMuted);

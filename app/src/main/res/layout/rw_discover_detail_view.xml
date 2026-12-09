@@ -60,7 +60,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
-                        android:fontFamily="@font/quicksand_bold"
+                        android:fontFamily="sans-serif-medium"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp" />
 
@@ -70,7 +70,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/quicksand_medium"
+                        android:fontFamily="sans-serif"
                         android:textColor="@color/rw_design_ink_muted" />
                 </LinearLayout>
 
@@ -90,7 +90,7 @@
             style="@style/RwDesign_TextBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/quicksand_medium"
+            android:fontFamily="sans-serif"
             android:lineSpacingExtra="3dp"
             android:textColor="@color/rw_design_ink_muted" />
 

@@ -24,10 +24,14 @@ export function createCommunityModule(d: CommunityDependencies): JulangModuleReg
 function createCommunityRouter(d: CommunityDependencies) {
     const r = Router();
     const retrieval = createCommunityRetrieval(d.store, d.authStore);
-    r.use(createRequireAuth(d.config, d.authStore));
-    r.use(createRateLimitMiddleware({ windowMs: 60000, maxRequests: 120, keyExtractor: req => (req as AuthenticatedRequest).auth?.userId || null }));
+    const ipLimiter = createRateLimitMiddleware({ windowMs: 60000, maxRequests: 120, keyExtractor: req => req.ip || 'ip' });
+    const guestActor: NonNullable<AuthenticatedRequest['auth']> = {
+        userId: 'guest_public_reader',
+        sessionId: 'guest_public_session',
+        role: 'MEMBER',
+        jti: 'guest_public_jti',
+    };
     r.use((req, res, next) => {
-        res.setHeader('Cache-Control', 'no-store');
         const length = Number(req.header('Content-Length') || 0);
         if (length > 8192 || Buffer.byteLength(JSON.stringify(req.body || {})) > 8192)
             return next(new AppError(413, 'VALIDATION_ERROR', 'Payload komunitas terlalu besar'));
@@ -57,20 +61,7 @@ function createCommunityRouter(d: CommunityDependencies) {
         }
         return value;
     }
-    const handle = (fn: (req: AuthenticatedRequest) => unknown) => (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
-        try {
-            Promise.resolve(fn(req)).then(value => project(value,req.auth)).then(value => {
-                if(value===null) throw new AppError(404,'NOT_FOUND','Diskusi tidak tersedia');
-                res.json(okEnvelope(value));
-            }).catch(next);
-        }
-        catch (e) {
-            next(e);
-        }
-    };
-    const who = (req: AuthenticatedRequest) => req.auth!;
     const target = (req: AuthenticatedRequest) => parse(id, req.params.id);
-    const op = (req: AuthenticatedRequest) => parse(id, req.header('Idempotency-Key'));
     const query = (req: AuthenticatedRequest) => {
         const q = { ...req.query } as Record<string, unknown>;
         if (q.limit !== undefined) {
@@ -85,6 +76,73 @@ function createCommunityRouter(d: CommunityDependencies) {
         }
         return q;
     };
+    const isStrictlyPublic = (item: unknown): item is Record<string, unknown> => {
+        if (!item || typeof item !== 'object') return false;
+        const c = item as Record<string, unknown>;
+        return c.visibility === 'PUBLIC' && c.state === 'ACTIVE' && c.approval === 'APPROVED';
+    };
+    const sanitizePublicDto = (value: unknown): unknown => {
+        if (!value || typeof value !== 'object') return value;
+        const dto = value as Record<string, unknown>;
+        if (Array.isArray(dto.items)) {
+            return {
+                ...dto,
+                items: dto.items.filter(isStrictlyPublic).map(it => ({ ...it, myVote: 0, saved: false })),
+            };
+        }
+        if (typeof dto.id === 'string') {
+            return { ...dto, myVote: 0, saved: false };
+        }
+        return value;
+    };
+    const handlePublic = (fn: (req: AuthenticatedRequest) => unknown) => (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+        try {
+            res.setHeader('Cache-Control', 'public, max-age=30');
+            Promise.resolve(fn(req)).then(value => project(value, guestActor)).then(value => {
+                if (value === null) throw new AppError(404, 'NOT_FOUND', 'Diskusi tidak tersedia');
+                res.json(okEnvelope(sanitizePublicDto(value)));
+            }).catch(next);
+        } catch (e) {
+            next(e);
+        }
+    };
+
+    // Unauthenticated read-only browsing of strictly PUBLIC + ACTIVE + APPROVED discussions
+    r.get('/public/threads', ipLimiter, handlePublic(req => {
+        const q = { ...query(req), saved: false };
+        return d.store.listPublic(guestActor, q);
+    }));
+    r.get('/public/content/:id', ipLimiter, handlePublic(req => {
+        const item = d.store.get(guestActor, target(req));
+        if (!isStrictlyPublic(item)) throw new AppError(404, 'NOT_FOUND', 'Diskusi tidak tersedia');
+        return item;
+    }));
+    r.get('/public/threads/:id/comments', ipLimiter, handlePublic(req => {
+        const tid = target(req);
+        const root = d.store.get(guestActor, tid);
+        if (!isStrictlyPublic(root)) throw new AppError(404, 'NOT_FOUND', 'Diskusi tidak tersedia');
+        return d.store.commentsPublic(guestActor, tid, query(req));
+    }));
+
+    r.use(createRequireAuth(d.config, d.authStore));
+    r.use(createRateLimitMiddleware({ windowMs: 60000, maxRequests: 120, keyExtractor: req => (req as AuthenticatedRequest).auth?.userId || null }));
+    r.use((_req, res, next) => {
+        res.setHeader('Cache-Control', 'no-store');
+        next();
+    });
+    const handle = (fn: (req: AuthenticatedRequest) => unknown) => (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+        try {
+            Promise.resolve(fn(req)).then(value => project(value,req.auth)).then(value => {
+                if(value===null) throw new AppError(404,'NOT_FOUND','Diskusi tidak tersedia');
+                res.json(okEnvelope(value));
+            }).catch(next);
+        }
+        catch (e) {
+            next(e);
+        }
+    };
+    const who = (req: AuthenticatedRequest) => req.auth!;
+    const op = (req: AuthenticatedRequest) => parse(id, req.header('Idempotency-Key'));
     r.get('/policy', handle(() => ({ version: 'community-v1', text: 'Hormati sesama. Bagikan pengalaman dengan jujur. Jangan kirim data pribadi, spam, ancaman, atau konten ilegal. Tandai tempat melalui direktori. Laporkan pelanggaran; suara turun tidak menghapus diskusi. Keputusan moderasi dapat diajukan banding.' })));
     r.post('/policy', handle(req => { const b = parse(z.object({ version: z.literal('community-v1') }).strict(), req.body); d.store.acknowledge(who(req), b.version); return { accepted: true }; }));
     r.get('/threads', handle(req => d.store.list(who(req), query(req))));
@@ -93,7 +151,18 @@ function createCommunityRouter(d: CommunityDependencies) {
     r.patch('/content/:id', handle(req => d.store.edit(who(req), op(req), target(req), req.body)));
     // Android's platform HttpURLConnection documents PUT; keep PATCH for compatible callers.
     r.put('/content/:id', handle(req => d.store.edit(who(req), op(req), target(req), req.body)));
-    r.delete('/content/:id', handle(req => { const b = parse(z.object({ revision: z.number().int().positive() }).strict(), req.body); return d.store.remove(who(req), op(req), target(req), b.revision); }));
+    r.delete('/content/:id', handle(req => {
+        const hasBodyKeys = req.body !== undefined && req.body !== null && typeof req.body === 'object' && !Array.isArray(req.body) && Object.keys(req.body).length > 0;
+        let revision: number;
+        if (hasBodyKeys) {
+            revision = parse(z.object({ revision: z.number().int().positive() }).strict(), req.body).revision;
+        } else {
+            const rawQuery = typeof req.query.revision === 'string' && /^\d+$/.test(req.query.revision)
+                ? Number(req.query.revision) : undefined;
+            revision = parse(z.number().int().positive(), rawQuery);
+        }
+        return d.store.remove(who(req), op(req), target(req), revision);
+    }));
     r.get('/threads/:id/comments', handle(req => d.store.comments(who(req), target(req), query(req))));
     r.post('/threads/:id/comments', handle(req => d.store.reply(who(req), op(req), target(req), req.body)));
     r.put('/content/:id/vote', handle(req => { const b = parse(z.object({ value: z.number().int().min(-1).max(1) }).strict(), req.body); return d.store.setVote(who(req), op(req), target(req), b.value); }));

@@ -134,8 +134,7 @@ final class CommunityViews {
         tv.setGravity(Gravity.CENTER);
         tv.setMinHeight(dp(48));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f * fontScale());
-        Typeface face = ResourcesCompat.getFont(context, selected ? R.font.quicksand_bold : R.font.quicksand_medium);
-        tv.setTypeface(face == null ? (selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT) : face);
+        tv.setTypeface(Typeface.create(selected ? "sans-serif-medium" : "sans-serif", selected ? Typeface.BOLD : Typeface.NORMAL));
         tv.setTextColor(selected ? tokens.onPrimary : tokens.ink);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(dp(24));
@@ -159,12 +158,10 @@ final class CommunityViews {
         v.setLineSpacing(dp(3), 1f);
         v.setTextIsSelectable(!heading);
         if (heading) {
-            Typeface face = ResourcesCompat.getFont(context, R.font.quicksand_bold);
-            v.setTypeface(face == null ? Typeface.DEFAULT_BOLD : face);
+            v.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
             ViewCompat.setAccessibilityHeading(v, true);
         } else {
-            Typeface face = ResourcesCompat.getFont(context, R.font.quicksand_medium);
-            if (face != null) v.setTypeface(face, (prefs != null && prefs.boldReadability) ? Typeface.BOLD : Typeface.NORMAL);
+            v.setTypeface(Typeface.SANS_SERIF, (prefs != null && prefs.boldReadability) ? Typeface.BOLD : Typeface.NORMAL);
         }
         return v;
     }

@@ -1,0 +1,272 @@
+[
+  {
+    "id": "AI001",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/ReworkAiFragment.java",
+      "app/src/main/java/com/example/julang/rework/ai/JulangAiSessionController.java",
+      "app/src/main/java/com/example/julang/rework/mascot/CompanionAiSessionBridge.java"
+    ],
+    "notes": "Central AI workspace and floating companion share the single sessionId and place context through CompanionAiSessionBridge with JulangMascotView reactions.",
+    "decision": ""
+  },
+  {
+    "id": "AI002",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/LocalCatalogSourceAdapter.java",
+      "app/src/main/java/com/example/julang/rework/ai/DeterministicSourceRetriever.java",
+      "backend/src/ai/routes.ts"
+    ],
+    "notes": "Quick search, place guidance, and forum recommendation retrieval across verified places and authorized community records.",
+    "decision": ""
+  },
+  {
+    "id": "AI003",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/DeterministicSourceRetriever.java",
+      "backend/src/ai/routes.ts",
+      "backend/src/community/retrieval.ts"
+    ],
+    "notes": "Retrieval-first flow fetches authorized community and place sources before synthesizing answers.",
+    "decision": ""
+  },
+  {
+    "id": "AI004",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/DeterministicSourceRetriever.java",
+      "docs/julang/packages/W07/LOCAL_INFERENCE_RESEARCH.md"
+    ],
+    "notes": "Deterministic Indonesian stopword-aware full-text scoring + SQLite LIKE query path implemented; semantic runtime comparison documented honestly.",
+    "decision": ""
+  },
+  {
+    "id": "AI005",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/AiModels.java",
+      "app/src/main/java/com/example/julang/rework/ai/AiConversationAdapter.java",
+      "docs/julang/packages/W07/EVAL_RESULTS.md"
+    ],
+    "notes": "Grounded answers attach dated source cards linking via julang:// deep links back to place/community screens.",
+    "decision": ""
+  },
+  {
+    "id": "AI006",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/AiModels.java",
+      "app/src/main/java/com/example/julang/rework/ai/DeterministicSourceRetriever.java"
+    ],
+    "notes": "ClaimClassification distinguishes VERIFIED_METADATA, COMMUNITY_OPINION, OUTDATED_REPORT (>14 days), and MODEL_INFERENCE badges.",
+    "decision": ""
+  },
+  {
+    "id": "AI007",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/RetrievalOnlyGroundedProvider.java",
+      "app/src/test/java/com/example/julang/rework/ai/AiRetrievalAndSecurityTest.java"
+    ],
+    "notes": "Insufficient evidence abstains explicitly and emits an unconfirmed ForumDraftSuggestion (confirmedByUser=false) for manual review.",
+    "decision": ""
+  },
+  {
+    "id": "AI008",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/RetrievalOnlyGroundedProvider.java",
+      "docs/julang/packages/W07/EVAL_RESULTS.md",
+      "backend/test/ai/ai.test.ts"
+    ],
+    "notes": "Verified abstention on unknown queries and stale-inventory warnings rather than inventing store stock, ticket prices, or weather.",
+    "decision": ""
+  },
+  {
+    "id": "AI009",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/ReworkAiFragment.java",
+      "app/src/main/java/com/example/julang/rework/ai/OptionalRemoteBackendProvider.java"
+    ],
+    "notes": "Retains ML Kit photo recognition shortcut while gating optional remote AI behind explicit account consent.",
+    "decision": ""
+  },
+  {
+    "id": "AI010",
+    "status": "PASS",
+    "evidence": [
+      "docs/julang/packages/W07/LOCAL_INFERENCE_RESEARCH.md",
+      "app/src/main/java/com/example/julang/rework/ai/LocalCapabilityEvaluator.java"
+    ],
+    "notes": "Evaluated llama.cpp and MediaPipe LLM Inference on ABI/RAM/licensing tradeoffs before shipping any NDK binary.",
+    "decision": ""
+  },
+  {
+    "id": "AI011",
+    "status": "BLOCKED",
+    "evidence": [
+      "docs/julang/packages/W07/LOCAL_INFERENCE_RESEARCH.md"
+    ],
+    "notes": "Latency, memory, thermal, and battery measurements of quantized GGUF/MediaPipe models require physical Android arm64 hardware and optional native runtime not shipped in this workspace.",
+    "decision": "Measure on physical mid-range and flagship arm64 devices once optional model binary hosting is provisioned."
+  },
+  {
+    "id": "AI012",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/LocalCapabilityEvaluator.java",
+      "app/src/main/java/com/example/julang/rework/ai/LocalModelPackCatalog.java",
+      "app/src/main/assets/rework/ai/model_packs_v1.json"
+    ],
+    "notes": "Capability tiers gate RAM/heap/ABI cleanly and expose model pack metadata via W08 AssetPackManifest/AssetRef without duplicating downloaders.",
+    "decision": ""
+  },
+  {
+    "id": "AI013",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/RetrievalOnlyGroundedProvider.java",
+      "app/src/main/java/com/example/julang/rework/ai/JulangAiSessionController.java",
+      "app/src/test/java/com/example/julang/rework/ai/JulangAiSessionControllerTest.java"
+    ],
+    "notes": "Offline deterministic retrieval remains fully useful when remote provider is declined, offline, or unconfigured.",
+    "decision": ""
+  },
+  {
+    "id": "AI014",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/AiInferenceProvider.java",
+      "app/src/main/java/com/example/julang/rework/ai/RetrievalOnlyGroundedProvider.java",
+      "app/src/main/java/com/example/julang/rework/ai/OptionalRemoteBackendProvider.java"
+    ],
+    "notes": "Uniform AiInferenceProvider interface with typed AppResult<AiAnswerResult> across local and optional remote paths.",
+    "decision": ""
+  },
+  {
+    "id": "AI015",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/OptionalRemoteBackendProvider.java",
+      "backend/src/ai/routes.ts"
+    ],
+    "notes": "Zero embedded provider keys on client or fixtures; Gitleaks reports 0 leaks across all 10 scanned directories.",
+    "decision": ""
+  },
+  {
+    "id": "AI016",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/OptionalRemoteBackendProvider.java",
+      "backend/src/ai/routes.ts",
+      "backend/test/ai/ai.test.ts"
+    ],
+    "notes": "Remote inference requests fail closed on client and return HTTP 403 on backend without explicit user remoteAiConsent.",
+    "decision": ""
+  },
+  {
+    "id": "AI017",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/DeterministicSourceRetriever.java",
+      "backend/src/community/retrieval.ts",
+      "backend/test/ai/ai.test.ts"
+    ],
+    "notes": "Authorization, blocked-author filtering, hidden/deleted moderation checks, and active-account checks execute prior to retrieval scoring.",
+    "decision": ""
+  },
+  {
+    "id": "AI018",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/PromptInjectionGuard.java",
+      "backend/src/ai/routes.ts",
+      "app/src/test/java/com/example/julang/rework/ai/AiRetrievalAndSecurityTest.java"
+    ],
+    "notes": "Retrieved community text stripped of HTML, credentials, and English/Indonesian prompt-injection instructions prior to ranking/display.",
+    "decision": ""
+  },
+  {
+    "id": "AI019",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/JulangAiSessionController.java",
+      "app/src/main/java/com/example/julang/rework/ai/AiModels.java"
+    ],
+    "notes": "Zero autonomous forum posts, navigation jumps, or account changes; drafted posts require explicit user click and review.",
+    "decision": ""
+  },
+  {
+    "id": "AI020",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/PromptInjectionGuard.java",
+      "app/src/test/java/com/example/julang/rework/ai/AiRetrievalAndSecurityTest.java"
+    ],
+    "notes": "Only validated internal julang:// deep links accepted; external https/javascript/file links fail closed.",
+    "decision": ""
+  },
+  {
+    "id": "AI021",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/JulangAiSessionController.java",
+      "app/src/main/java/com/example/julang/rework/ai/ReworkAiFragment.java",
+      "app/src/test/java/com/example/julang/rework/ai/JulangAiSessionControllerTest.java"
+    ],
+    "notes": "History clearing, account-switch wipe, AI off toggle, and optional pack/capability visibility exposed cleanly.",
+    "decision": ""
+  },
+  {
+    "id": "AI022",
+    "status": "PASS",
+    "evidence": [
+      "fixtures/ai/indonesian_eval_dataset_v1.json"
+    ],
+    "notes": "Curated labeled Indonesian eval dataset covering Borobudur, South Surabaya Hot Wheels stale inventory, abstention, prompt injection, private notes, and deleted posts.",
+    "decision": ""
+  },
+  {
+    "id": "AI023",
+    "status": "PASS",
+    "evidence": [
+      "feature-tools/ai/run_eval.py",
+      "docs/julang/packages/W07/EVAL_RESULTS.md"
+    ],
+    "notes": "Automated evaluation runner measured 6/6 scenarios passing (0 failures) with latency and citation verification.",
+    "decision": ""
+  },
+  {
+    "id": "AI024",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/test/java/com/example/julang/rework/ai/JulangAiSessionControllerTest.java",
+      "backend/test/ai/ai.test.ts"
+    ],
+    "notes": "JVM + backend tests pass for cross-account isolation, foreign snapshot rejection, prompt injection, fallback, and disable states; live Android process-death activity recreation remains unrun.",
+    "decision": "Run instrumentation process-death and cancellation test after host Activity wiring."
+  },
+  {
+    "id": "AI025",
+    "status": "BLOCKED",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/JulangAiSessionController.java",
+      "app/src/main/res/layout/rw_ai_fragment.xml"
+    ],
+    "notes": "MascotEvent transitions and accessible XML UI compile with 0 SARIF issues; live emulator screenshots, reduced-motion reel, and TalkBack manual pass remain unrun.",
+    "decision": "Capture API 24 + API 35 light/dark/TalkBack UI screenshots once shell navigation is wired."
+  },
+  {
+    "id": "AI026",
+    "status": "PASS",
+    "evidence": [
+      "app/src/main/java/com/example/julang/rework/ai/RetrievalOnlyGroundedProvider.java",
+      "app/src/main/res/layout/rw_ai_turn_card.xml"
+    ],
+    "notes": "Every AI response footer explicitly discloses limitations for opening hours, live inventory, routing, and field weather.",
+    "decision": ""
+  }
+]

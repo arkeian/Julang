@@ -1,6 +1,7 @@
 package com.example.julang.rework.discover;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -13,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -119,7 +121,11 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         }
         initialized = true;
 
-        ui = new AndroidDiscoveryUi(requireContext(), JulangPreferencesStore.create(requireContext(), "guest_local").snapshot());
+        Context appCtx = requireContext().getApplicationContext();
+        JulangPreferencesStore store = appCtx instanceof com.example.julang.JulangApplication
+                ? ((com.example.julang.JulangApplication) appCtx).getPreferencesStore()
+                : JulangPreferencesStore.create(appCtx, "guest_local");
+        ui = new AndroidDiscoveryUi(requireContext(), store.snapshot());
         View root = inflater.inflate(R.layout.rw_discover_fragment, parent, false);
         root.setBackgroundColor(ui.tokens.canvas);
 
@@ -371,15 +377,23 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
 
         PlaceRef p = directory.findById(selected);
         LinearLayout topBar = detailView.findViewById(R.id.rw_discover_detail_topbar);
-        TextView backPill = ui.chip(ui.s(R.string.rw_discover_back), ui.s(R.string.rw_discover_back), false, () -> {
+        ImageButton backBtn = new ImageButton(requireContext());
+        backBtn.setImageResource(R.drawable.rw_design_ic_arrow_back);
+        backBtn.setColorFilter(ui.tokens.ink);
+        backBtn.setBackgroundResource(android.R.color.transparent);
+        backBtn.setContentDescription(ui.s(R.string.rw_discover_back));
+        backBtn.setMinimumWidth(ui.dp(48));
+        backBtn.setMinimumHeight(ui.dp(48));
+        backBtn.setOnClickListener(v -> {
             selected = null;
             render();
         });
-        topBar.addView(backPill);
+        topBar.addView(backBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         topBar.addView(new View(requireContext()), new LinearLayout.LayoutParams(0, 1, 1f));
         if (p != null) {
             boolean isSaved = savesCurrent() && saved != null && saved.ids.contains(p.getPlaceId());
-            topBar.addView(createBookmarkChip(p.getPlaceId(), p.getDisplayName(), isSaved));
+            topBar.addView(createBookmarkIcon(p.getPlaceId(), p.getDisplayName(), isSaved),
+                    new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         }
 
         LinearLayout hero = detailView.findViewById(R.id.rw_discover_detail_hero);
@@ -394,15 +408,24 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             return;
         }
 
+        com.example.julang.data.CultureRepository legacyRepo =
+                requireContext().getApplicationContext() instanceof com.example.julang.JulangApplication
+                        ? ((com.example.julang.JulangApplication) requireContext().getApplicationContext()).getCultureRepository()
+                        : new com.example.julang.data.CultureRepository(requireContext());
+        com.example.julang.data.CulturePlace legacyPlace = legacyRepo.byId(p.getPlaceId());
+        int photoRes = 0;
+        if (legacyPlace != null && legacyPlace.imageName != null) {
+            photoRes = requireContext().getResources().getIdentifier(
+                    legacyPlace.imageName.trim(), "drawable", requireContext().getPackageName());
+        }
         ImageView thumb = detailView.findViewById(R.id.rw_discover_detail_thumb);
-        thumb.setImageResource("Candi".equals(p.getCategory()) ? R.drawable.rw_discover_thumb_candi
-                : "Museum".equals(p.getCategory()) ? R.drawable.rw_discover_thumb_museum
-                : R.drawable.rw_discover_thumb_heritage);
+        thumb.setClipToOutline(true);
+        thumb.setImageResource(photoRes != 0 ? photoRes : R.drawable.photo_borobudur);
 
         TextView badge = detailView.findViewById(R.id.rw_discover_detail_badge);
         GradientDrawable badgeBg = new GradientDrawable();
         badgeBg.setColor(ui.tokens.primaryContainer);
-        badgeBg.setCornerRadius(ui.dp(99));
+        badgeBg.setCornerRadius(ui.dp(8));
         badge.setBackground(badgeBg);
         badge.setTextColor(ui.tokens.primary);
         badge.setText(localizeCategory(p.getCategory()));
@@ -421,14 +444,25 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         storyTv.setText(d.description == null ? ui.s(R.string.rw_discover_story_missing) : d.description);
 
         LinearLayout sourceSlot = detailView.findViewById(R.id.rw_discover_detail_source_slot);
-        sourceSlot.addView(ui.chip(ui.s(R.string.rw_discover_info_source_btn), ui.s(R.string.rw_discover_info_source_btn), false, () -> {
+        final String sourceMsg = (legacyPlace != null && legacyPlace.photoCredit != null && !legacyPlace.photoCredit.isEmpty())
+                ? legacyPlace.photoCredit + "\n\n" + ui.s(R.string.rw_discover_source_unknown)
+                : ui.s(R.string.rw_discover_source_unknown);
+        ImageButton infoBtn = new ImageButton(requireContext());
+        infoBtn.setImageResource(R.drawable.rw_design_ic_info_help);
+        infoBtn.setColorFilter(ui.tokens.inkMuted);
+        infoBtn.setBackgroundResource(android.R.color.transparent);
+        infoBtn.setContentDescription(ui.s(R.string.rw_discover_info_source_btn));
+        infoBtn.setMinimumWidth(ui.dp(48));
+        infoBtn.setMinimumHeight(ui.dp(48));
+        infoBtn.setOnClickListener(v -> {
             if (sourceDialog != null) sourceDialog.dismiss();
             sourceDialog = new AlertDialog.Builder(requireContext())
                     .setTitle(ui.s(R.string.rw_discover_info_source_title))
-                    .setMessage(ui.s(R.string.rw_discover_source_unknown))
-                    .setPositiveButton(ui.s(R.string.rw_discover_back), null)
+                    .setMessage(sourceMsg)
+                    .setPositiveButton(android.R.string.ok, null)
                     .show();
-        }));
+        });
+        sourceSlot.addView(infoBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
 
         detailSavePanel = detailView.findViewById(R.id.rw_discover_detail_save_feedback);
         updateDetailSave();
@@ -481,28 +515,21 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         restored = null;
     }
 
-    private TextView createBookmarkChip(String id, String name, boolean isSaved) {
-        TextView chip = new TextView(requireContext());
-        chip.setText(ui.s(isSaved ? R.string.rw_discover_saved_tab : R.string.rw_discover_saved_add));
-        chip.setContentDescription(ui.s(isSaved ? R.string.rw_discover_saved_remove_named : R.string.rw_discover_saved_add_named, name));
-        chip.setSelected(isSaved);
+    private ImageButton createBookmarkIcon(String id, String name, boolean isSaved) {
+        ImageButton btn = new ImageButton(requireContext());
+        btn.setImageResource(isSaved
+                ? R.drawable.rw_design_ic_bookmark_filled
+                : R.drawable.rw_design_ic_bookmark_outline);
+        btn.setColorFilter(isSaved ? ui.tokens.primary : ui.tokens.inkMuted);
+        btn.setBackgroundResource(android.R.color.transparent);
+        btn.setContentDescription(ui.s(isSaved ? R.string.rw_discover_saved_remove_named : R.string.rw_discover_saved_add_named, name));
+        btn.setSelected(isSaved);
         boolean ready = !savesBusy && savesCurrent() && saved != null && saved.status == SavedPlacesStore.Status.READY;
-        chip.setEnabled(ready);
-        chip.setGravity(Gravity.CENTER);
-        chip.setMinHeight(ui.dp(48));
-        chip.setPadding(ui.dp(14), ui.dp(6), ui.dp(14), ui.dp(6));
-        chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * ui.profile.fontScaleMultiplier);
-        Typeface font = ResourcesCompat.getFont(requireContext(), R.font.quicksand_bold);
-        if (font != null) chip.setTypeface(font);
-        chip.setTextColor(isSaved ? ui.tokens.onPrimary : ui.tokens.primary);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(ui.dp(99));
-        bg.setColor(isSaved ? ui.tokens.primary : ui.tokens.primaryContainer);
-        chip.setBackground(bg);
-        chip.setClickable(true);
-        chip.setFocusable(true);
-        chip.setOnClickListener(v -> changeSave(id, !isSaved));
-        return chip;
+        btn.setEnabled(ready);
+        btn.setMinimumWidth(ui.dp(48));
+        btn.setMinimumHeight(ui.dp(48));
+        btn.setOnClickListener(v -> changeSave(id, !isSaved));
+        return btn;
     }
 
     private LinearLayout buildActionTile(@DrawableRes int iconRes, String label, boolean enabled, Runnable onClick) {

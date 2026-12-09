@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:layout_marginBottom="12dp"
-                android:fontFamily="@font/quicksand_medium"
+                android:fontFamily="sans-serif"
                 android:text="@string/rw_discover_intro"
                 android:textColor="@color/rw_design_ink_muted" />
 
@@ -85,7 +85,7 @@
                         style="@style/RwDesign_TextCaption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/quicksand_bold"
+                        android:fontFamily="sans-serif-medium"
                         android:text="@string/rw_discover_recognize" />
                 </LinearLayout>
             </FrameLayout>
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@null"
-                    android:fontFamily="@font/quicksand_medium"
+                    android:fontFamily="sans-serif"
                     android:hint="@string/rw_discover_search"
                     android:imeOptions="actionSearch"
                     android:importantForAutofill="no"
@@ -164,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="8dp"
-                android:fontFamily="@font/quicksand_bold"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/rw_design_ink" />
 
             <!-- Empty state card with live Julang hornbill mascot -->
@@ -189,7 +189,7 @@
                     style="@style/RwDesign_TextBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/quicksand_medium"
+                    android:fontFamily="sans-serif"
                     android:gravity="center"
                     android:textColor="@color/rw_design_ink_muted" />
             </LinearLayout>

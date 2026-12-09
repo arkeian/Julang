@@ -21,6 +21,11 @@ public final class AuthSessionManager {
         void onSessionChanged(AuthSession session);
     }
 
+    public interface Host {
+        AuthSessionManager authSessionManager();
+        JulangPreferencesStore preferencesStore();
+    }
+
     private static final long REFRESH_SKEW_MS = 30_000L;
 
     private final JulangAuthApiClient apiClient;

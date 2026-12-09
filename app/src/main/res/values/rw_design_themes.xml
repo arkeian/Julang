@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="RwDesign_Theme" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">@font/quicksand</item>
-        <item name="fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
         <item name="colorPrimary">@color/rw_design_primary</item>
         <item name="colorOnPrimary">@color/rw_design_on_primary</item>
         <item name="colorPrimaryContainer">@color/rw_design_primary_container</item>
@@ -27,25 +27,34 @@
         <item name="rw_design_focusRingColor">@color/rw_design_focus_ring</item>
     </style>
 
-    <style name="RwDesign_TextDisplay" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/quicksand</item>
+    <!-- Quicksand reserved strictly for display headlines; body/UI use clean sans-serif with fluid line spacing -->
+    <style name="RwDesign_TextDisplay" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/quicksand_bold</item>
+        <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:lineSpacingMultiplier">1.22</item>
         <item name="android:textColor">@color/rw_design_ink</item>
     </style>
 
     <style name="RwDesign_TextHeading" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:lineSpacingMultiplier">1.28</item>
         <item name="android:textColor">@color/rw_design_ink</item>
     </style>
 
     <style name="RwDesign_TextBody" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
         <item name="android:textColor">@color/rw_design_ink</item>
     </style>
 
     <style name="RwDesign_TextCaption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:lineSpacingMultiplier">1.3</item>
         <item name="android:textColor">@color/rw_design_ink_muted</item>
     </style>
 </resources>

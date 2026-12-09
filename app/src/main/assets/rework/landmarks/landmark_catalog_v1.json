@@ -3,10 +3,10 @@
   "assetId": "asset_borobudur_3d_v1",
   "placeId": "borobudur",
   "title": "Candi Borobudur",
-  "subtitle": "Rekonstruksi Ilustratif \u00b7 Bukan Foto Asli",
+  "subtitle": "Model 3D \u00b7 Bangunan Bersejarah",
   "classification": "ILLUSTRATIVE_3D_RECONSTRUCTION",
   "coordinateSystem": "WGS84 local tangent frame (center -7.6079, 110.2038, meters)",
-  "provenance": "Original procedural W08 geometry informed by UNESCO/Kemdikbud open architectural proportions; CC-BY-4.0 Julang project",
+  "provenance": "Rekonstruksi proporsi arsitektur Candi Borobudur berbasis referensi terbuka UNESCO & Kemdikbud; lisensi CC-BY-4.0",
   "viewpoints": [
     {
       "viewpointId": "north",

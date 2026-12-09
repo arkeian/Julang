@@ -60,14 +60,9 @@ public class JulangTactileButton extends FrameLayout {
         labelView = new TextView(context);
         labelView.setGravity(Gravity.CENTER);
         labelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        Typeface quicksand = ResourcesCompat.getFont(context, R.font.quicksand_bold);
-        if (quicksand != null) {
-            labelView.setTypeface(quicksand, Typeface.BOLD);
-        } else {
-            labelView.setTypeface(Typeface.DEFAULT_BOLD);
-        }
-        int padH = dp(18);
-        int padV = dp(12);
+        labelView.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        int padH = dp(16);
+        int padV = dp(10);
         labelView.setPadding(padH, padV, padH, padV);
         LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.CENTER;
@@ -132,11 +127,18 @@ public class JulangTactileButton extends FrameLayout {
             case MotionEvent.ACTION_DOWN:
                 renderBackground(true);
                 if (!reducedMotion) {
-                    labelView.setTranslationY(dp(2));
+                    animate().scaleX(0.97f).scaleY(0.97f).setDuration(90L).start();
+                    labelView.setTranslationY(dp(1));
                 }
                 return true;
             case MotionEvent.ACTION_UP:
                 renderBackground(false);
+                if (!reducedMotion) {
+                    animate().scaleX(1f).scaleY(1f).setDuration(120L).start();
+                } else {
+                    setScaleX(1f);
+                    setScaleY(1f);
+                }
                 labelView.setTranslationY(0f);
                 if (hapticsEnabled) {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
@@ -148,6 +150,8 @@ public class JulangTactileButton extends FrameLayout {
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 renderBackground(false);
+                setScaleX(1f);
+                setScaleY(1f);
                 labelView.setTranslationY(0f);
                 return true;
             default:
@@ -162,8 +166,8 @@ public class JulangTactileButton extends FrameLayout {
 
     private void renderBackground(boolean pressed) {
         boolean animatePress = pressed && !reducedMotion;
-        int radius = dp(14);
-        int lip = dp(animatePress ? 1 : 3);
+        int radius = dp(12);
+        int lip = dp(animatePress ? 1 : 2);
         int bgColor;
         int lipColor;
         int textColor;

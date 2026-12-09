@@ -85,8 +85,11 @@ public final class LandmarkViewerFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
-        PreferencesContract.PreferencesSnapshot snap =
-                JulangPreferencesStore.create(requireContext(), "guest_local").snapshot();
+        Context appCtx = requireContext().getApplicationContext();
+        JulangPreferencesStore store = appCtx instanceof com.example.julang.JulangApplication
+                ? ((com.example.julang.JulangApplication) appCtx).getPreferencesStore()
+                : JulangPreferencesStore.create(appCtx, "guest_local");
+        PreferencesContract.PreferencesSnapshot snap = store.snapshot();
         tokens = JulangThemeResolver.resolve(requireContext(), snap);
         reducedMotion = snap != null && snap.reducedMotion;
 
@@ -138,9 +141,23 @@ public final class LandmarkViewerFragment extends Fragment {
         }
 
         LinearLayout controlsRow = root.findViewById(R.id.rw_landmarks_controls_row);
-        controlsRow.addView(buildChip(getString(R.string.rw_landmarks_prev_view), false, () -> stepViewpoint(-1)));
-        controlsRow.addView(withMarginStart(buildChip(getString(R.string.rw_landmarks_next_view), true, () -> stepViewpoint(1))));
-        controlsRow.addView(withMarginStart(buildChip(getString(R.string.rw_landmarks_zoom_toggle), false, () -> panoramaView.toggleZoom())));
+        controlsRow.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout navRow = new LinearLayout(requireContext());
+        navRow.setOrientation(LinearLayout.HORIZONTAL);
+        TextView prevBtn = buildChip(getString(R.string.rw_landmarks_prev_view), false, () -> stepViewpoint(-1));
+        TextView nextBtn = buildChip(getString(R.string.rw_landmarks_next_view), true, () -> stepViewpoint(1));
+        LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
+        LinearLayout.LayoutParams nextLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
+        nextLp.setMarginStart(dp(8));
+        navRow.addView(prevBtn, prevLp);
+        navRow.addView(nextBtn, nextLp);
+        controlsRow.addView(navRow, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView zoomBtn = buildChip(getString(R.string.rw_landmarks_zoom_toggle), false, () -> panoramaView.toggleZoom());
+        LinearLayout.LayoutParams zoomLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        zoomLp.topMargin = dp(8);
+        controlsRow.addView(zoomBtn, zoomLp);
 
         JulangTactileButton packsBtn = root.findViewById(R.id.rw_landmarks_packs_btn);
         packsBtn.setText(getString(R.string.rw_landmarks_manage_packs));

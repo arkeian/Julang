@@ -318,14 +318,16 @@ export class CommunityStore {
         else
             this.run('DELETE FROM blocks WHERE account=? AND target=?', a.userId, target); this.log(a, blocked ? 'BLOCK' : 'UNBLOCK', target); return { blocked }; });
     }
-    private select(a: Actor, root: string | null, value: unknown) {
+    private select(a: Actor, root: string | null, value: unknown, publicOnly = false) {
         this.actor(a);
         const q = parse(querySchema, value), args: SQLInputValue[] = [];
         let sql = `SELECT c.* FROM content c WHERE c.root ${root ? '= ?' : 'IS NULL'} AND c.state='ACTIVE' AND c.approval='APPROVED'
-   AND (c.visibility!='PRIVATE' OR c.owner=?) AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.account=? AND b.target=c.owner) OR (b.target=? AND b.account=c.owner))`;
+   AND ${publicOnly ? "c.visibility='PUBLIC'" : "(c.visibility!='PRIVATE' OR c.owner=?)"} AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.account=? AND b.target=c.owner) OR (b.target=? AND b.account=c.owner))`;
         if (root)
             args.push(root);
-        args.push(a.userId, a.userId, a.userId);
+        if (!publicOnly)
+            args.push(a.userId);
+        args.push(a.userId, a.userId);
         if (q.q) {
             sql += ' AND instr(lower(c.title || char(10) || c.body),lower(?))>0';
             args.push(q.q);
@@ -357,8 +359,11 @@ export class CommunityStore {
         return { items: selected.map(r => this.view(a, r)), nextCursor: more ? String(selected[selected.length - 1].seq) : null };
     }
     list(a: Actor, value: unknown) { return this.select(a, null, value); }
+    listPublic(a: Actor, value: unknown) { return this.select(a, null, value, true); }
     comments(a: Actor, threadId: string, value: unknown) { const r = this.available(a, threadId); if (r.root)
         missing(); return this.select(a, threadId, value); }
+    commentsPublic(a: Actor, threadId: string, value: unknown) { const r = this.available(a, threadId); if (r.root)
+        missing(); return this.select(a, threadId, value, true); }
     report(a: Actor, op: string, target: string, reason: string, note: string) {
         parse(z.enum(['SPAM', 'HARASSMENT', 'UNSAFE', 'OTHER']), reason);
         note = parse(text(500), note);

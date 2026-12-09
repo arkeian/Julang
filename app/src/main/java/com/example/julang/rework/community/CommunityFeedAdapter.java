@@ -150,7 +150,8 @@ final class CommunityFeedAdapter extends ListAdapter<CommunityModels.Content, Co
             avatarTv.setTextColor(isOwn ? ui.tokens.onPrimary : ui.tokens.primary);
             avatarTv.setText(initial);
 
-            String dateStr = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+            String dateStr = DateFormat.getDateTimeInstance(
+                            DateFormat.MEDIUM, DateFormat.SHORT, new java.util.Locale("id", "ID"))
                     .format(new Date(c.updatedAtEpochMs));
             authorTv.setTextColor(ui.tokens.inkMuted);
             authorTv.setText(ui.context.getString(R.string.rw_community_author, authorName, dateStr));

@@ -28,7 +28,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/rw_design_ink" />
 
         <TextView
@@ -36,7 +36,7 @@
             style="@style/RwDesign_TextCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/quicksand_bold"
+            android:fontFamily="sans-serif-medium"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp" />
     </LinearLayout>
@@ -47,7 +47,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:fontFamily="@font/quicksand_medium"
+        android:fontFamily="sans-serif"
         android:textColor="@color/rw_design_ink_muted" />
 
     <TextView
@@ -56,7 +56,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:fontFamily="@font/quicksand_medium"
+        android:fontFamily="sans-serif"
         android:textColor="@color/rw_design_ink_muted" />
 
     <ProgressBar

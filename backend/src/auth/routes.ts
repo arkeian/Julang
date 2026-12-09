@@ -433,6 +433,7 @@ export function createUsersRouter(deps: {
   config: AppConfig;
   store: AuthStore;
   logger: StructuredLogger;
+  onAccountDeleted?: (userId: string) => Promise<void> | void;
 }): Router {
   const router = Router();
   const requireAuth = createRequireAuth(deps.config, deps.store);
@@ -543,6 +544,9 @@ export function createUsersRouter(deps: {
 
         await deps.store.revokeJti(req.auth!.jti);
         await deps.store.deleteUser(user.userId);
+        if (deps.onAccountDeleted) {
+          await deps.onAccountDeleted(user.userId);
+        }
         deps.logger.info("account_deleted", {
           requestId: req.requestId,
           userId: user.userId,

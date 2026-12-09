@@ -17,6 +17,7 @@ public final class SettingsAdapterRegistry {
         OFFLINE_PACKS("W08"),
         LOCAL_AI_MODELS("W07"),
         WEATHER_PROVIDER("W04"),
+        NOTIFICATIONS("W01"),
         SYSTEM_PERMISSIONS("W01"),
         SENSOR_DIAGNOSTICS("W01");
 

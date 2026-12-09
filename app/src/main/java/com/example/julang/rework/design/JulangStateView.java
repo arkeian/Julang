@@ -129,8 +129,13 @@ public class JulangStateView extends LinearLayout {
                 bodyRes = R.string.rw_design_state_stale_body;
                 tint = tokens.warning;
                 break;
-            case ERROR:
             case UNAUTHORIZED:
+                iconRes = R.drawable.rw_design_ic_error_circle;
+                titleRes = R.string.rw_design_state_auth_title;
+                bodyRes = R.string.rw_design_state_auth_body;
+                tint = tokens.error;
+                break;
+            case ERROR:
             default:
                 iconRes = R.drawable.rw_design_ic_error_circle;
                 titleRes = R.string.rw_design_state_error_title;

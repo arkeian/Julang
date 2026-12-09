@@ -1,36 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark: Deep Rainforest Canopy (zero light-surface leakage) -->
     <color name="rw_design_brand_anchor">#009353</color>
 
-    <color name="rw_design_canvas">#0F1714</color>
-    <color name="rw_design_surface">#17231E</color>
-    <color name="rw_design_surface_elevated">#1F2F28</color>
-    <color name="rw_design_ink">#EDF4F0</color>
-    <color name="rw_design_ink_muted">#A8BDB3</color>
-    <color name="rw_design_outline">#2F453C</color>
+    <!-- Dark: Eye-Safe Blue-Slate Tonal Elevation (zero swamp green, zero neon mint) -->
+    <color name="rw_design_canvas">#111318</color>
+    <color name="rw_design_surface">#191C23</color>
+    <color name="rw_design_surface_elevated">#232833</color>
+    <color name="rw_design_ink">#ECEFF4</color>
+    <color name="rw_design_ink_muted">#9BA5B7</color>
+    <color name="rw_design_outline">#2D3340</color>
 
-    <color name="rw_design_primary">#4CE09B</color>
-    <color name="rw_design_primary_lip">#22A86B</color>
-    <color name="rw_design_on_primary">#002916</color>
-    <color name="rw_design_primary_container">#0F462C</color>
-    <color name="rw_design_on_primary_container">#C9FBE2</color>
+    <color name="rw_design_primary">#34B879</color>
+    <color name="rw_design_primary_lip">#228B5B</color>
+    <color name="rw_design_on_primary">#061E13</color>
+    <color name="rw_design_primary_container">#1A3128</color>
+    <color name="rw_design_on_primary_container">#AEE8CA</color>
 
-    <color name="rw_design_accent_saffron">#F7B955</color>
-    <color name="rw_design_on_accent_saffron">#2B1800</color>
-    <color name="rw_design_accent_terracotta">#FF9F87</color>
-    <color name="rw_design_on_accent_terracotta">#3F1106</color>
+    <color name="rw_design_accent_saffron">#E5A93C</color>
+    <color name="rw_design_on_accent_saffron">#241600</color>
+    <color name="rw_design_accent_terracotta">#F27983</color>
+    <color name="rw_design_on_accent_terracotta">#36070C</color>
+    <color name="rw_design_accent_indigo">#79B0EB</color>
 
-    <color name="rw_design_success">#4CE09B</color>
-    <color name="rw_design_on_success">#002916</color>
-    <color name="rw_design_warning">#F7B955</color>
-    <color name="rw_design_on_warning">#2B1800</color>
-    <color name="rw_design_error">#FF9E94</color>
-    <color name="rw_design_on_error">#3D0502</color>
-    <color name="rw_design_info">#8CC2FF</color>
-    <color name="rw_design_on_info">#06254A</color>
+    <color name="rw_design_success">#34B879</color>
+    <color name="rw_design_on_success">#061E13</color>
+    <color name="rw_design_warning">#E5A93C</color>
+    <color name="rw_design_on_warning">#241600</color>
+    <color name="rw_design_error">#F27983</color>
+    <color name="rw_design_on_error">#36070C</color>
+    <color name="rw_design_info">#79B0EB</color>
+    <color name="rw_design_on_info">#071F3A</color>
 
-    <color name="rw_design_focus_ring">#8CC2FF</color>
-    <color name="rw_design_disabled_bg">#23312B</color>
-    <color name="rw_design_disabled_ink">#8CA197</color>
+    <color name="rw_design_focus_ring">#79B0EB</color>
+    <color name="rw_design_disabled_bg">#222731</color>
+    <color name="rw_design_disabled_ink">#949EB0</color>
 </resources>

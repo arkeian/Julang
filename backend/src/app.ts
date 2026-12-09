@@ -24,6 +24,7 @@ export interface CreateAppOptions {
   logger?: StructuredLogger;
   registrars?: readonly JulangModuleRegistrar[];
   onRecoveryTokenIssued?: (email: string, rawToken: string) => void;
+  onAccountDeleted?: (userId: string) => Promise<void> | void;
 }
 
 export interface JulangAppBundle {
@@ -129,6 +130,7 @@ export function createApp(options: CreateAppOptions): JulangAppBundle {
       config,
       store: authStore,
       logger,
+      onAccountDeleted: options.onAccountDeleted,
     })
   );
 

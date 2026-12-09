@@ -11,7 +11,7 @@ public final class WeatherSettingsAdapter implements SettingsAdapterRegistry.Set
     private final String activeProviderSummary;
 
     public WeatherSettingsAdapter() {
-        this("Open-Meteo aktif (CC BY 4.0) + seam peringatan resmi BMKG · lokasi dibulatkan ~1,1 km");
+        this("Prakiraan Open-Meteo & peringatan resmi BMKG · Ketuk untuk detail");
     }
 
     public WeatherSettingsAdapter(String activeProviderSummary) {
@@ -31,7 +31,6 @@ public final class WeatherSettingsAdapter implements SettingsAdapterRegistry.Set
     @Override
     public AppResult<String> invoke() {
         return AppResult.success(
-                "Penyedia cuaca: Open-Meteo (CC BY 4.0) dengan dukungan adapter peringatan resmi BMKG "
-                        + "dan pembulatan koordinat 2 desimal (~1,1 km) untuk privasi.");
+                "Menampilkan prakiraan Open-Meteo (CC BY 4.0) serta informasi peringatan dini BMKG Indonesia.");
     }
 }

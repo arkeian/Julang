@@ -9,7 +9,6 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -68,19 +67,29 @@ public final class UiUtils {
     }
 
     public static void toast(Context context, String message) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+        if (context instanceof android.app.Activity && message != null) {
+            com.example.julang.rework.design.JulangFeedback.showShort((android.app.Activity) context, message);
+        }
     }
 
     public static void toast(Context context, int stringRes) {
-        Toast.makeText(context, stringRes, Toast.LENGTH_SHORT).show();
+        if (context instanceof android.app.Activity) {
+            com.example.julang.rework.design.JulangFeedback.showShort(
+                    (android.app.Activity) context, context.getString(stringRes));
+        }
     }
 
     public static void longToast(Context context, String message) {
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        if (context instanceof android.app.Activity && message != null) {
+            com.example.julang.rework.design.JulangFeedback.showLong((android.app.Activity) context, message);
+        }
     }
 
     public static void longToast(Context context, int stringRes) {
-        Toast.makeText(context, stringRes, Toast.LENGTH_LONG).show();
+        if (context instanceof android.app.Activity) {
+            com.example.julang.rework.design.JulangFeedback.showShort(
+                    (android.app.Activity) context, context.getString(stringRes));
+        }
     }
 
     public static void hideKeyboard(AppCompatActivity activity) {

@@ -106,7 +106,7 @@ public class JulangBottomNavShellView extends LinearLayout {
 
         ImageView iv = new ImageView(ctx);
         iv.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int iconBox = tab == ReworkTab.AI ? dp(28) : dp(24);
+        int iconBox = dp(24);
         LayoutParams iconLp = new LayoutParams(iconBox, iconBox);
         iconLp.bottomMargin = dp(2);
         col.addView(iv, iconLp);
@@ -116,9 +116,12 @@ public class JulangBottomNavShellView extends LinearLayout {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         tv.setGravity(Gravity.CENTER);
         tv.setMaxLines(1);
+        tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(tv, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
         LayoutParams colLp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f);
+        colLp.leftMargin = dp(4);
+        colLp.rightMargin = dp(4);
         addView(col, colLp);
 
         holders.put(tab, new TabHolder(col, iv, tv, outlineRes, filledRes));
@@ -165,8 +168,15 @@ public class JulangBottomNavShellView extends LinearLayout {
     }
 
     private void render() {
-        setBackgroundColor(tokens.surface);
-        float labelSp = Math.min(16f, 11f * fontScaleMultiplier);
+        GradientDrawable barBg = new GradientDrawable();
+        barBg.setShape(GradientDrawable.RECTANGLE);
+        barBg.setColor(tokens.surface);
+        barBg.setStroke(dp(1), tokens.outline);
+        android.graphics.drawable.InsetDrawable topBorder = new android.graphics.drawable.InsetDrawable(
+                barBg, -dp(2), 0, -dp(2), -dp(2));
+        setBackground(topBorder);
+
+        float labelSp = Math.min(12.5f, 11f * fontScaleMultiplier);
         for (Map.Entry<ReworkTab, TabHolder> e : holders.entrySet()) {
             ReworkTab tab = e.getKey();
             TabHolder h = e.getValue();
@@ -176,32 +186,20 @@ public class JulangBottomNavShellView extends LinearLayout {
             h.icon.setImageResource(active ? h.filledIcon : h.outlineIcon);
             h.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSp);
 
-            if (tab == ReworkTab.AI) {
-                h.icon.setColorFilter(active ? tokens.onPrimary : tokens.primary);
+            h.icon.setColorFilter(active ? tokens.primary : tokens.inkMuted);
+            if (active || focused) {
                 GradientDrawable pill = new GradientDrawable();
                 pill.setShape(GradientDrawable.RECTANGLE);
-                pill.setCornerRadius(dp(18));
-                pill.setColor(active ? tokens.primary : tokens.primaryContainer);
-                pill.setStroke(dp(focused ? 2 : tokens.outlineStrokeDp),
-                        focused ? tokens.focusRing : (active ? tokens.primaryLip : tokens.outline));
-                h.container.setBackground(pill);
-                h.label.setTextColor(active ? tokens.onPrimary : tokens.onPrimaryContainer);
-            } else {
-                h.icon.setColorFilter(active ? tokens.primary : tokens.inkMuted);
-                if (active || focused) {
-                    GradientDrawable pill = new GradientDrawable();
-                    pill.setShape(GradientDrawable.RECTANGLE);
-                    pill.setCornerRadius(dp(16));
-                    pill.setColor(active ? tokens.primaryContainer : tokens.surface);
-                    if (focused) {
-                        pill.setStroke(dp(2), tokens.focusRing);
-                    }
-                    h.container.setBackground(pill);
-                    h.label.setTextColor(active ? tokens.onPrimaryContainer : tokens.inkMuted);
-                } else {
-                    h.container.setBackground(null);
-                    h.label.setTextColor(tokens.inkMuted);
+                pill.setCornerRadius(dp(12));
+                pill.setColor(active ? tokens.primaryContainer : tokens.surface);
+                if (focused) {
+                    pill.setStroke(dp(2), tokens.focusRing);
                 }
+                h.container.setBackground(pill);
+                h.label.setTextColor(active ? tokens.onPrimaryContainer : tokens.inkMuted);
+            } else {
+                h.container.setBackground(null);
+                h.label.setTextColor(tokens.inkMuted);
             }
             h.label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
         }

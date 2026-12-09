@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_title">Peringatan Cuaca Destinasi</string>
+    <string name="rw_notif_channel_weather_desc">Informasi perubahan cuaca atau angin di situs wisata tersimpan</string>
+    <string name="rw_notif_channel_community_title">Balasan Komunitas</string>
+    <string name="rw_notif_channel_community_desc">Balasan dan tanggapan baru pada utas diskusi Anda</string>
+    <string name="rw_notif_channel_general_title">Panduan Perjalanan</string>
+    <string name="rw_notif_channel_general_desc">Pengingat rute dan tips kunjungan budaya</string>
+    <string name="rw_notif_status_permission_needed">Izin notifikasi belum aktif · Ketuk untuk mengaktifkan</string>
+    <string name="rw_notif_status_active_count">Notifikasi aktif (%1$d dari 3 kategori) · Ketuk untuk uji</string>
+    <string name="rw_notif_permission_required_msg">Aktifkan izin notifikasi perangkat agar pengingat dapat ditampilkan.</string>
+    <string name="rw_notif_test_title">Julang siap menemani perjalananmu</string>
+    <string name="rw_notif_test_body">Notifikasi cuaca destinasi, balasan diskusi, dan panduan rute telah aktif.</string>
+    <string name="rw_notif_test_sent">Notifikasi uji berhasil dikirim.</string>
+    <string name="rw_notif_channel_disabled">Kategori notifikasi cuaca sedang dimatikan di Pengaturan.</string>
+</resources>
