@@ -231,7 +231,8 @@ public final class JulangAiSessionController {
                 nowMs
         );
 
-        AiInferenceProvider chosen = (useRemoteIfAllowed && remoteProvider != null && prefSnap.remoteAiConsent && !requester.isGuest())
+        AiInferenceProvider chosen = (useRemoteIfAllowed
+                && canUseRemote(requester, prefSnap))
                 ? remoteProvider
                 : localFallbackProvider;
 
@@ -322,13 +323,20 @@ public final class JulangAiSessionController {
         }
     }
 
+    private boolean canUseRemote(AccountRef requester, PreferencesContract.PreferencesSnapshot prefs) {
+        if (prefs == null || !prefs.remoteAiConsent || remoteProvider == null || requester == null) {
+            return false;
+        }
+        return !requester.isGuest() || remoteProvider.allowsGuestRemote();
+    }
+
     private State snapshotLocked() {
         String placeCtx = bridge.getActivePlaceContext() == null ? null : bridge.getActivePlaceContext().getPlaceId();
         AiModels.AiProviderMode mode = !aiEnabled
                 ? AiModels.AiProviderMode.OFF
-                : (prefs != null && prefs.remoteAiConsent && !account.isGuest() && remoteProvider != null)
+                : (canUseRemote(account, prefs)
                         ? AiModels.AiProviderMode.REMOTE_OPT_IN
-                        : localFallbackProvider.getMode();
+                        : localFallbackProvider.getMode());
         return new State(account, sessionId, placeCtx, aiEnabled, busy, capabilityTier, mode, lastError, turns);
     }
 

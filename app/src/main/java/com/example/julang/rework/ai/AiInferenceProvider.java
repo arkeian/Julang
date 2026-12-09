@@ -15,6 +15,14 @@ public interface AiInferenceProvider {
 
     AiModels.AiProviderMode getMode();
 
+    /**
+     * Debug-only direct providers may serve consented guests when no account token exists.
+     * Default remains false so server/remote providers keep account isolation.
+     */
+    default boolean allowsGuestRemote() {
+        return false;
+    }
+
     AppResult<AiModels.AiAnswerResult> generateAnswer(
             String sanitizedQuery,
             String activePlaceId,

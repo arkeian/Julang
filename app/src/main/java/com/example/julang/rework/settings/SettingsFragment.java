@@ -141,7 +141,6 @@ public class SettingsFragment extends Fragment implements
     public void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
         mainHandler.post(() -> {
             if (isAdded() && getView() != null) {
-                AccessibilityEffectApplier.applyAppThemeMode(snapshot);
                 render(snapshot);
             }
         });

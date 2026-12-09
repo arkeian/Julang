@@ -91,6 +91,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
