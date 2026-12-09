@@ -20,11 +20,18 @@ public enum MascotAnimationState {
     REASSURE,
     ERROR,
     OFFLINE,
-    REST;
+    REST,
+    AMAZED,
+    SCOUTING_BINOCULARS,
+    PLAYFUL_AFK,
+    LOST_MAP,
+    CRYING;
 
     public boolean isLooping() {
         return this == IDLE || this == FLY || this == THINK || this == SPEAK
-                || this == REST || this == OFFLINE;
+                || this == REST || this == OFFLINE
+                || this == SCOUTING_BINOCULARS || this == PLAYFUL_AFK
+                || this == LOST_MAP || this == CRYING;
     }
 
     public long defaultDurationMs() {
@@ -39,6 +46,8 @@ public enum MascotAnimationState {
                 return 650L;
             case CURIOUS:
                 return 1100L;
+            case AMAZED:
+                return 1500L;
             case CELEBRATE:
                 return 1350L;
             case REASSURE:
@@ -50,6 +59,14 @@ public enum MascotAnimationState {
                 return 1100L;
             case THINK:
                 return 1800L;
+            case SCOUTING_BINOCULARS:
+                return 2600L;
+            case PLAYFUL_AFK:
+                return 2800L;
+            case LOST_MAP:
+                return 3000L;
+            case CRYING:
+                return 2200L;
             case REST:
             case OFFLINE:
                 return 3200L;

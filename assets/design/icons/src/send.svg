@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
   <title>Kirim pesan atau pertanyaan</title>
-  <path d="M4.2,12.0 L19.6,5.0 L15.4,19.4 L11.6,13.6 L4.2,12.0 Z" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M19.6,5.0 L11.6,13.6" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4.2,12.0 L19.6,5.0 L15.4,19.4 L11.6,13.6 L4.2,12.0 Z" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M19.6,5.0 L11.6,13.6" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

@@ -61,12 +61,12 @@ def gear_path(cx, cy, r_out, r_in, teeth=8):
     return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + " Z"
 
 
-def p_stroke(d, width=1.8):
+def p_stroke(d, width=1.85):
     return {"d": d, "fill": "none", "stroke": "#13241D", "stroke_width": width}
 
 
-def p_fill(d, even_odd=False):
-    return {"d": d, "fill": "#13241D", "stroke": "none", "stroke_width": 0, "even_odd": even_odd}
+def p_fill(d, even_odd=False, color="#13241D"):
+    return {"d": d, "fill": color, "stroke": "none", "stroke_width": 0, "even_odd": even_odd}
 
 
 def p_cut(d, color="#FFFFFF"):
@@ -74,27 +74,24 @@ def p_cut(d, color="#FFFFFF"):
 
 
 ICONS = [
-    # 5 primary nav icons (outlined + filled)
+    # 5 primary nav icons (outlined + filled) — unified 1.85dp optical grid
     {
         "name": "nav_map_outline",
         "role": "Navigasi tab Peta (tidak aktif)",
         "paths": [
-            p_stroke(rrect(3.2, 3.2, 17.6, 17.6, 4.0)),
-            p_stroke("M12,6.4 C9.6,6.4 7.8,8.2 7.8,10.5 C7.8,13.6 12,17.8 12,17.8 C12,17.8 16.2,13.6 16.2,10.5 C16.2,8.2 14.4,6.4 12,6.4 Z"),
-            p_stroke(circle(12, 10.4, 1.4), width=1.6),
+            p_stroke("M3.6,6.0 L9.2,3.8 L14.8,6.0 L20.4,3.8 L20.4,18.0 L14.8,20.2 L9.2,18.0 L3.6,20.2 Z"),
+            p_stroke("M9.2,3.8 L9.2,18.0 M14.8,6.0 L14.8,20.2"),
         ],
     },
     {
         "name": "nav_map_filled",
         "role": "Navigasi tab Peta (aktif)",
         "paths": [
-            # Map square with pin silhouette cut out using evenOdd
             p_fill(
-                rrect(3.0, 3.0, 18.0, 18.0, 4.2)
+                "M3.4,5.8 L9.2,3.6 L14.8,5.8 L20.6,3.6 L20.6,18.2 L14.8,20.4 L9.2,18.2 L3.4,20.4 Z "
+                + rrect(8.55, 6.2, 1.3, 9.6, 0.65)
                 + " "
-                + "M12,6.2 C9.5,6.2 7.6,8.1 7.6,10.6 C7.6,13.9 12,18.2 12,18.2 C12,18.2 16.4,13.9 16.4,10.6 C16.4,8.1 14.5,6.2 12,6.2 Z"
-                + " "
-                + circle(12, 10.5, 1.5),
+                + rrect(14.15, 8.2, 1.3, 9.6, 0.65),
                 even_odd=True,
             ),
         ],
@@ -103,11 +100,11 @@ ICONS = [
         "name": "nav_discover_outline",
         "role": "Navigasi tab Jelajah (tidak aktif)",
         "paths": [
-            p_stroke("M5.6,6.6 L9.0,6.6 L9.8,13.6 M4.5,14.8 L5.6,6.6"),
-            p_stroke("M15.0,6.6 L18.4,6.6 L19.5,14.8 M14.2,13.6 L15.0,6.6"),
-            p_stroke("M9.4,9.8 L14.6,9.8"),
-            p_stroke(circle(7.2, 16.4, 3.1)),
-            p_stroke(circle(16.8, 16.4, 3.1)),
+            p_stroke("M5.8,6.0 L9.2,6.0 L10.0,13.0 M4.6,14.6 L5.8,6.0"),
+            p_stroke("M14.8,6.0 L18.2,6.0 L19.4,14.6 M14.0,13.0 L14.8,6.0"),
+            p_stroke("M9.6,9.8 L14.4,9.8"),
+            p_stroke(circle(7.2, 16.0, 3.0)),
+            p_stroke(circle(16.8, 16.0, 3.0)),
         ],
     },
     {
@@ -115,10 +112,10 @@ ICONS = [
         "role": "Navigasi tab Jelajah (aktif)",
         "paths": [
             p_fill(
-                "M5.3,6.6 L9.1,6.6 L10.3,13.4 L13.7,13.4 L14.9,6.6 L18.7,6.6 L20.1,15.4 C20.4,17.4 18.9,19.4 16.8,19.4 C15.1,19.4 13.7,18.2 13.5,16.5 L13.2,15.0 L10.8,15.0 L10.5,16.5 C10.3,18.2 8.9,19.4 7.2,19.4 C5.1,19.4 3.6,17.4 3.9,15.4 Z "
-                + circle(7.2, 16.1, 1.4)
+                "M5.5,6.0 L9.3,6.0 L10.4,12.8 L13.6,12.8 L14.7,6.0 L18.5,6.0 L20.0,15.2 C20.3,17.2 18.8,19.2 16.8,19.2 C15.1,19.2 13.7,18.0 13.5,16.3 L13.2,14.6 L10.8,14.6 L10.5,16.3 C10.3,18.0 8.9,19.2 7.2,19.2 C5.2,19.2 3.7,17.2 4.0,15.2 Z "
+                + circle(7.2, 15.9, 1.4)
                 + " "
-                + circle(16.8, 16.1, 1.4),
+                + circle(16.8, 15.9, 1.4),
                 even_odd=True,
             ),
         ],
@@ -127,25 +124,25 @@ ICONS = [
         "name": "nav_ai_outline",
         "role": "Navigasi tab AI (tidak aktif)",
         "paths": [
-            p_stroke("M10.5,3.5 C11.1,7.8 13.2,9.9 17.5,10.5 C13.2,11.1 11.1,13.2 10.5,17.5 C9.9,13.2 7.8,11.1 3.5,10.5 C7.8,9.9 9.9,7.8 10.5,3.5 Z"),
-            p_stroke("M18.2,14.4 C18.5,16.2 19.3,17.0 21.1,17.3 C19.3,17.6 18.5,18.4 18.2,20.2 C17.9,18.4 17.1,17.6 15.3,17.3 C17.1,17.0 17.9,16.2 18.2,14.4 Z", width=1.5),
+            p_stroke("M10.4,3.6 C11.1,7.9 13.0,9.8 17.3,10.5 C13.0,11.2 11.1,13.1 10.4,17.4 C9.7,13.1 7.8,11.2 3.5,10.5 C7.8,9.8 9.7,7.9 10.4,3.6 Z"),
+            p_stroke("M18.2,14.4 C18.6,16.2 19.3,16.9 21.1,17.3 C19.3,17.7 18.6,18.4 18.2,20.2 C17.8,18.4 17.1,17.7 15.3,17.3 C17.1,16.9 17.8,16.2 18.2,14.4 Z"),
         ],
     },
     {
         "name": "nav_ai_filled",
         "role": "Navigasi tab AI (aktif)",
         "paths": [
-            p_fill("M10.5,3.2 C11.2,7.9 13.1,9.8 17.8,10.5 C13.1,11.2 11.2,13.1 10.5,17.8 C9.8,13.1 7.9,11.2 3.2,10.5 C7.9,9.8 9.8,7.9 10.5,3.2 Z"),
-            p_fill("M18.2,14.0 C18.6,16.1 19.4,16.9 21.5,17.3 C19.4,17.7 18.6,18.5 18.2,20.6 C17.8,18.5 17.0,17.7 14.9,17.3 C17.0,16.9 17.8,16.1 18.2,14.0 Z"),
+            p_fill("M10.4,3.4 C11.1,8.0 13.0,9.9 17.6,10.6 C13.0,11.3 11.1,13.2 10.4,17.8 C9.7,13.2 7.8,11.3 3.2,10.6 C7.8,9.9 9.7,8.0 10.4,3.4 Z"),
+            p_fill("M18.2,14.2 C18.6,16.2 19.4,17.0 21.4,17.4 C19.4,17.8 18.6,18.6 18.2,20.6 C17.8,18.6 17.0,17.8 15.0,17.4 C17.0,17.0 17.8,16.2 18.2,14.2 Z"),
         ],
     },
     {
         "name": "nav_community_outline",
         "role": "Navigasi tab Diskusi (tidak aktif)",
         "paths": [
-            p_stroke("M4.0,6.5 C4.0,5.1 5.1,4.0 6.5,4.0 L16.5,4.0 C17.9,4.0 19.0,5.1 19.0,6.5 L19.0,13.0 C19.0,14.4 17.9,15.5 16.5,15.5 L9.5,15.5 L5.5,19.0 L5.5,15.5 C4.6,15.2 4.0,14.2 4.0,13.0 Z"),
-            p_stroke("M8.0,8.6 L15.0,8.6"),
-            p_stroke("M8.0,11.6 L12.5,11.6"),
+            p_stroke("M4.0,6.6 C4.0,5.2 5.2,4.0 6.6,4.0 L17.4,4.0 C18.8,4.0 20.0,5.2 20.0,6.6 L20.0,14.2 C20.0,15.6 18.8,16.8 17.4,16.8 L10.0,16.8 L5.6,20.0 L5.8,16.7 C4.7,16.3 4.0,15.3 4.0,14.2 Z"),
+            p_stroke("M8.2,9.0 L15.8,9.0"),
+            p_stroke("M8.2,12.2 L13.2,12.2"),
         ],
     },
     {
@@ -153,10 +150,10 @@ ICONS = [
         "role": "Navigasi tab Diskusi (aktif)",
         "paths": [
             p_fill(
-                "M3.8,6.5 C3.8,5.0 5.0,3.8 6.5,3.8 L16.5,3.8 C18.0,3.8 19.2,5.0 19.2,6.5 L19.2,13.2 C19.2,14.7 18.0,15.9 16.5,15.9 L9.6,15.9 L5.2,19.5 L5.2,15.8 C4.3,15.4 3.8,14.4 3.8,13.2 Z "
-                + rrect(7.6, 7.6, 7.8, 1.8, 0.9)
+                "M3.8,6.6 C3.8,5.1 5.1,3.8 6.6,3.8 L17.4,3.8 C18.9,3.8 20.2,5.1 20.2,6.6 L20.2,14.3 C20.2,15.8 18.9,17.1 17.4,17.1 L10.0,17.1 L5.4,20.3 L5.6,16.9 C4.5,16.4 3.8,15.4 3.8,14.3 Z "
+                + rrect(8.0, 8.0, 8.0, 1.8, 0.9)
                 + " "
-                + rrect(7.6, 10.8, 5.4, 1.8, 0.9),
+                + rrect(8.0, 11.4, 5.4, 1.8, 0.9),
                 even_odd=True,
             ),
         ],
@@ -165,15 +162,15 @@ ICONS = [
         "name": "nav_settings_outline",
         "role": "Navigasi tab Pengaturan (tidak aktif)",
         "paths": [
-            p_stroke(gear_path(12, 12, 9.2, 6.9, 8), width=1.65),
-            p_stroke(circle(12, 12, 2.8), width=1.75),
+            p_stroke(gear_path(12, 12, 9.0, 6.8, 6)),
+            p_stroke(circle(12, 12, 2.8)),
         ],
     },
     {
         "name": "nav_settings_filled",
         "role": "Navigasi tab Pengaturan (aktif)",
         "paths": [
-            p_fill(gear_path(12, 12, 9.5, 7.0, 8) + " " + circle(12, 12, 3.0), even_odd=True),
+            p_fill(gear_path(12, 12, 9.3, 6.9, 6) + " " + circle(12, 12, 3.0), even_odd=True),
         ],
     },
     # 21 supplementary icons
@@ -481,6 +478,132 @@ ICONS = [
             p_stroke("M15.8,8.6 A4.6,4.6 0 0 1 15.8,15.4 M18.4,6.4 A7.6,7.6 0 0 1 18.4,17.6"),
         ],
     },
+    # 7 semantic weather icons (1.85dp optical grid)
+    {
+        "name": "weather_sun",
+        "role": "Cuaca cerah",
+        "paths": [
+            p_stroke(circle(12.0, 12.0, 4.4)),
+            p_stroke("M12.0,2.8 L12.0,4.6 M12.0,19.4 L12.0,21.2 M2.8,12.0 L4.6,12.0 M19.4,12.0 L21.2,12.0"),
+            p_stroke("M5.5,5.5 L6.8,6.8 M17.2,17.2 L18.5,18.5 M18.5,5.5 L17.2,6.8 M6.8,17.2 L5.5,18.5"),
+        ],
+    },
+    {
+        "name": "weather_partly_cloudy",
+        "role": "Cuaca cerah berawan",
+        "paths": [
+            p_stroke("M7.6,10.8 A3.4,3.4 0 1 1 13.0,7.9"),
+            p_stroke("M9.6,3.2 L9.6,4.6 M4.6,5.2 L5.6,6.2 M3.2,9.8 L4.6,9.8"),
+            p_stroke("M8.4,19.4 L17.0,19.4 C19.0,19.4 20.4,18.0 20.4,16.1 C20.4,14.3 19.0,13.0 17.2,13.0 C16.6,10.6 14.5,9.4 12.3,9.7 C10.2,10.0 8.7,11.6 8.5,13.6 C6.9,13.8 5.8,15.1 5.8,16.6 C5.8,18.2 7.0,19.4 8.4,19.4 Z"),
+        ],
+    },
+    {
+        "name": "weather_cloud",
+        "role": "Cuaca berawan atau mendung",
+        "paths": [
+            p_stroke("M7.2,18.2 L16.8,18.2 C19.0,18.2 20.6,16.6 20.6,14.4 C20.6,12.4 19.0,10.8 17.0,10.8 C16.2,7.8 13.6,6.2 10.8,6.6 C8.4,7.0 6.6,8.9 6.3,11.2 C4.6,11.5 3.4,13.0 3.4,14.8 C3.4,16.7 5.0,18.2 7.2,18.2 Z"),
+        ],
+    },
+    {
+        "name": "weather_drizzle",
+        "role": "Cuaca gerimis",
+        "paths": [
+            p_stroke("M7.0,14.6 L17.0,14.6 C19.0,14.6 20.4,13.2 20.4,11.3 C20.4,9.6 19.0,8.2 17.2,8.2 C16.4,5.6 14.0,4.2 11.4,4.5 C9.1,4.8 7.4,6.4 7.0,8.6 C5.2,8.8 3.8,10.2 3.8,11.8 C3.8,13.4 5.2,14.6 7.0,14.6 Z"),
+            p_stroke("M8.4,18.2 L7.8,19.4 M12.4,18.2 L11.8,19.4 M16.4,18.2 L15.8,19.4"),
+        ],
+    },
+    {
+        "name": "weather_rain",
+        "role": "Cuaca hujan",
+        "paths": [
+            p_stroke("M7.0,14.2 L17.0,14.2 C19.0,14.2 20.4,12.8 20.4,11.0 C20.4,9.2 19.0,7.8 17.2,7.8 C16.4,5.2 14.0,3.8 11.4,4.2 C9.1,4.5 7.4,6.1 7.0,8.2 C5.2,8.4 3.8,9.8 3.8,11.4 C3.8,13.0 5.2,14.2 7.0,14.2 Z"),
+            p_stroke("M8.6,17.2 L7.4,20.4 M12.6,17.2 L11.4,20.4 M16.6,17.2 L15.4,20.4"),
+        ],
+    },
+    {
+        "name": "weather_storm",
+        "role": "Cuaca badai petir",
+        "paths": [
+            p_stroke("M7.0,14.0 L17.0,14.0 C19.0,14.0 20.4,12.6 20.4,10.8 C20.4,9.0 19.0,7.6 17.2,7.6 C16.4,5.0 14.0,3.8 11.4,4.2 C9.1,4.5 7.4,6.0 7.0,8.0 C5.2,8.2 3.8,9.6 3.8,11.2 C3.8,12.8 5.2,14.0 7.0,14.0 Z"),
+            p_stroke("M13.0,14.4 L10.2,18.2 L13.4,18.2 L11.0,21.4"),
+        ],
+    },
+    {
+        "name": "weather_night",
+        "role": "Cuaca malam hari",
+        "paths": [
+            p_stroke("M19.2,14.4 A7.4,7.4 0 0 1 9.6,4.8 A7.6,7.6 0 1 0 19.2,14.4 Z"),
+            p_fill(circle(17.8, 6.2, 1.0)),
+        ],
+    },
+    # Voice, Auth Globe, Community Parity utilities
+    {
+        "name": "mic",
+        "role": "Pencarian suara dengan mikrofon",
+        "paths": [
+            p_stroke(rrect(9.0, 3.4, 6.0, 10.2, 3.0)),
+            p_stroke("M5.8,11.0 A6.2,6.2 0 0 0 18.2,11.0"),
+            p_stroke("M12.0,17.2 L12.0,20.6 M8.6,20.6 L15.4,20.6"),
+        ],
+    },
+    {
+        "name": "globe",
+        "role": "Bahasa atau akun email standar",
+        "paths": [
+            p_stroke(circle(12.0, 12.0, 8.8)),
+            p_stroke("M3.4,12.0 L20.6,12.0"),
+            p_stroke("M12.0,3.2 C14.8,6.2 14.8,17.8 12.0,20.8 C9.2,17.8 9.2,6.2 12.0,3.2 Z"),
+            p_stroke("M5.6,7.4 C8.2,8.6 15.8,8.6 18.4,7.4"),
+            p_stroke("M5.6,16.6 C8.2,15.4 15.8,15.4 18.4,16.6"),
+        ],
+    },
+    {
+        "name": "thumb_down",
+        "role": "Kurang membantu",
+        "paths": [
+            p_stroke("M7.0,13.6 L7.0,4.8 L4.2,4.8 L4.2,13.6 Z"),
+            p_stroke("M7.0,13.6 L10.8,19.4 C11.4,20.2 12.6,19.8 12.6,18.6 L12.4,14.8 L17.8,14.8 C19.0,14.8 19.8,13.8 19.5,12.6 L18.2,6.4 C18.0,5.4 17.2,4.8 16.2,4.8 L7.0,4.8"),
+        ],
+    },
+    {
+        "name": "hide_off",
+        "role": "Sembunyikan kiriman dari lini masa",
+        "paths": [
+            p_stroke("M3.4,12.0 C5.8,7.4 8.8,5.8 12.0,5.8 C15.2,5.8 18.2,7.4 20.6,12.0 C18.2,16.6 15.2,18.2 12.0,18.2 C8.8,18.2 5.8,16.6 3.4,12.0 Z"),
+            p_stroke("M4.6,4.6 L19.4,19.4"),
+        ],
+    },
+    {
+        "name": "gif_badge",
+        "role": "Sisipkan reaksi GIF",
+        "paths": [
+            p_stroke(rrect(2.8, 5.2, 18.4, 13.6, 3.2)),
+            p_stroke("M9.4,9.6 L6.8,9.6 C6.0,9.6 5.6,10.1 5.6,10.8 L5.6,13.2 C5.6,13.9 6.0,14.4 6.8,14.4 L9.2,14.4 L9.2,12.2 L7.8,12.2"),
+            p_stroke("M12.4,9.6 L12.4,14.4"),
+            p_stroke("M18.2,9.6 L15.4,9.6 L15.4,14.4 M15.4,12.0 L17.6,12.0"),
+        ],
+    },
+]
+
+BRAND_ICONS = [
+    {
+        "name": "brand_google",
+        "role": "Masuk dengan Google",
+        "paths": [
+            p_fill("M21.35,11.1 L12.0,11.1 L12.0,14.9 L17.4,14.9 C16.9,17.2 14.9,18.7 12.0,18.7 C8.7,18.7 6.0,16.0 6.0,12.0 C6.0,8.0 8.7,5.3 12.0,5.3 C13.6,5.3 15.0,5.9 16.0,6.9 L18.9,4.0 C17.1,2.3 14.7,1.4 12.0,1.4 C6.2,1.4 1.5,6.1 1.5,12.0 C1.5,17.9 6.2,22.6 12.0,22.6 C18.1,22.6 22.1,18.3 22.1,12.3 C22.1,11.8 22.0,11.4 21.35,11.1 Z", color="#4285F4"),
+            p_fill("M3.0,7.2 L6.1,9.5 C6.9,7.0 9.2,5.3 12.0,5.3 C13.6,5.3 15.0,5.9 16.0,6.9 L18.9,4.0 C17.1,2.3 14.7,1.4 12.0,1.4 C8.0,1.4 4.5,3.7 3.0,7.2 Z", color="#EA4335"),
+            p_fill("M12.0,22.6 C14.7,22.6 17.1,21.7 18.8,20.1 L15.6,17.5 C14.6,18.2 13.4,18.7 12.0,18.7 C9.1,18.7 6.7,16.8 5.9,14.2 L2.7,16.6 C4.3,20.2 7.8,22.6 12.0,22.6 Z", color="#34A853"),
+            p_fill("M2.7,16.6 L5.9,14.2 C5.6,13.5 5.5,12.8 5.5,12.0 C5.5,11.2 5.7,10.2 6.1,9.5 L3.0,7.2 C2.0,8.7 1.5,10.3 1.5,12.0 C1.5,13.7 1.9,15.2 2.7,16.6 Z", color="#FBBC05"),
+        ],
+    },
+    {
+        "name": "brand_facebook",
+        "role": "Masuk dengan Facebook",
+        "paths": [
+            p_fill(circle(12.0, 12.0, 10.2), color="#1877F2"),
+            p_fill("M13.3,21.9 L13.3,14.2 L15.9,14.2 L16.3,11.2 L13.3,11.2 L13.3,9.3 C13.3,8.4 13.6,7.8 14.8,7.8 L16.4,7.8 L16.4,5.1 C15.7,5.0 14.8,4.9 13.9,4.9 C11.4,4.9 9.7,6.4 9.7,9.2 L9.7,11.2 L7.1,11.2 L7.1,14.2 L9.7,14.2 L9.7,21.8 C10.4,22.0 11.2,22.1 12.0,22.1 C12.4,22.1 12.9,22.0 13.3,21.9 Z", color="#FFFFFF"),
+        ],
+    },
 ]
 
 
@@ -503,7 +626,7 @@ def write_svg(icon, out_path):
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_vector_drawable(icon, out_path):
+def write_vector_drawable(icon, out_path, tinted=True):
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
@@ -511,17 +634,22 @@ def write_vector_drawable(icon, out_path):
         '    android:height="24dp"',
         '    android:viewportWidth="24"',
         '    android:viewportHeight="24"',
-        '    android:tint="?attr/colorControlNormal">',
     ]
+    if tinted:
+        lines.append('    android:tint="?attr/colorControlNormal">')
+    else:
+        lines[-1] = lines[-1] + ">"
     for p in icon["paths"]:
         lines.append("    <path")
         lines.append(f'        android:pathData="{p["d"]}"')
         if p["fill"] != "none":
-            lines.append('        android:fillColor="#FF000000"')
+            fill_hex = "#FF000000" if tinted else p["fill"]
+            lines.append(f'        android:fillColor="{fill_hex}"')
         if p.get("even_odd"):
             lines.append('        android:fillType="evenOdd"')
         if p["stroke"] != "none":
-            lines.append('        android:strokeColor="#FF000000"')
+            stroke_hex = "#FF000000" if tinted else p["stroke"]
+            lines.append(f'        android:strokeColor="{stroke_hex}"')
             lines.append(f'        android:strokeWidth="{p["stroke_width"]}"')
             lines.append('        android:strokeLineCap="round"')
             lines.append('        android:strokeLineJoin="round"')
@@ -662,7 +790,7 @@ def main():
         svg_path = SVG_DIR / f'{icon["name"]}.svg'
         xml_path = DRAWABLE_DIR / f'rw_design_ic_{icon["name"]}.xml'
         write_svg(icon, svg_path)
-        write_vector_drawable(icon, xml_path)
+        write_vector_drawable(icon, xml_path, tinted=True)
         manifest_entries.append({
             "name": icon["name"],
             "role": icon["role"],
@@ -674,9 +802,25 @@ def main():
             "reviewStatus": "visually-inspected-pass",
         })
 
+    for icon in BRAND_ICONS:
+        svg_path = SVG_DIR / f'{icon["name"]}.svg'
+        xml_path = DRAWABLE_DIR / f'rw_design_ic_{icon["name"]}.xml'
+        write_svg(icon, svg_path)
+        write_vector_drawable(icon, xml_path, tinted=False)
+        manifest_entries.append({
+            "name": icon["name"],
+            "role": icon["role"],
+            "svg": str(svg_path.relative_to(ROOT)),
+            "vectorDrawable": str(xml_path.relative_to(ROOT)),
+            "viewBox": "0 0 24 24",
+            "origin": "Brand sign-in mark generated by feature-tools/design/build_icons.py",
+            "license": "Third-party brand guideline mark",
+            "reviewStatus": "visually-inspected-pass",
+        })
+
     MANIFEST_PATH.write_text(json.dumps({
         "version": 1,
-        "grid": "24x24 (2dp padding, 1.8 stroke, round cap/join)",
+        "grid": "24x24 (2dp padding, 1.85 stroke, round cap/join)",
         "icons": manifest_entries,
     }, indent=2) + "\n", encoding="utf-8")
 
@@ -685,7 +829,7 @@ def main():
     render_contact_sheet("HighContrast-Light", "#FFFFFF", "#0D1117", "#075E38", PREVIEW_DIR / "icons_hc_light.png")
     render_contact_sheet("HighContrast-Dark", "#0A0C10", "#FFFFFF", "#5AD197", PREVIEW_DIR / "icons_hc_dark.png")
     render_palette_and_states(PREVIEW_DIR / "palette_and_states.png")
-    print(f"Generated {len(ICONS)} SVGs, VectorDrawables, manifest, and 5 preview PNGs.")
+    print(f"Generated {len(ICONS) + len(BRAND_ICONS)} SVGs, VectorDrawables, manifest, and 5 preview PNGs.")
 
 
 if __name__ == "__main__":

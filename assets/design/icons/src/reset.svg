@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
   <title>Kembalikan ke pengaturan bawaan</title>
-  <path d="M4.8,12.0 A7.2,7.2 0 1 0 7.2,6.6" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M4.4,4.2 L4.4,8.6 L8.8,8.6" fill="none" stroke="#13241D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4.8,12.0 A7.2,7.2 0 1 0 7.2,6.6" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4.4,4.2 L4.4,8.6 L8.8,8.6" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

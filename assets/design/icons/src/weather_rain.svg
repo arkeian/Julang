@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Cuaca hujan</title>
+  <path d="M7.0,14.2 L17.0,14.2 C19.0,14.2 20.4,12.8 20.4,11.0 C20.4,9.2 19.0,7.8 17.2,7.8 C16.4,5.2 14.0,3.8 11.4,4.2 C9.1,4.5 7.4,6.1 7.0,8.2 C5.2,8.4 3.8,9.8 3.8,11.4 C3.8,13.0 5.2,14.2 7.0,14.2 Z" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8.6,17.2 L7.4,20.4 M12.6,17.2 L11.4,20.4 M16.6,17.2 L15.4,20.4" fill="none" stroke="#13241D" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -25,4 +25,10 @@
     <string name="rw_design_showcase_subtitle">Contoh tombol taktil, status layar, dan bilah navigasi lima tab.</string>
     <string name="rw_design_showcase_primary_cta">Jelajahi Sekitar</string>
     <string name="rw_design_showcase_secondary_cta">Lihat Pengaturan</string>
+    <string name="rw_design_back">Kembali</string>
+    <string name="rw_design_close">Tutup</string>
+    <string name="rw_design_toast_dismiss">Ketuk atau geser ke atas untuk menutup</string>
+    <string name="rw_design_voice_search">Pencarian suara</string>
+    <string name="rw_design_help">Bantuan</string>
+    <string name="rw_design_exit_app">Keluar Aplikasi</string>
 </resources>

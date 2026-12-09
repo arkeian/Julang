@@ -21,6 +21,13 @@ public final class MascotPose {
         REST
     }
 
+    public enum PropMode {
+        NONE,
+        BINOCULARS,
+        PAPER_MAP,
+        TEARDROPS
+    }
+
     public final WingMode wingMode;
     /** For FLIGHT: -1.0 (upstroke) .. 0.0 (mid) .. +1.0 (downstroke). For WAVE: 0.0 .. 1.0. */
     public final float wingMorphPhase;
@@ -39,6 +46,9 @@ public final class MascotPose {
     public final float tailFanDeg;
     public final float feetTuck;
     public final float browAlpha;
+    public final PropMode propMode;
+    public final float propPhase;
+    public final float eyeScale;
 
     public MascotPose(
             WingMode wingMode,
@@ -58,6 +68,33 @@ public final class MascotPose {
             float tailFanDeg,
             float feetTuck,
             float browAlpha) {
+        this(wingMode, wingMorphPhase, farWingVisible, foldedWingDeg, bodyOffsetY, bodyRotationDeg,
+                breathScaleY, headOffsetX, headOffsetY, headRotationDeg, jawOpenDeg, eyeExpression,
+                pupilOffsetX, pupilOffsetY, tailFanDeg, feetTuck, browAlpha,
+                PropMode.NONE, 0f, 1.0f);
+    }
+
+    public MascotPose(
+            WingMode wingMode,
+            float wingMorphPhase,
+            boolean farWingVisible,
+            float foldedWingDeg,
+            float bodyOffsetY,
+            float bodyRotationDeg,
+            float breathScaleY,
+            float headOffsetX,
+            float headOffsetY,
+            float headRotationDeg,
+            float jawOpenDeg,
+            EyeExpression eyeExpression,
+            float pupilOffsetX,
+            float pupilOffsetY,
+            float tailFanDeg,
+            float feetTuck,
+            float browAlpha,
+            PropMode propMode,
+            float propPhase,
+            float eyeScale) {
         this.wingMode = wingMode == null ? WingMode.FOLDED : wingMode;
         this.wingMorphPhase = clamp(wingMorphPhase, -1f, 1f);
         this.farWingVisible = farWingVisible;
@@ -75,6 +112,9 @@ public final class MascotPose {
         this.tailFanDeg = clamp(tailFanDeg, -16f, 16f);
         this.feetTuck = clamp(feetTuck, 0f, 1f);
         this.browAlpha = clamp(browAlpha, 0f, 1f);
+        this.propMode = propMode == null ? PropMode.NONE : propMode;
+        this.propPhase = clamp(propPhase, -1f, 1f);
+        this.eyeScale = Math.max(0.85f, Math.min(1.25f, eyeScale));
     }
 
     public static MascotPose neutral() {
@@ -109,7 +149,10 @@ public final class MascotPose {
                 lerp(from.pupilOffsetY, to.pupilOffsetY, t),
                 lerp(from.tailFanDeg, to.tailFanDeg, t),
                 lerp(from.feetTuck, to.feetTuck, t),
-                lerp(from.browAlpha, to.browAlpha, t));
+                lerp(from.browAlpha, to.browAlpha, t),
+                t >= 0.35f ? to.propMode : from.propMode,
+                lerp(from.propPhase, to.propPhase, t),
+                lerp(from.eyeScale, to.eyeScale, t));
     }
 
     private static float lerp(float a, float b, float t) {

@@ -8,14 +8,14 @@
     <path
         android:pathData="M3.4,12.0 C5.8,7.4 8.8,5.8 12.0,5.8 C15.2,5.8 18.2,7.4 20.6,12.0 C18.2,16.6 15.2,18.2 12.0,18.2 C8.8,18.2 5.8,16.6 3.4,12.0 Z"
         android:strokeColor="#FF000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.85"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         />
     <path
         android:pathData="M4.6,4.6 L19.4,19.4"
         android:strokeColor="#FF000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.85"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         />

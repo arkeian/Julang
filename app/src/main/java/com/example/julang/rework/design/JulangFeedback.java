@@ -3,6 +3,7 @@ package com.example.julang.rework.design;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
 
@@ -10,60 +11,91 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
+import com.example.julang.rework.core.contracts.PreferencesContract;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Unified in-app feedback (Material 3 styled Snackbar) replacing stock Android Toasts.
- * Automatically anchors above rw_main_bottom_nav when hosted in MainActivity so feedback
- * never collides with bottom navigation or system bars.
+ * Unified in-app feedback dispatcher.
+ * Routes notifications to MainActivity's root-mounted Sonner-style JulangToastOverlay
+ * when hosted there, and enforces explicit semantic token contrast on Snackbar fallback
+ * (zero stock Android Toast.makeText calls).
  */
 public final class JulangFeedback {
+
+    private static final int DURATION_SHORT_MS = 2400;
+    private static final int DURATION_LONG_MS = 4000;
 
     private JulangFeedback() {}
 
     public static void showShort(@Nullable Fragment fragment, @NonNull CharSequence message) {
+        showShort(fragment, message, JulangToastOverlay.Tone.INFO);
+    }
+
+    public static void showSuccess(@Nullable Fragment fragment, @NonNull CharSequence message) {
+        showShort(fragment, message, JulangToastOverlay.Tone.SUCCESS);
+    }
+
+    public static void showError(@Nullable Fragment fragment, @NonNull CharSequence message) {
+        showLong(fragment, message, JulangToastOverlay.Tone.ERROR);
+    }
+
+    public static void showShort(
+            @Nullable Fragment fragment,
+            @NonNull CharSequence message,
+            @NonNull JulangToastOverlay.Tone tone) {
         if (fragment == null) {
+            return;
+        }
+        Activity activity = fragment.getActivity();
+        if (activity != null && dispatchToOverlay(activity, message, DURATION_SHORT_MS, null, null, tone)) {
             return;
         }
         View view = fragment.getView();
         if (view != null) {
-            show(view, message, Snackbar.LENGTH_SHORT, null, null);
-        } else if (fragment.getActivity() != null) {
-            showShort(fragment.getActivity(), message);
+            show(view, message, Snackbar.LENGTH_SHORT, null, null, tone);
+        } else if (activity != null) {
+            showForActivity(activity, message, Snackbar.LENGTH_SHORT, tone);
+        }
+    }
+
+    public static void showLong(
+            @Nullable Fragment fragment,
+            @NonNull CharSequence message,
+            @NonNull JulangToastOverlay.Tone tone) {
+        if (fragment == null) {
+            return;
+        }
+        Activity activity = fragment.getActivity();
+        if (activity != null && dispatchToOverlay(activity, message, DURATION_LONG_MS, null, null, tone)) {
+            return;
+        }
+        View view = fragment.getView();
+        if (view != null) {
+            show(view, message, Snackbar.LENGTH_LONG, null, null, tone);
+        } else if (activity != null) {
+            showForActivity(activity, message, Snackbar.LENGTH_LONG, tone);
         }
     }
 
     public static void showShort(@Nullable Activity activity, @NonNull CharSequence message) {
-        showForActivity(activity, message, Snackbar.LENGTH_SHORT);
+        showForActivity(activity, message, Snackbar.LENGTH_SHORT, JulangToastOverlay.Tone.INFO);
     }
 
     public static void showLong(@Nullable Activity activity, @NonNull CharSequence message) {
-        showForActivity(activity, message, Snackbar.LENGTH_LONG);
-    }
-
-    private static void showForActivity(@Nullable Activity activity, @NonNull CharSequence message, int duration) {
-        if (activity == null) {
-            return;
-        }
-        View content = activity.findViewById(R.id.fragment_container);
-        if (content == null) {
-            content = activity.findViewById(android.R.id.content);
-        }
-        if (content != null) {
-            show(content, message, duration, null, null);
-        }
+        showForActivity(activity, message, Snackbar.LENGTH_LONG, JulangToastOverlay.Tone.INFO);
     }
 
     public static void showLong(@Nullable View anchor, @NonNull CharSequence message) {
         if (anchor != null) {
-            show(anchor, message, Snackbar.LENGTH_LONG, null, null);
+            show(anchor, message, Snackbar.LENGTH_LONG, null, null, JulangToastOverlay.Tone.INFO);
         }
     }
 
     public static void showShort(@Nullable View anchor, @NonNull CharSequence message) {
         if (anchor != null) {
-            show(anchor, message, Snackbar.LENGTH_SHORT, null, null);
+            show(anchor, message, Snackbar.LENGTH_SHORT, null, null, JulangToastOverlay.Tone.INFO);
         }
     }
 
@@ -73,7 +105,28 @@ public final class JulangFeedback {
             @NonNull CharSequence actionLabel,
             @NonNull Runnable onAction) {
         if (anchor != null) {
-            show(anchor, message, Snackbar.LENGTH_LONG, actionLabel, onAction);
+            show(anchor, message, Snackbar.LENGTH_LONG, actionLabel, onAction, JulangToastOverlay.Tone.INFO);
+        }
+    }
+
+    private static void showForActivity(
+            @Nullable Activity activity,
+            @NonNull CharSequence message,
+            int snackDuration,
+            @NonNull JulangToastOverlay.Tone tone) {
+        if (activity == null) {
+            return;
+        }
+        int overlayMs = snackDuration == Snackbar.LENGTH_LONG ? DURATION_LONG_MS : DURATION_SHORT_MS;
+        if (dispatchToOverlay(activity, message, overlayMs, null, null, tone)) {
+            return;
+        }
+        View content = activity.findViewById(R.id.fragment_container);
+        if (content == null) {
+            content = activity.findViewById(android.R.id.content);
+        }
+        if (content != null) {
+            show(content, message, snackDuration, null, null, tone);
         }
     }
 
@@ -82,13 +135,16 @@ public final class JulangFeedback {
             @NonNull CharSequence message,
             int duration,
             @Nullable CharSequence actionLabel,
-            @Nullable Runnable onAction) {
+            @Nullable Runnable onAction,
+            @NonNull JulangToastOverlay.Tone tone) {
         Context ctx = rootView.getContext();
-        com.example.julang.rework.core.contracts.PreferencesContract.PreferencesSnapshot snap =
-                ctx.getApplicationContext() instanceof com.example.julang.JulangApplication
-                        ? ((com.example.julang.JulangApplication) ctx.getApplicationContext())
-                        .getPreferencesStore().snapshot()
-                        : com.example.julang.rework.core.contracts.PreferencesContract.PreferencesSnapshot.defaults();
+        if (ctx instanceof Activity) {
+            int overlayMs = duration == Snackbar.LENGTH_LONG ? DURATION_LONG_MS : DURATION_SHORT_MS;
+            if (dispatchToOverlay((Activity) ctx, message, overlayMs, actionLabel, onAction, tone)) {
+                return;
+            }
+        }
+        PreferencesContract.PreferencesSnapshot snap = readSnapshot(ctx);
         JulangTokens tokens = JulangThemeResolver.resolve(ctx, snap);
 
         View target = rootView;
@@ -114,7 +170,7 @@ public final class JulangFeedback {
             float density = ctx.getResources().getDisplayMetrics().density;
             GradientDrawable bg = new GradientDrawable();
             bg.setShape(GradientDrawable.RECTANGLE);
-            bg.setCornerRadius(12f * density);
+            bg.setCornerRadius(18f * density);
             bg.setColor(tokens.surfaceElevated);
             bg.setStroke(Math.max(1, Math.round(1f * density)), tokens.outline);
             snackView.setBackground(bg);
@@ -132,5 +188,40 @@ public final class JulangFeedback {
         } catch (IllegalArgumentException ignored) {
             // View detached before Snackbar could resolve parent ViewGroup.
         }
+    }
+
+    private static boolean dispatchToOverlay(
+            @NonNull Activity activity,
+            @NonNull CharSequence message,
+            int durationMs,
+            @Nullable CharSequence actionLabel,
+            @Nullable Runnable onAction,
+            @NonNull JulangToastOverlay.Tone tone) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return true;
+        }
+        JulangToastOverlay overlay = activity.findViewById(R.id.rw_main_toast_overlay);
+        if (overlay == null) {
+            return false;
+        }
+        PreferencesContract.PreferencesSnapshot snap = readSnapshot(activity);
+        JulangTokens tokens = JulangThemeResolver.resolve(activity, snap);
+        float animScale = 1f;
+        try {
+            animScale = Settings.Global.getFloat(
+                    activity.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+        } catch (Exception ignored) {
+            // Keep default scale
+        }
+        boolean reduced = snap.reducedMotion || animScale == 0f;
+        overlay.enqueue(message, durationMs, actionLabel, onAction, tone, tokens, reduced);
+        return true;
+    }
+
+    private static PreferencesContract.PreferencesSnapshot readSnapshot(@NonNull Context ctx) {
+        if (ctx.getApplicationContext() instanceof JulangApplication) {
+            return ((JulangApplication) ctx.getApplicationContext()).getPreferencesStore().snapshot();
+        }
+        return PreferencesContract.PreferencesSnapshot.defaults();
     }
 }

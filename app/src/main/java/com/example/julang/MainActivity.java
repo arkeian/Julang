@@ -20,8 +20,11 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 
 import com.example.julang.data.AiCultureService;
 import com.example.julang.data.AppPrefs;
@@ -51,6 +54,7 @@ import com.example.julang.rework.community.HttpCommunityApi;
 import com.example.julang.rework.community.ReworkCommunityFragment;
 import com.example.julang.rework.core.contracts.AccountRef;
 import com.example.julang.rework.core.contracts.AppResult;
+import com.example.julang.rework.core.contracts.DesignTokenContract;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PlaceRef;
 import com.example.julang.rework.core.contracts.PreferencesContract;
@@ -58,6 +62,7 @@ import com.example.julang.rework.core.contracts.SourceRef;
 import com.example.julang.rework.design.JulangBottomNavShellView;
 import com.example.julang.rework.design.JulangFeedback;
 import com.example.julang.rework.design.JulangThemeResolver;
+import com.example.julang.rework.design.JulangToastOverlay;
 import com.example.julang.rework.design.JulangTokens;
 import com.example.julang.rework.discover.DiscoveryHost;
 import com.example.julang.rework.discover.ReworkDiscoveryFragment;
@@ -121,11 +126,13 @@ public class MainActivity extends AppCompatActivity implements
     private JulangNotificationManager notificationManager;
 
     private JulangBottomNavShellView bottomNav;
+    private JulangToastOverlay toastOverlay;
     private View fragmentContainerView;
     private Insets latestBars = Insets.NONE;
     private Insets latestIme = Insets.NONE;
     private ReworkTab activeTab = ReworkTab.MAP;
     private boolean keyboardVisible;
+    private boolean forceFullOverlay = false;
 
     private SensorHub legacySensorHub;
     private AiCultureService legacyAiService;
@@ -173,6 +180,7 @@ public class MainActivity extends AppCompatActivity implements
                 bottomNav.selectTab(activeTab);
                 bottomNav.setOnTabSelectedListener(tab -> selectPrimaryTab(tab, null));
             }
+            restoreVisiblePrimaryTab();
             updateChromeForBackStack();
         } else {
             SharedPreferences sp = getSharedPreferences(SHELL_PREFS, MODE_PRIVATE);
@@ -249,6 +257,7 @@ public class MainActivity extends AppCompatActivity implements
         View root = findViewById(R.id.root);
         fragmentContainerView = findViewById(R.id.fragment_container);
         bottomNav = findViewById(R.id.rw_main_bottom_nav);
+        toastOverlay = findViewById(R.id.rw_main_toast_overlay);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             latestBars = insets.getInsets(
@@ -256,7 +265,12 @@ public class MainActivity extends AppCompatActivity implements
             latestIme = insets.getInsets(WindowInsetsCompat.Type.ime());
             keyboardVisible = latestIme.bottom > latestBars.bottom;
             v.setPadding(latestBars.left, latestBars.top, latestBars.right, 0);
-            bottomNav.setPadding(0, 0, 0, latestBars.bottom);
+            if (bottomNav != null) {
+                bottomNav.setSystemBottomInset(latestBars.bottom);
+            }
+            if (toastOverlay != null) {
+                toastOverlay.setTopSystemInset(0);
+            }
             updateChromeForBackStack();
             return WindowInsetsCompat.CONSUMED;
         });
@@ -301,16 +315,79 @@ public class MainActivity extends AppCompatActivity implements
 
     private void applyShellTheme(PreferencesContract.PreferencesSnapshot snap) {
         JulangTokens tokens = JulangThemeResolver.resolve(this, snap);
+        boolean dark = tokens.variant == DesignTokenContract.ThemeVariant.DARK
+                || tokens.variant == DesignTokenContract.ThemeVariant.HIGH_CONTRAST_DARK;
+        WindowInsetsControllerCompat controller =
+                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(!dark);
+        controller.setAppearanceLightNavigationBars(!dark);
+        getWindow().setStatusBarColor(tokens.canvas);
+        getWindow().setNavigationBarColor(tokens.surface);
+
         float animScale = android.provider.Settings.Global.getFloat(
                 getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
         AccessibilityEffectApplier.AppliedProfile profile = AccessibilityEffectApplier.compute(snap, animScale);
         findViewById(R.id.root).setBackgroundColor(tokens.canvas);
-        bottomNav.applyTokens(tokens, profile.fontScaleMultiplier, profile.soundAllowed);
+        bottomNav.applyTokens(tokens, profile.fontScaleMultiplier, profile.soundAllowed, profile.reducedMotionEffective);
+    }
+
+    private static String primaryTag(ReworkTab tab) {
+        return "rw_primary_" + tab.routeSegment;
+    }
+
+    private Fragment instantiatePrimaryTab(ReworkTab tab) {
+        switch (tab) {
+            case DISCOVER:
+                return new ReworkDiscoveryFragment();
+            case AI:
+                return ReworkAiFragment.newInstance(null);
+            case COMMUNITY:
+                return new ReworkCommunityFragment();
+            case SETTINGS:
+                return new SettingsFragment();
+            case MAP:
+            default:
+                return ReworkMapFragment.newInstance(null, false);
+        }
+    }
+
+    private void restoreVisiblePrimaryTab() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.getBackStackEntryCount() > 0) {
+            return;
+        }
+        Fragment top = findTopNonPrimaryOverlay();
+        if (top != null) {
+            return;
+        }
+        FragmentTransaction tx = fm.beginTransaction();
+        boolean changed = false;
+        for (ReworkTab t : ReworkTab.values()) {
+            Fragment existing = fm.findFragmentByTag(primaryTag(t));
+            if (existing == null) {
+                continue;
+            }
+            if (t == activeTab) {
+                tx.show(existing);
+                tx.setMaxLifecycle(existing, Lifecycle.State.RESUMED);
+                changed = true;
+            } else if (!existing.isHidden()) {
+                tx.hide(existing);
+                tx.setMaxLifecycle(existing, Lifecycle.State.STARTED);
+                changed = true;
+            }
+        }
+        if (changed) {
+            tx.commit();
+        }
     }
 
     private void selectPrimaryTab(ReworkTab tab, @Nullable Fragment explicitOverride) {
         activeTab = tab;
-        getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.getBackStackEntryCount() > 0) {
+            fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
 
         if (bottomNav.getSelectedTab() != tab) {
             // Visual sync without re-entering listener recursion
@@ -319,61 +396,113 @@ public class MainActivity extends AppCompatActivity implements
             bottomNav.setOnTabSelectedListener(t -> selectPrimaryTab(t, null));
         }
 
-        Fragment target = explicitOverride;
-        if (target == null) {
-            switch (tab) {
-                case MAP:
-                    target = ReworkMapFragment.newInstance(null, false);
-                    break;
-                case DISCOVER:
-                    target = new ReworkDiscoveryFragment();
-                    break;
-                case AI:
-                    target = ReworkAiFragment.newInstance(null);
-                    break;
-                case COMMUNITY:
-                    target = new ReworkCommunityFragment();
-                    break;
-                case SETTINGS:
-                    target = new SettingsFragment();
-                    break;
+        FragmentTransaction tx = fm.beginTransaction();
+        for (Fragment f : new ArrayList<>(fm.getFragments())) {
+            if (f != null && f.getTag() != null && !f.getTag().startsWith("rw_primary_")) {
+                tx.remove(f);
             }
         }
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, target, "tab_" + tab.routeSegment)
-                .commit();
-        updateChromeForBackStack();
+        for (ReworkTab t : ReworkTab.values()) {
+            String tag = primaryTag(t);
+            Fragment existing = fm.findFragmentByTag(tag);
+            if (t == tab) {
+                if (explicitOverride != null) {
+                    if (existing != null) {
+                        tx.remove(existing);
+                    }
+                    tx.add(R.id.fragment_container, explicitOverride, tag);
+                    tx.setMaxLifecycle(explicitOverride, Lifecycle.State.RESUMED);
+                } else if (existing != null) {
+                    tx.show(existing);
+                    tx.setMaxLifecycle(existing, Lifecycle.State.RESUMED);
+                } else {
+                    Fragment created = instantiatePrimaryTab(t);
+                    tx.add(R.id.fragment_container, created, tag);
+                    tx.setMaxLifecycle(created, Lifecycle.State.RESUMED);
+                }
+            } else if (existing != null && !existing.isHidden()) {
+                tx.hide(existing);
+                tx.setMaxLifecycle(existing, Lifecycle.State.STARTED);
+            }
+        }
+        tx.commit();
+        forceFullOverlay = false;
+        applyChromeLayout(false);
     }
 
     private void pushDetailScreen(Fragment fragment, String tag) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, fragment, tag)
-                .addToBackStack(tag)
-                .commit();
-        updateChromeForBackStack();
+        FragmentManager fm = getSupportFragmentManager();
+        FragmentTransaction tx = fm.beginTransaction();
+        for (Fragment f : new ArrayList<>(fm.getFragments())) {
+            if (f != null && f.isAdded() && !f.isHidden()) {
+                tx.hide(f);
+                tx.setMaxLifecycle(f, Lifecycle.State.STARTED);
+            }
+        }
+        tx.add(R.id.fragment_container, fragment, tag);
+        tx.setMaxLifecycle(fragment, Lifecycle.State.RESUMED);
+        tx.addToBackStack(tag);
+        tx.commit();
+        boolean overlay = isFullOverlayFragment(fragment);
+        forceFullOverlay = overlay;
+        applyChromeLayout(overlay);
     }
 
     private void pushFullScreen(Fragment fragment, String tag) {
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_container, fragment, tag)
-                .commit();
-        bottomNav.setVisibility(View.GONE);
+        FragmentManager fm = getSupportFragmentManager();
+        FragmentTransaction tx = fm.beginTransaction();
+        for (Fragment f : new ArrayList<>(fm.getFragments())) {
+            if (f != null && f.isAdded() && !f.isHidden()) {
+                tx.hide(f);
+                tx.setMaxLifecycle(f, Lifecycle.State.STARTED);
+            }
+        }
+        tx.add(R.id.fragment_container, fragment, tag);
+        tx.setMaxLifecycle(fragment, Lifecycle.State.RESUMED);
+        tx.commit();
+        forceFullOverlay = true;
+        applyChromeLayout(true);
+    }
+
+    private static boolean isFullOverlayFragment(@Nullable Fragment fragment) {
+        return fragment instanceof OnboardingWelcomeFragment
+                || fragment instanceof AccountSignInFragment
+                || fragment instanceof AccountProfileFragment;
+    }
+
+    @Nullable
+    private Fragment findTopNonPrimaryOverlay() {
+        List<Fragment> frags = getSupportFragmentManager().getFragments();
+        for (int i = frags.size() - 1; i >= 0; i--) {
+            Fragment f = frags.get(i);
+            if (f != null && f.isAdded() && !f.isHidden()
+                    && (f.getTag() == null || !f.getTag().startsWith("rw_primary_"))) {
+                return f;
+            }
+        }
+        return null;
     }
 
     private void updateChromeForBackStack() {
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-        boolean isFullOverlay = current instanceof OnboardingWelcomeFragment
-                || current instanceof AccountSignInFragment
-                || current instanceof AccountProfileFragment;
+        Fragment topOverlay = findTopNonPrimaryOverlay();
+        boolean overlay = isFullOverlayFragment(topOverlay);
+        forceFullOverlay = overlay;
+        if (topOverlay == null && getSupportFragmentManager().getBackStackEntryCount() == 0) {
+            restoreVisiblePrimaryTab();
+        }
+        applyChromeLayout(overlay);
+    }
+
+    private void applyChromeLayout(boolean isFullOverlay) {
         boolean showBottomNav = !isFullOverlay && !keyboardVisible;
         bottomNav.setVisibility(showBottomNav ? View.VISIBLE : View.GONE);
         if (fragmentContainerView != null) {
-            int bottomPad = isFullOverlay
-                    ? Math.max(latestBars.bottom, latestIme.bottom)
-                    : (keyboardVisible ? latestIme.bottom : 0);
+            int bottomPad;
+            if (showBottomNav) {
+                bottomPad = bottomNav.getDeckHeightPx() + latestBars.bottom;
+            } else {
+                bottomPad = Math.max(latestBars.bottom, latestIme.bottom);
+            }
             fragmentContainerView.setPadding(0, 0, 0, bottomPad);
         }
     }
@@ -450,7 +579,7 @@ public class MainActivity extends AppCompatActivity implements
                     String uri = action == Action.ROUTE
                             ? ("julang://map/place/" + place.getPlaceId() + "?route=1")
                             : ReworkDeepLink.toPlace(ReworkTab.MAP, place.getPlaceId()).toUriString();
-                    selectPrimaryTab(ReworkTab.MAP, ReworkMapFragment.newInstance(uri, action == Action.ROUTE));
+                    selectPrimaryTab(ReworkTab.MAP, ReworkMapFragment.newInstance(uri, false));
                 } else {
                     selectPrimaryTab(ReworkTab.MAP, null);
                 }
