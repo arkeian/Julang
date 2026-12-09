@@ -1,5 +1,7 @@
 package com.example.julang.rework.ai;
 
+import com.example.julang.BuildConfig;
+import com.example.julang.data.AppConfig;
 import com.example.julang.rework.auth.AuthSession;
 import com.example.julang.rework.auth.AuthSessionManager;
 import com.example.julang.rework.core.contracts.AccountRef;
@@ -44,8 +46,18 @@ public final class RemoteBackendAiProvider implements AiInferenceProvider {
         }
     }
 
-    private static final String GEMINI_ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    private static final String GEMINI_ENDPOINT_BASE =
+            "https://generativelanguage.googleapis.com/v1beta/models/";
+    private static final String GEMINI_ENDPOINT_SUFFIX = ":generateContent";
+
+    private static String geminiEndpoint() {
+        String model = BuildConfig.GEMINI_MODEL == null
+                ? "" : BuildConfig.GEMINI_MODEL.trim();
+        if (model.isEmpty()) {
+            model = AppConfig.DEFAULT_GEMINI_MODEL;
+        }
+        return GEMINI_ENDPOINT_BASE + model + GEMINI_ENDPOINT_SUFFIX;
+    }
 
     private final BackendEndpointConfig endpointConfig;
     private final AuthSessionManager sessionManager;
@@ -73,6 +85,11 @@ public final class RemoteBackendAiProvider implements AiInferenceProvider {
     @Override
     public AiModels.AiProviderMode getMode() {
         return AiModels.AiProviderMode.REMOTE_OPT_IN;
+    }
+
+    @Override
+    public boolean allowsGuestRemote() {
+        return !debugGeminiApiKey.isEmpty();
     }
 
     @Override
@@ -244,7 +261,7 @@ public final class RemoteBackendAiProvider implements AiInferenceProvider {
         headers.put("Content-Type", "application/json; charset=utf-8");
         headers.put("x-goog-api-key", debugGeminiApiKey);
 
-        TransportResponse resp = transport.postJson(GEMINI_ENDPOINT, headers, payload.toString());
+        TransportResponse resp = transport.postJson(geminiEndpoint(), headers, payload.toString());
         if (canceledFlag != null && canceledFlag.get()) {
             return AppResult.canceled();
         }
