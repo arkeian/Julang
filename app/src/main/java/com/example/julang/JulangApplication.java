@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.julang.data.AppPrefs;
 import com.example.julang.data.CultureRepository;
 import com.example.julang.data.DiscussionRepositoryFactory;
 import com.example.julang.data.WeatherRepository;
@@ -47,7 +48,10 @@ public class JulangApplication extends Application {
         weatherRepository = new WeatherRepository(this);
         discussionFactory = new DiscussionRepositoryFactory(this);
 
-        preferencesStore = JulangPreferencesStore.create(this, "guest_local");
+        preferencesStore = JulangPreferencesStore.create(
+                this,
+                "guest_local",
+                hasConfiguredGeminiKey());
         AccessibilityEffectApplier.applyAppThemeMode(preferencesStore.snapshot());
 
         String baseUrl = BuildConfig.DEBUG ? "http://127.0.0.1:8080" : "https://api.julang.local";
@@ -121,5 +125,15 @@ public class JulangApplication extends Application {
 
     public CompanionAiSessionBridge getCompanionBridge() {
         return companionBridge;
+    }
+
+    /**
+     * A configured Gemini key is a development convenience: online AI is enabled by default
+     * for guests so the assistant is not limited to local notes. Users can still opt out
+     * through the remote-AI privacy toggle, and release builds embed no key.
+     */
+    private boolean hasConfiguredGeminiKey() {
+        String key = BuildConfig.GEMINI_API_KEY;
+        return (key != null && !key.trim().isEmpty()) || AppPrefs.hasGeminiKey(this);
     }
 }

@@ -101,3 +101,67 @@ julang-rework/inputs/
 !.env.example
 !.env.sample
 !.env.template
+
+# Local backend runtime data (database, logs, downloaded artifacts)
+backend/coverage/
+backend/node_modules/
+backend/dist/
+backend/*.tsbuildinfo
+
+# Database sidecar / write-ahead files that may contain user data
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.realm
+*.realm.lock
+*.realm.management/
+
+# Signing / certificate / credential archives
+*.srl
+*.p10
+*.cer
+*.mobileprovision
+*.gpg
+*.asc
+*.kdbx
+secrets/
+credentials/
+private-keys/
+private_keys/
+
+# Tooling credential files (npm, pip, netrc, cloud CLIs)
+.npmrc
+.yarnrc
+.pypirc
+.netrc
+.docker/
+.aws/
+.azure/
+.config/gcloud/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# IDE / OS junk that can contain local paths or run configs
+.vscode/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Trace, dump, and recording artifacts that may contain sensitive traffic
+*.trace
+*.perfetto-trace
+*.dump
+*.dmp
+*.heap
+*.tombstone
+
+# Google/Firebase config variants
+google-services*.json
+

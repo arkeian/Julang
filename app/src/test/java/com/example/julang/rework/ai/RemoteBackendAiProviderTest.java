@@ -71,6 +71,48 @@ public class RemoteBackendAiProviderTest {
     }
 
     @Test
+    public void debugGeminiAnswersGeneralCultureWhenLocalNotesAreEmpty() {
+        BackendEndpointConfig cfg = BackendEndpointConfig.create(
+                "http://127.0.0.1:8080", BackendEndpointConfig.Environment.DEBUG_LOCAL, true);
+        final String[] capturedBody = new String[1];
+        RemoteBackendAiProvider.HttpTransport fakeGemini = (url, headers, body) -> {
+            capturedBody[0] = body;
+            return new RemoteBackendAiProvider.TransportResponse(
+                    200,
+                    "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Kerajaan Majapahit berpusat di Jawa Timur dan mencapai puncak kejayaan pada abad ke-14.\"}]}}]}");
+        };
+        RemoteBackendAiProvider provider = new RemoteBackendAiProvider(
+                cfg, null, "debug_only_fake_key", fakeGemini);
+
+        PreferencesContract.PreferencesSnapshot consentOn = new PreferencesContract.PreferencesSnapshot(
+                1, PreferencesContract.ThemeMode.SYSTEM, PreferencesContract.OverrideState.SYSTEM_DEFAULT,
+                false, 100, PreferencesContract.OverrideState.SYSTEM_DEFAULT, false, false,
+                PreferencesContract.Handedness.RIGHT, false, PreferencesContract.OverrideState.SYSTEM_DEFAULT,
+                true, true, true, true, true, PreferencesContract.RouteAudioMode.ESSENTIAL_ALERTS,
+                false, PreferencesContract.Density.COMFORTABLE, true, true);
+
+        DeterministicSourceRetriever.RetrievalOutput emptyRetrieval =
+                DeterministicSourceRetriever.retrieve(
+                        Collections.emptyList(), AccountRef.guest(),
+                        Collections.emptySet(), Collections.emptySet(),
+                        "Jelaskan sejarah Kerajaan Majapahit", null, 2000L);
+
+        AppResult<AiModels.AiAnswerResult> result = provider.generateAnswer(
+                "Jelaskan sejarah Kerajaan Majapahit",
+                null,
+                AccountRef.guest(),
+                consentOn,
+                emptyRetrieval,
+                new AtomicBoolean(false));
+
+        assertEquals(AppResult.State.SUCCESS, result.getState());
+        assertTrue(result.getData().summaryText.contains("Majapahit"));
+        assertTrue(capturedBody[0].contains("pengetahuan umum"));
+        assertFalse(result.getData().grounded);
+        assertFalse(result.getData().abstained);
+    }
+
+    @Test
     public void retrievalProviderRejectsGibberishWithoutDraftingForumNoise() {
         RetrievalOnlyGroundedProvider provider = new RetrievalOnlyGroundedProvider();
         AppResult<AiModels.AiAnswerResult> res = provider.generateAnswer(

@@ -42,6 +42,7 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
     private static final String KEY_DENSITY = "rw_density";
     private static final String KEY_WIFI_ONLY = "rw_wifi_only_downloads";
     private static final String KEY_REMOTE_AI_CONSENT = "rw_remote_ai_consent";
+    private static final String KEY_REMOTE_AI_CONSENT_EXPLICIT = "rw_remote_ai_consent_explicit";
 
     /**
      * Minimal storage abstraction allowing fast JVM tests alongside Android SharedPreferences.
@@ -74,20 +75,37 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
 
     private final KeyValueBackend deviceBackend;
     private KeyValueBackend accountBackend;
+    private final boolean remoteAiConsentDefault;
     private final List<PreferenceObserver> observers = new CopyOnWriteArrayList<>();
 
     public static JulangPreferencesStore create(Context context, String accountUserId) {
+        return create(context, accountUserId, false);
+    }
+
+    public static JulangPreferencesStore create(
+            Context context,
+            String accountUserId,
+            boolean remoteAiConsentDefault) {
         Context app = context.getApplicationContext();
         String safeAccount = (accountUserId == null || accountUserId.trim().isEmpty())
                 ? "guest_local" : accountUserId.trim().replaceAll("[^a-zA-Z0-9_-]", "_");
         return new JulangPreferencesStore(
                 new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_device", Context.MODE_PRIVATE)),
-                new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_account_" + safeAccount, Context.MODE_PRIVATE)));
+                new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_account_" + safeAccount, Context.MODE_PRIVATE)),
+                remoteAiConsentDefault);
     }
 
     public JulangPreferencesStore(KeyValueBackend deviceBackend, KeyValueBackend accountBackend) {
+        this(deviceBackend, accountBackend, false);
+    }
+
+    public JulangPreferencesStore(
+            KeyValueBackend deviceBackend,
+            KeyValueBackend accountBackend,
+            boolean remoteAiConsentDefault) {
         this.deviceBackend = deviceBackend;
         this.accountBackend = accountBackend;
+        this.remoteAiConsentDefault = remoteAiConsentDefault;
         migrateIfNeeded();
     }
 
@@ -127,7 +145,14 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
                 deviceBackend.getBoolean(KEY_SIMPLIFIED_MAP, def.simplifiedMapStyle),
                 parseEnum(Density.class, deviceBackend.getString(KEY_DENSITY, def.density.name()), def.density),
                 deviceBackend.getBoolean(KEY_WIFI_ONLY, def.wifiOnlyDownloads),
-                accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, def.remoteAiConsent));
+                resolvedRemoteAiConsent(def.remoteAiConsent));
+    }
+
+    private boolean resolvedRemoteAiConsent(boolean systemDefault) {
+        if (accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT_EXPLICIT, false)) {
+            return accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, systemDefault);
+        }
+        return remoteAiConsentDefault || systemDefault;
     }
 
     public synchronized void setThemeMode(ThemeMode mode) {
@@ -218,6 +243,7 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
 
     public synchronized void setRemoteAiConsent(boolean consented) {
         accountBackend.putBoolean(KEY_REMOTE_AI_CONSENT, consented);
+        accountBackend.putBoolean(KEY_REMOTE_AI_CONSENT_EXPLICIT, true);
         notifyObservers();
     }
 

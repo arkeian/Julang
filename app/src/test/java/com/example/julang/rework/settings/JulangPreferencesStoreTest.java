@@ -80,4 +80,18 @@ public class JulangPreferencesStoreTest {
         assertEquals(100, reset.textScalePercent);
         assertEquals(PreferencesContract.Handedness.RIGHT, reset.handedness);
     }
+
+    @Test
+    public void remoteAiConsentDefaultsOnWhenConfiguredAndHonorsExplicitOptOut() {
+        JulangPreferencesStore store = new JulangPreferencesStore(
+                new InMemoryBackend(), new InMemoryBackend(), true);
+
+        assertTrue(store.snapshot().remoteAiConsent);
+
+        store.setRemoteAiConsent(false);
+        assertFalse(store.snapshot().remoteAiConsent);
+
+        store.resetToSystemDefaults();
+        assertTrue(store.snapshot().remoteAiConsent);
+    }
 }

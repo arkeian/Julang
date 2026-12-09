@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.julang.BuildConfig;
 import com.example.julang.JulangApplication;
 import com.example.julang.R;
+import com.example.julang.data.AppPrefs;
 import com.example.julang.rework.core.contracts.AccountRef;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PreferencesContract;
@@ -176,10 +177,14 @@ public class ReworkAiFragment extends Fragment
         );
         if (ctx.getApplicationContext() instanceof JulangApplication) {
             JulangApplication app = (JulangApplication) ctx.getApplicationContext();
+            String geminiKey = AppPrefs.getGeminiKey(ctx);
+            if (geminiKey == null || geminiKey.trim().isEmpty()) {
+                geminiKey = BuildConfig.GEMINI_API_KEY == null ? "" : BuildConfig.GEMINI_API_KEY.trim();
+            }
             controller.setRemoteProvider(new RemoteBackendAiProvider(
                     app.getEndpointConfig(),
                     app.getSessionManager(),
-                    BuildConfig.GEMINI_API_KEY));
+                    geminiKey));
         }
         if (savedInstanceState != null) {
             controller.restoreSnapshotJson(savedInstanceState.getString(STATE_SNAPSHOT_JSON), account);
