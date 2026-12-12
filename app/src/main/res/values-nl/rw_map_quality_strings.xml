@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_results_title">Zoekresultaten</string>
+    <string name="rw_map_search_loading">Locatie zoeken op de kaart…</string>
+    <string name="rw_map_search_empty">Locatie niet gevonden. Probeer een andere zoekterm.</string>
+    <string name="rw_map_search_submit_hint">Druk op zoeken om een locatie op de kaart te vinden.</string>
+    <string name="rw_map_search_offline">Online locaties zoeken is niet beschikbaar. Lokale resultaten worden getoond.</string>
+    <string name="rw_map_search_result_desc">Locatiezoekresultaat van OpenStreetMap.</string>
+    <string name="rw_map_route_stop_count">%1$d bestemmingen</string>
+    <string name="rw_map_route_stop_added">Bestemming toegevoegd: %1$s</string>
+    <string name="rw_map_route_stop_limit">Maximaal %1$d bestemmingen per route.</string>
+    <string name="rw_map_style_cd">Kaarttype kiezen</string>
+    <string name="rw_map_style_title">Kaarttype</string>
+    <string name="rw_map_style_standard">Standaardkaart</string>
+    <string name="rw_map_style_terrain">Terrein</string>
+    <string name="rw_map_style_satellite">Hybride satelliet</string>
+    <string name="rw_map_attribution_terrain">© OSM · EOX Terrain</string>
+    <string name="rw_map_attribution_satellite">© Esri · Maxar · OSM</string>
+    <string name="rw_map_theme_toggle_dark">Thema: Donker</string>
+    <string name="rw_map_theme_toggle_light">Thema: Licht</string>
+    <string name="rw_map_theme_switched_dark">Donker thema ingeschakeld</string>
+    <string name="rw_map_theme_switched_light">Licht thema ingeschakeld</string>
+</resources>

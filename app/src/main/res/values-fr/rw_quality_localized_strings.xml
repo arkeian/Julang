@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rw_downloads_intro">Téléchargez des scènes 3D prérendues pour en profiter hors ligne.</string>
+    <string name="rw_downloads_wifi_only">Télécharger uniquement en Wi-Fi</string>
+    <string name="rw_downloads_empty">Aucun pack supplémentaire disponible pour le moment.</string>
+    <string name="rw_downloads_state_available">Prêt à télécharger</string>
+    <string name="rw_downloads_state_waiting_wifi">En attente du Wi-Fi</string>
+    <string name="rw_downloads_state_downloading">Téléchargement · %1$d%%</string>
+    <string name="rw_downloads_state_paused">En pause</string>
+    <string name="rw_downloads_state_verifying">Vérification de l’intégrité SHA-256…</string>
+    <string name="rw_downloads_state_installed">Installé et vérifié</string>
+    <string name="rw_downloads_state_failed">Échec · touchez Réessayer</string>
+    <string name="rw_downloads_state_storage">Stockage de l’appareil plein</string>
+    <string name="rw_downloads_action_download">Télécharger le pack</string>
+    <string name="rw_downloads_action_pause">Mettre en pause</string>
+    <string name="rw_downloads_action_resume">Reprendre</string>
+    <string name="rw_downloads_action_cancel">Annuler</string>
+    <string name="rw_downloads_action_retry">Réessayer</string>
+    <string name="rw_downloads_action_delete">Supprimer le pack</string>
+    <string name="rw_downloads_meta_line">Version %1$s · %2$s · Licence %3$s · Mis à jour %4$s</string>
+    <string name="rw_downloads_confirm_title">Télécharger le pack de scènes ?</string>
+    <string name="rw_downloads_confirm_body">Le pack « %1$s » utilise %2$s ; il sera enregistré sur l’appareil et vérifié avec SHA-256.</string>
+    <string name="rw_downloads_confirm_yes">Lancer le téléchargement</string>
+    <string name="rw_downloads_confirm_no">Annuler</string>
+    <string name="rw_downloads_delete_title">Supprimer le pack hors ligne ?</string>
+    <string name="rw_downloads_delete_body">Le pack « %1$s » sera supprimé pour libérer de l’espace.</string>
+    <string name="rw_downloads_delete_yes">Supprimer</string>
+    <string name="rw_landmarks_zoom_toggle">Agrandir la vue</string>
+    <string name="rw_landmarks_hotspots_heading">Points de récit (alternative textuelle)</string>
+    <string name="rw_landmarks_hotspot_select">Touchez un point sur l’image ou choisissez-le dans la liste pour lire son histoire.</string>
+    <string name="rw_landmarks_missing_title">Scène 3D indisponible</string>
+    <string name="rw_landmarks_missing_body">Ce lieu ne dispose pas encore de pack 3D. Utilisez la carte ou les détails 2D pour l’explorer.</string>
+    <string name="rw_landmarks_low_ram_notice">Mode économie de mémoire actif : une résolution réduite maintient la fluidité.</string>
+    <string name="rw_landmarks_fallback_2d">Aperçu 2D recommandé : la mémoire graphique de l’appareil est limitée pour les scènes 3D.</string>
+    <string name="rw_landmarks_image_desc">%1$s, reconstruction illustrative vue de %2$s</string>
+</resources>

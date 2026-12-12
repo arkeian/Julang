@@ -272,7 +272,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/rw_design_space_sm"
-            android:visibility="visible" />
+            android:visibility="gone" />
 
         <com.example.julang.rework.design.JulangTactileButton
             android:id="@+id/rw_auth_facebook_btn"

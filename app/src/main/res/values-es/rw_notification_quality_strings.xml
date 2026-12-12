@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_desc">Cambios del tiempo o del viento en destinos guardados</string>
+    <string name="rw_notif_channel_community_desc">Nuevas respuestas en tus hilos de discusión</string>
+    <string name="rw_notif_channel_general_desc">Recordatorios de rutas y consejos para visitas culturales</string>
+    <string name="rw_notif_status_permission_needed">Permiso de notificaciones desactivado · Toca para activarlo</string>
+    <string name="rw_notif_status_active_count">Notificaciones activas (%1$d de 3 categorías) · Toca para probar</string>
+    <string name="rw_notif_permission_required_msg">Activa el permiso de notificaciones del dispositivo para mostrar recordatorios.</string>
+    <string name="rw_notif_test_title">Julang está listo para acompañarte en tu viaje</string>
+    <string name="rw_notif_test_body">Las notificaciones del tiempo, las respuestas y las indicaciones de ruta están activas.</string>
+    <string name="rw_notif_channel_disabled">La categoría de notificaciones del tiempo está desactivada en Ajustes.</string>
+</resources>

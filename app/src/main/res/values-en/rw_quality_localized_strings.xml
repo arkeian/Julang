@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rw_downloads_intro">Download prerendered 3D scenes to enjoy them offline.</string>
+    <string name="rw_downloads_wifi_only">Download over Wi-Fi only</string>
+    <string name="rw_downloads_empty">No additional packs are available yet.</string>
+    <string name="rw_downloads_state_available">Ready to download</string>
+    <string name="rw_downloads_state_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="rw_downloads_state_downloading">Downloading · %1$d%%</string>
+    <string name="rw_downloads_state_paused">Paused</string>
+    <string name="rw_downloads_state_verifying">Checking SHA-256 integrity…</string>
+    <string name="rw_downloads_state_installed">Installed &amp; verified</string>
+    <string name="rw_downloads_state_failed">Failed · tap Retry</string>
+    <string name="rw_downloads_state_storage">Device storage is full</string>
+    <string name="rw_downloads_action_download">Download pack</string>
+    <string name="rw_downloads_action_pause">Pause</string>
+    <string name="rw_downloads_action_resume">Resume</string>
+    <string name="rw_downloads_action_cancel">Cancel</string>
+    <string name="rw_downloads_action_retry">Retry</string>
+    <string name="rw_downloads_action_delete">Delete pack</string>
+    <string name="rw_downloads_meta_line">Version %1$s · %2$s · License %3$s · Updated %4$s</string>
+    <string name="rw_downloads_confirm_title">Download scene pack?</string>
+    <string name="rw_downloads_confirm_body">The \"%1$s\" pack uses %2$s and will be saved on your device and verified with SHA-256.</string>
+    <string name="rw_downloads_confirm_yes">Start download</string>
+    <string name="rw_downloads_confirm_no">Cancel</string>
+    <string name="rw_downloads_delete_title">Delete offline pack?</string>
+    <string name="rw_downloads_delete_body">The \"%1$s\" pack will be deleted to free storage space.</string>
+    <string name="rw_downloads_delete_yes">Delete</string>
+    <string name="rw_landmarks_zoom_toggle">Zoom viewpoint</string>
+    <string name="rw_landmarks_hotspots_heading">Story points (text alternative)</string>
+    <string name="rw_landmarks_hotspot_select">Tap a point in the image or select one below to read its story.</string>
+    <string name="rw_landmarks_missing_title">3D scene unavailable</string>
+    <string name="rw_landmarks_missing_body">This place has no 3D scene pack yet. Use the map or 2D details to explore it.</string>
+    <string name="rw_landmarks_low_ram_notice">Memory-saving mode is active: a lighter resolution keeps the device responsive.</string>
+    <string name="rw_landmarks_fallback_2d">2D preview recommended: the device has limited graphics memory for 3D scenes.</string>
+    <string name="rw_landmarks_image_desc">%1$s, illustrative reconstruction from the %2$s viewpoint</string>
+</resources>

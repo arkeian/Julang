@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_results_title">Resultados de búsqueda</string>
+    <string name="rw_map_search_loading">Buscando ubicación en el mapa…</string>
+    <string name="rw_map_search_empty">No se encontró la ubicación. Prueba otra búsqueda.</string>
+    <string name="rw_map_search_submit_hint">Pulsa buscar para encontrar una ubicación en el mapa.</string>
+    <string name="rw_map_search_offline">La búsqueda de ubicaciones en línea no está disponible. Se muestran resultados locales.</string>
+    <string name="rw_map_search_result_desc">Resultado de búsqueda de ubicación de OpenStreetMap.</string>
+    <string name="rw_map_route_stop_count">%1$d destinos</string>
+    <string name="rw_map_route_stop_added">Destino añadido: %1$s</string>
+    <string name="rw_map_route_stop_limit">Máximo de %1$d destinos por ruta.</string>
+    <string name="rw_map_style_cd">Elegir tipo de mapa</string>
+    <string name="rw_map_style_title">Tipo de mapa</string>
+    <string name="rw_map_style_standard">Mapa estándar</string>
+    <string name="rw_map_style_terrain">Relieve</string>
+    <string name="rw_map_style_satellite">Satélite híbrido</string>
+    <string name="rw_map_attribution_terrain">© OSM · EOX Terrain</string>
+    <string name="rw_map_attribution_satellite">© Esri · Maxar · OSM</string>
+    <string name="rw_map_theme_toggle_dark">Tema: Oscuro</string>
+    <string name="rw_map_theme_toggle_light">Tema: Claro</string>
+    <string name="rw_map_theme_switched_dark">Tema oscuro activado</string>
+    <string name="rw_map_theme_switched_light">Tema claro activado</string>
+</resources>

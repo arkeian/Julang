@@ -8,11 +8,11 @@ import path from "node:path";
 import { Duplex } from "node:stream";
 import { test } from "node:test";
 import type { Express } from "express";
-import { aiRegistrar } from "../../src/ai/routes";
+import { createAiRouter } from "../../src/ai/routes";
 import { createApp } from "../../src/app";
 import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import { createCommunityRetrieval } from "../../src/community/retrieval";
-import { createCommunityModule } from "../../src/community/routes";
+import { createCommunityRouter } from "../../src/community/routes";
 import { CommunityStore } from "../../src/community/store";
 import { loadConfig } from "../../src/config/env";
 import { loadLegacyCatalog, PlacesService } from "../../src/places/service";
@@ -111,15 +111,12 @@ test("recovery integration: guest public community read, bodyless DELETE ?revisi
   const { app } = createApp({
     config,
     authStore,
-    registrars: [
-      createCommunityModule({ config, authStore, store: communityStore }),
-      aiRegistrar({
+    routers: { "/api/v1/community": createCommunityRouter({ config, authStore, store: communityStore }), "/api/v1/ai": createAiRouter({
         config,
         authStore,
         retrieval: createCommunityRetrieval(communityStore, authStore),
         placesService,
-      }),
-    ],
+      }) },
   });
 
   // Register user & create one PUBLIC thread and one PRIVATE thread

@@ -32,7 +32,8 @@ public class SystemAccessibilityAndLocaleTest {
         SystemAccessibilitySnapshot sys = new SystemAccessibilitySnapshot(true, false, true, 0f, 1.35f);
 
         AccessibilityEffectApplier.AppliedProfile profile = AccessibilityEffectApplier.compute(defaults, sys);
-        assertEquals(1.35f, profile.fontScaleMultiplier, 0.001f);
+        // TextView SP already follows the system font scale.
+        assertEquals(1.0f, profile.fontScaleMultiplier, 0.001f);
         assertTrue(profile.boldText);
         assertTrue(profile.reducedMotionEffective);
         assertFalse(profile.decorativeAnimationAllowed);

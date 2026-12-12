@@ -57,11 +57,11 @@ public final class DeterministicSourceRetriever {
             String rawQuery,
             String activePlaceId,
             long nowEpochMs) {
-        if (corpus == null || corpus.isEmpty()) {
-            return new RetrievalOutput(Collections.emptyList(), false);
-        }
         PromptInjectionGuard.SanitizeResult querySanitized =
                 PromptInjectionGuard.sanitizeUserQueryDetailed(rawQuery);
+        if (corpus == null || corpus.isEmpty()) {
+            return new RetrievalOutput(Collections.emptyList(), querySanitized.strippedInjection);
+        }
         String query = querySanitized.cleanText;
         List<String> queryTokens = tokenizeMeaningful(query);
         if (queryTokens.isEmpty()) {
@@ -178,11 +178,15 @@ public final class DeterministicSourceRetriever {
         if (outdated) {
             return AiModels.ClaimClassification.OUTDATED_REPORT;
         }
-        if (src.getProvenance() == DataProvenance.VERIFIED_CATALOG) {
+        if (src.getSourceType() == SourceRef.SourceType.PLACE_CATALOG
+                && src.getProvenance() == DataProvenance.VERIFIED_CATALOG) {
             return AiModels.ClaimClassification.VERIFIED_METADATA;
         }
         if (src.getProvenance() == DataProvenance.MODEL_INFERENCE) {
             return AiModels.ClaimClassification.MODEL_INFERENCE;
+        }
+        if (src.getSourceType() == SourceRef.SourceType.PLACE_CATALOG) {
+            return AiModels.ClaimClassification.CATALOG_REFERENCE;
         }
         return AiModels.ClaimClassification.COMMUNITY_OPINION;
     }

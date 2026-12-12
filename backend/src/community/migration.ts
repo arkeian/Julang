@@ -6,12 +6,13 @@ import { dirname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { CommunityStore, type Actor, type CommunityAdapters } from './store';
 import { text, places, parse } from './validation';
+import { ensurePrivateFile } from '../core/privateFile';
 const account = z.string().regex(/^u_fixture_[a-z]{1,16}$/), legacy = z.string().regex(/^legacy_[0-9]{1,4}$/);
 const fields = { _id: legacy, user: account, content: text(4000), placeIds: places, upvotes: z.array(account).max(10), downvotes: z.array(account).max(10), createdAtEpochMs: z.number().int().min(0).max(2000000000000) };
 const thread = z.object({ ...fields, title: text(160), kind: z.enum(['DISCUSSION', 'QUESTION', 'RECOMMENDATION', 'BROADCAST']), community: z.string().regex(/^(region|city|place|topic)_[a-z0-9_-]{1,50}$/) }).strict();
 const comment = z.object({ ...fields, threadId: legacy, parentId: legacy.nullable() }).strict();
 const dataset = z.object({ provenance: z.literal('SYNTHETIC'), accounts: z.array(account).min(1).max(10), threads: z.array(thread).max(20), broadcasts: z.array(thread).max(5), comments: z.array(comment).max(20), bookmarks: z.array(z.object({ user: account, threadId: legacy }).strict()).max(10) }).strict();
-const tables = ['content', 'tags', 'votes', 'saves', 'blocks', 'policy', 'grants', 'operations', 'limits', 'reports', 'audit', 'appeals'];
+const tables = ['content', 'tags', 'votes', 'saves', 'blocks', 'policy', 'grants', 'operations', 'limits', 'reports', 'audit', 'appeals', 'community_media', 'community_hides', 'community_mentions'];
 function digest(db: DatabaseSync) { return createHash('sha256').update(JSON.stringify(tables.map(t => db.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all()))).digest('hex'); }
 function pathCheck(file: string) { if (basename(file) !== 'synthetic.sqlite' || !/^\/tmp\/w06-community-[a-zA-Z0-9_-]+$/.test(realpathSync(dirname(file))))
     throw new Error('Only a new /tmp/w06-community-*/synthetic.sqlite fixture is allowed'); }
@@ -87,19 +88,20 @@ export function applySynthetic(file: string, input: unknown, adapters: Community
 }
 export function rollbackSynthetic(file: string) {
     pathCheck(file);
+    ensurePrivateFile(file);
     const db = new DatabaseSync(file, { timeout: 100 });
     try {
-        const marker = db.prepare('SELECT * FROM synthetic_migration').get() as {
-            provenance: string;
-            status: string;
-            digest: string;
-        };
-        if (marker?.provenance !== 'W06_SYNTHETIC_ONLY' || marker.digest !== digest(db))
-            throw new Error('Refuse rollback: fixture ownership or pristine checksum differs');
-        if (db.prepare("SELECT 1 FROM content WHERE owner NOT GLOB 'u_fixture_*' LIMIT 1").get())
-            throw new Error('Refuse non-synthetic records');
         db.exec('PRAGMA foreign_keys=ON; BEGIN IMMEDIATE');
         try {
+            const marker = db.prepare('SELECT * FROM synthetic_migration').get() as {
+                provenance: string;
+                status: string;
+                digest: string;
+            };
+            if (marker?.provenance !== 'W06_SYNTHETIC_ONLY' || marker.digest !== digest(db))
+                throw new Error('Refuse rollback: fixture ownership or pristine checksum differs');
+            if (db.prepare("SELECT 1 FROM content WHERE owner NOT GLOB 'u_fixture_*' LIMIT 1").get())
+                throw new Error('Refuse non-synthetic records');
             for (const t of tables.filter(t => t !== 'content'))
                 db.exec(`DELETE FROM ${t}`);
             db.exec('DELETE FROM content');

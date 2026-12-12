@@ -1,9 +1,8 @@
 package com.example.julang.data;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -18,6 +17,7 @@ import java.util.concurrent.Executors;
  */
 public final class HttpFetcher {
 
+    static final int MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
     private static final ExecutorService EXEC = Executors.newFixedThreadPool(4);
 
     private HttpFetcher() {
@@ -58,27 +58,45 @@ public final class HttpFetcher {
     }
 
     public static String getSync(String url, Map<String, String> headers) throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setRequestMethod("GET");
-        applyHeaders(conn, headers);
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        return readResponse(conn);
+        return request(url, null, headers);
     }
 
     public static String postSync(String url, String jsonBody, Map<String, String> headers)
             throws IOException {
+        return request(url, jsonBody, headers);
+    }
+
+    private static String request(String url, String jsonBody, Map<String, String> headers) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setRequestMethod("POST");
-        applyHeaders(conn, headers);
-        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(45000);
-        conn.setDoOutput(true);
-        try (OutputStream os = conn.getOutputStream()) {
-            os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+        try {
+            conn.setInstanceFollowRedirects(false);
+            conn.setRequestMethod(jsonBody == null ? "GET" : "POST");
+            applyHeaders(conn, headers);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(jsonBody == null ? 30000 : 45000);
+            if (jsonBody != null) {
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setDoOutput(true);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+            int code = conn.getResponseCode();
+            // Provider error bodies can contain credentials or user input.
+            if (code < 200 || code >= 300) throw new IOException("HTTP " + code);
+            if (conn.getContentLengthLong() > MAX_RESPONSE_BYTES) throw new IOException("Response too large");
+            try (InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) {
+                    if (out.size() + count > MAX_RESPONSE_BYTES) throw new IOException("Response too large");
+                    out.write(buffer, 0, count);
+                }
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            }
+        } finally {
+            conn.disconnect();
         }
-        return readResponse(conn);
     }
 
     private static void applyHeaders(HttpURLConnection conn, Map<String, String> headers) {
@@ -89,31 +107,6 @@ public final class HttpFetcher {
                 conn.setRequestProperty(e.getKey(), e.getValue());
             }
         }
-    }
-
-    private static String readResponse(HttpURLConnection conn) throws IOException {
-        int code = conn.getResponseCode();
-        InputStream is = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
-        if (is == null) {
-            conn.disconnect();
-            throw new IOException("HTTP " + code + " tanpa respons");
-        }
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(is, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
-            }
-        } finally {
-            conn.disconnect();
-        }
-        if (code >= 400) {
-            String body = sb.toString();
-            throw new IOException("HTTP " + code + ": "
-                    + body.substring(0, Math.min(240, body.length())));
-        }
-        return sb.toString();
     }
 
     private static String messageOf(Exception e) {

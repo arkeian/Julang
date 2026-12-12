@@ -10,6 +10,7 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -19,6 +20,8 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.example.julang.R;
 import com.example.julang.rework.design.JulangFeedback;
@@ -26,10 +29,7 @@ import com.example.julang.rework.design.JulangFeedback;
 import java.util.ArrayList;
 import java.util.Locale;
 
-/**
- * Native Android SpeechRecognizer + RecognizerIntent fallback + locale-aware TextToSpeech helper.
- * Registered safely during Fragment.onCreate and bound cleanly to search/AI mic buttons.
- */
+/** Native Android SpeechRecognizer + RecognizerIntent fallback + locale-aware TextToSpeech helper. */
 public final class JulangVoiceSearchHelper {
 
     public interface TranscriptCallback {
@@ -43,6 +43,9 @@ public final class JulangVoiceSearchHelper {
     @Nullable private SpeechRecognizer speechRecognizer;
     @Nullable private TextToSpeech tts;
     private boolean ttsReady;
+    private int recognitionSession;
+    private int viewSession;
+    private int ttsSession;
 
     public JulangVoiceSearchHelper(@NonNull Fragment fragment) {
         this.fragment = fragment;
@@ -51,31 +54,33 @@ public final class JulangVoiceSearchHelper {
                 granted -> {
                     TranscriptCallback cb = pendingCallback;
                     pendingCallback = null;
-                    if (granted && cb != null) {
-                        beginRecognition(cb);
-                    } else if (!granted && fragment.isAdded()) {
-                        JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_permission_required));
-                    }
+                    if (cb == null) return;
+                    dispatchToView(() -> {
+                        if (granted) beginRecognition(cb);
+                        else JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_permission_required));
+                    });
                 });
         this.recognizerActivityLauncher = fragment.registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
                     TranscriptCallback cb = pendingCallback;
                     pendingCallback = null;
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && cb != null) {
-                        ArrayList<String> matches = result.getData()
-                                .getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                        if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
-                            cb.onTranscript(matches.get(0).trim());
+                    if (cb == null) return;
+                    dispatchToView(() -> {
+                        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                            ArrayList<String> matches = result.getData()
+                                    .getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                            if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
+                                cb.onTranscript(matches.get(0).trim());
+                            }
                         }
-                    }
+                    });
                 });
     }
 
     public void startVoiceInput(@NonNull TranscriptCallback callback) {
-        if (!fragment.isAdded()) return;
-        Context ctx = fragment.requireContext();
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO)
+        if (!canReceiveInput()) return;
+        if (ContextCompat.checkSelfPermission(fragment.requireContext(), Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             pendingCallback = callback;
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
@@ -85,57 +90,57 @@ public final class JulangVoiceSearchHelper {
     }
 
     private void beginRecognition(@NonNull TranscriptCallback callback) {
-        if (!fragment.isAdded()) return;
+        if (!canReceiveInput()) return;
         Context ctx = fragment.requireContext();
         Locale activeLocale = resolveActiveLocale();
 
         if (SpeechRecognizer.isRecognitionAvailable(ctx)) {
             stopRecognizer();
-            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(ctx);
-            speechRecognizer.setRecognitionListener(new RecognitionListener() {
-                @Override public void onReadyForSpeech(Bundle params) {
-                    if (fragment.isAdded()) {
-                        JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_listening));
-                    }
-                }
-                @Override public void onBeginningOfSpeech() {}
-                @Override public void onRmsChanged(float rmsdB) {}
-                @Override public void onBufferReceived(byte[] buffer) {}
-                @Override public void onEndOfSpeech() {}
-                @Override public void onPartialResults(Bundle partialResults) {}
-                @Override public void onEvent(int eventType, Bundle params) {}
-
-                @Override
-                public void onError(int error) {
-                    stopRecognizer();
-                    if (!fragment.isAdded()) return;
-                    if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-                        JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_no_match));
-                    } else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
-                        JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_permission_required));
-                    } else {
-                        launchExternalRecognizer(callback, activeLocale);
-                    }
-                }
-
-                @Override
-                public void onResults(Bundle results) {
-                    stopRecognizer();
-                    if (!fragment.isAdded()) return;
-                    ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
-                        callback.onTranscript(matches.get(0).trim());
-                    } else {
-                        JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_no_match));
-                    }
-                }
-            });
-            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, activeLocale.toLanguageTag());
-            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+            final int activeSession = recognitionSession;
             try {
-                speechRecognizer.startListening(intent);
+                speechRecognizer = SpeechRecognizer.createSpeechRecognizer(ctx);
+                speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle p) {
+                        if (activeSession == recognitionSession && canReceiveInput()) {
+                            JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_listening));
+                        }
+                    }
+                    @Override public void onBeginningOfSpeech() {}
+                    @Override public void onRmsChanged(float r) {}
+                    @Override public void onBufferReceived(byte[] b) {}
+                    @Override public void onEndOfSpeech() {}
+                    @Override public void onPartialResults(Bundle p) {}
+                    @Override public void onEvent(int t, Bundle p) {}
+
+                    @Override
+                    public void onError(int error) {
+                        if (activeSession != recognitionSession) return;
+                        stopRecognizer();
+                        if (!canReceiveInput()) return;
+                        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                            JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_no_match));
+                        } else if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                            JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_permission_required));
+                        } else {
+                            launchExternalRecognizer(callback, activeLocale);
+                        }
+                    }
+
+                    @Override
+                    public void onResults(Bundle results) {
+                        if (activeSession != recognitionSession) return;
+                        stopRecognizer();
+                        if (!canReceiveInput()) return;
+                        ArrayList<String> matches = results == null ? null
+                                : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
+                            callback.onTranscript(matches.get(0).trim());
+                        } else {
+                            JulangFeedback.showShort(fragment, fragment.getString(R.string.rw_voice_no_match));
+                        }
+                    }
+                });
+                speechRecognizer.startListening(buildSpeechIntent(activeLocale, true));
                 return;
             } catch (Exception ignored) {
                 stopRecognizer();
@@ -144,26 +149,37 @@ public final class JulangVoiceSearchHelper {
         launchExternalRecognizer(callback, activeLocale);
     }
 
-    private void launchExternalRecognizer(@NonNull TranscriptCallback callback, @NonNull Locale locale) {
-        if (!fragment.isAdded()) return;
-        Context ctx = fragment.requireContext();
+    private static Intent buildSpeechIntent(Locale locale, boolean includeMax) {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag());
-        if (intent.resolveActivity(ctx.getPackageManager()) != null) {
+        if (includeMax) intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+        return intent;
+    }
+
+    private void launchExternalRecognizer(@NonNull TranscriptCallback callback, @NonNull Locale locale) {
+        if (!canReceiveInput()) return;
+        Intent intent = buildSpeechIntent(locale, false);
+        if (intent.resolveActivity(fragment.requireContext().getPackageManager()) != null) {
             pendingCallback = callback;
-            recognizerActivityLauncher.launch(intent);
-        } else {
-            JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_unavailable));
+            try {
+                recognizerActivityLauncher.launch(intent);
+                return;
+            } catch (RuntimeException e) {
+                pendingCallback = null;
+            }
         }
+        JulangFeedback.showError(fragment, fragment.getString(R.string.rw_voice_unavailable));
     }
 
     public void speak(@NonNull Context context, @NonNull String text) {
-        if (text.trim().isEmpty()) return;
+        if (!canReceiveInput() || text.trim().isEmpty()) return;
         Locale locale = resolveActiveLocale();
         if (tts == null) {
+            final int activeTtsSession = ++ttsSession;
             tts = new TextToSpeech(context.getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS && tts != null) {
+                if (activeTtsSession == ttsSession && canReceiveInput()
+                        && status == TextToSpeech.SUCCESS && tts != null) {
                     ttsReady = true;
                     tts.setLanguage(locale);
                     tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "julang_tts");
@@ -175,32 +191,54 @@ public final class JulangVoiceSearchHelper {
         }
     }
 
-    public void release() {
+    public void pause() {
         stopRecognizer();
-        if (tts != null) {
-            tts.stop();
-            tts.shutdown();
-            tts = null;
-            ttsReady = false;
+        ++ttsSession;
+        TextToSpeech stopped = tts;
+        tts = null;
+        ttsReady = false;
+        if (stopped != null) {
+            stopped.stop();
+            stopped.shutdown();
         }
     }
 
+    public void release() {
+        ++viewSession;
+        pendingCallback = null;
+        pause();
+    }
+
     private void stopRecognizer() {
-        if (speechRecognizer != null) {
-            try {
-                speechRecognizer.destroy();
-            } catch (Exception ignored) {
-            }
-            speechRecognizer = null;
+        ++recognitionSession;
+        SpeechRecognizer stopped = speechRecognizer;
+        speechRecognizer = null;
+        if (stopped != null) {
+            try { stopped.destroy(); } catch (Exception ignored) {}
         }
+    }
+
+    private void dispatchToView(Runnable action) {
+        View view = fragment.getView();
+        final int activeViewSession = viewSession;
+        if (view != null) {
+            view.post(() -> {
+                if (view == fragment.getView() && activeViewSession == viewSession && canReceiveInput()) {
+                    action.run();
+                }
+            });
+        }
+    }
+
+    private boolean canReceiveInput() {
+        LifecycleOwner owner = fragment.getViewLifecycleOwnerLiveData().getValue();
+        return fragment.isAdded() && owner != null
+                && owner.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
     }
 
     @NonNull
     public static Locale resolveActiveLocale() {
         LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
-        if (!locales.isEmpty() && locales.get(0) != null) {
-            return locales.get(0);
-        }
-        return new Locale("id", "ID");
+        return (!locales.isEmpty() && locales.get(0) != null) ? locales.get(0) : new Locale("id", "ID");
     }
 }

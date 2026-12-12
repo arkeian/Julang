@@ -31,26 +31,11 @@ export interface ApiEnvelope<T = unknown> {
   meta: ApiMeta;
 }
 
-export function okEnvelope<T>(
-  data: T,
-  meta: Partial<ApiMeta> = {}
-): ApiEnvelope<T> {
-  const builtMeta: ApiMeta = {
-    timestampEpochMs: meta.timestampEpochMs ?? Date.now(),
-  };
-  if (meta.nextCursor !== undefined) {
-    builtMeta.nextCursor = meta.nextCursor;
-  }
-  if (meta.stale !== undefined) {
-    builtMeta.stale = meta.stale;
-  }
-  return {
-    ok: true,
-    contractVersion: CONTRACT_VERSION,
-    data,
-    error: null,
-    meta: builtMeta,
-  };
+export function okEnvelope<T>(data: T, meta: Partial<ApiMeta> = {}): ApiEnvelope<T> {
+  const builtMeta: ApiMeta = { timestampEpochMs: meta.timestampEpochMs ?? Date.now() };
+  if (meta.nextCursor !== undefined) builtMeta.nextCursor = meta.nextCursor;
+  if (meta.stale !== undefined) builtMeta.stale = meta.stale;
+  return { ok: true, contractVersion: CONTRACT_VERSION, data, error: null, meta: builtMeta };
 }
 
 export function errorEnvelope(
@@ -60,21 +45,12 @@ export function errorEnvelope(
   requestId?: string,
   meta: Partial<ApiMeta> = {}
 ): ApiEnvelope<null> {
-  const errBody: ApiErrorBody = {
-    code,
-    message,
-    retryable,
-  };
-  if (requestId) {
-    errBody.requestId = requestId;
-  }
+  const error: ApiErrorBody = { code, message, retryable, ...(requestId ? { requestId } : {}) };
   return {
     ok: false,
     contractVersion: CONTRACT_VERSION,
     data: null,
-    error: errBody,
-    meta: {
-      timestampEpochMs: meta.timestampEpochMs ?? Date.now(),
-    },
+    error,
+    meta: { timestampEpochMs: meta.timestampEpochMs ?? Date.now() },
   };
 }

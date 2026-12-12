@@ -27,12 +27,9 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
 
-import com.example.julang.data.AiCultureService;
 import com.example.julang.data.AppPrefs;
 import com.example.julang.data.CulturePlace;
 import com.example.julang.data.CultureRepository;
-import com.example.julang.data.DiscussionRepository;
-import com.example.julang.data.WeatherRepository;
 import com.example.julang.sensor.SensorHub;
 import com.example.julang.rework.ai.AiModels;
 import com.example.julang.rework.ai.AiSettingsAdapter;
@@ -141,7 +138,6 @@ public class MainActivity extends AppCompatActivity implements
     private DesignTokenContract.ThemeVariant lastThemeVariant;
 
     private SensorHub legacySensorHub;
-    private AiCultureService legacyAiService;
     private String legacySelectedPlaceId = "";
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
     private ActivityResultLauncher<String> notificationPermissionLauncher;
@@ -275,6 +271,7 @@ public class MainActivity extends AppCompatActivity implements
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             latestIme = insets.getInsets(WindowInsetsCompat.Type.ime());
             keyboardVisible = latestIme.bottom > latestBars.bottom;
+            updateMapObstructions(hasWindowFocus());
             v.setPadding(latestBars.left, latestBars.top, latestBars.right, 0);
             if (bottomNav != null) {
                 bottomNav.setSystemBottomInset(latestBars.bottom);
@@ -288,9 +285,26 @@ public class MainActivity extends AppCompatActivity implements
         ViewCompat.requestApplyInsets(root);
 
         bottomNav.setOnTabSelectedListener(tab -> selectPrimaryTab(tab, null));
+        bottomNav.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top != oldBottom - oldTop) applyChromeLayout(forceFullOverlay);
+        });
 
         preferencesStore.addObserver(this);
         applyShellTheme(preferencesStore.snapshot());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        updateMapObstructions(hasFocus);
+    }
+
+    private void updateMapObstructions(boolean windowFocused) {
+        for (Fragment fragment : getSupportFragmentManager().getFragments()) {
+            if (fragment instanceof ReworkMapFragment) {
+                ((ReworkMapFragment) fragment).onShellObstructionChanged(keyboardVisible, windowFocused);
+            }
+        }
     }
 
     @Override
@@ -300,7 +314,27 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (legacySensorHub != null) {
+            legacySensorHub.start();
+            legacySensorHub.refreshLocationState();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (legacySensorHub != null) {
+            legacySensorHub.stop();
+        }
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (legacySensorHub != null) {
+            legacySensorHub.stop();
+        }
         if (preferencesStore != null) {
             preferencesStore.removeObserver(this);
         }
@@ -695,7 +729,7 @@ public class MainActivity extends AppCompatActivity implements
                 }
                 break;
             case WEATHER:
-                pushDetailScreen(new ReworkWeatherFragment(), "rw_weather");
+                pushDetailScreen(ReworkWeatherFragment.forPlace(place), "rw_weather");
                 break;
             case DISCUSSION:
                 if (place != null) {
@@ -714,7 +748,11 @@ public class MainActivity extends AppCompatActivity implements
                 break;
             case LANDMARK:
                 String id = place != null ? place.getPlaceId() : "borobudur";
-                selectPrimaryTab(ReworkTab.MAP, ReworkMapFragment.newInstanceFor3d(id));
+                if ("borobudur".equals(id)) {
+                    pushDetailScreen(com.example.julang.rework.landmarks.LandmarkViewerFragment.create(id), "rw_landmark");
+                } else {
+                    selectPrimaryTab(ReworkTab.MAP, ReworkMapFragment.newInstanceFor3d(id));
+                }
                 break;
         }
     }
@@ -784,43 +822,135 @@ public class MainActivity extends AppCompatActivity implements
 
     @Override
     public List<SourceRef> additionalAuthorizedSources() {
+        return additionalAuthorizedSources("");
+    }
+
+    @Override
+    public List<SourceRef> additionalAuthorizedSources(String query) {
         if (communityRepository == null) {
             return Collections.emptyList();
         }
-        List<SourceRef> sources = new ArrayList<>();
-        try {
-            com.example.julang.rework.community.CommunityRepository.Result<com.example.julang.rework.community.CommunityModels.Page> res =
-                    communityRepository.feed("", null, null, null, false, null, "NEWEST");
-            if (res != null && res.data != null && res.data.items != null) {
-                for (com.example.julang.rework.community.CommunityModels.Content c : res.data.items) {
-                    if (c.body == null || c.body.trim().isEmpty()) {
-                        continue;
-                    }
-                    String snippet = (c.title != null && !c.title.isEmpty() ? c.title + ": " : "") + c.body;
-                    String placeId = (c.placeIds != null && !c.placeIds.isEmpty()) ? c.placeIds.get(0) : null;
-                    com.example.julang.rework.core.contracts.ThreadRef.Visibility vis;
-                    try {
-                        vis = com.example.julang.rework.core.contracts.ThreadRef.Visibility.valueOf(c.visibility);
-                    } catch (Exception ignored) {
-                        vis = com.example.julang.rework.core.contracts.ThreadRef.Visibility.PUBLIC;
-                    }
-                    sources.add(new SourceRef(
-                            SourceRef.SourceType.THREAD,
-                            c.id,
-                            placeId,
-                            snippet,
-                            c.updatedAtEpochMs > 0 ? c.updatedAtEpochMs : System.currentTimeMillis(),
-                            "julang://community",
-                            com.example.julang.rework.core.contracts.DataProvenance.COMMUNITY_UGC,
-                            vis,
-                            com.example.julang.rework.core.contracts.ThreadRef.ModerationState.ACTIVE,
-                            c.authorUserId));
+        java.util.LinkedHashMap<String, SourceRef> byId = new java.util.LinkedHashMap<>();
+        String cleanQuery = com.example.julang.rework.ai.PromptInjectionGuard.sanitizeUserQuery(query);
+        List<String> tokens = extractAiQueryTokens(cleanQuery);
+        List<String> matchedThreadIds = new ArrayList<>();
+        AccountRef requester = sessionManager.getCurrentAccountRef();
+
+        if (communityRepository != null && !tokens.isEmpty() && canRetrieveAiSources(requester)) {
+            try {
+                List<String> terms = new ArrayList<>();
+                for (int i = 0; i < Math.min(3, tokens.size()); i++) {
+                    terms.add(tokens.get(i));
                 }
+                if (terms.isEmpty()) {
+                    terms.add("");
+                }
+                for (String term : terms) {
+                    if (!canRetrieveAiSources(requester)) break;
+                    com.example.julang.rework.community.CommunityRepository.Result<
+                            com.example.julang.rework.community.CommunityModels.Page> res =
+                            communityRepository.feed(term, null, null, null, false, null, "NEWEST");
+                    if (!canRetrieveAiSources(requester)) break;
+                    if (res != null && res.data != null && res.data.items != null) {
+                        for (com.example.julang.rework.community.CommunityModels.Content c : res.data.items) {
+                            addCommunityContentAsSource(byId, c, false);
+                            if (c.threadId != null && !matchedThreadIds.contains(c.threadId)) {
+                                matchedThreadIds.add(c.threadId);
+                            }
+                        }
+                    }
+                }
+                int commentThreadsCap = Math.min(3, matchedThreadIds.size());
+                for (int i = 0; i < commentThreadsCap; i++) {
+                    if (!canRetrieveAiSources(requester)) break;
+                    String tid = matchedThreadIds.get(i);
+                    com.example.julang.rework.community.CommunityRepository.Result<
+                            com.example.julang.rework.community.CommunityModels.Page> cRes =
+                            communityRepository.comments(tid, null);
+                    if (!canRetrieveAiSources(requester)) break;
+                    if (cRes != null && cRes.data != null && cRes.data.items != null) {
+                        int added = 0;
+                        for (com.example.julang.rework.community.CommunityModels.Content c : cRes.data.items) {
+                            addCommunityContentAsSource(byId, c, true);
+                            if (++added >= 4) break;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Best-effort community context enrichment
             }
-        } catch (Exception ignored) {
-            // Best-effort community context enrichment
         }
-        return sources;
+        if (!canRetrieveAiSources(requester)) byId.clear();
+
+        return new ArrayList<>(byId.values());
+    }
+
+    private boolean canRetrieveAiSources(AccountRef requester) {
+        if (preferencesStore == null || !preferencesStore.snapshot().remoteAiConsent) return false;
+        AccountRef current = sessionManager.getCurrentAccountRef();
+        return requester.getUserId().equals(current.getUserId())
+                && java.util.Objects.equals(requester.getSessionContextId(), current.getSessionContextId());
+    }
+
+    private void addCommunityContentAsSource(
+            java.util.Map<String, SourceRef> out,
+            com.example.julang.rework.community.CommunityModels.Content c,
+            boolean isComment) {
+        if (c == null || c.id == null || c.body == null || c.body.trim().isEmpty()) {
+            return;
+        }
+        try {
+            c.validate();
+        } catch (IllegalArgumentException invalidContent) {
+            return;
+        }
+        if (c.hidden) return;
+        String authorPrefix = (c.authorDisplayName != null && !c.authorDisplayName.trim().isEmpty())
+                ? c.authorDisplayName.trim() + (isComment ? " (komentar): " : " — ")
+                : "";
+        String titlePart = (!isComment && c.title != null && !c.title.isEmpty()) ? c.title + ": " : "";
+        String snippet = authorPrefix + titlePart + c.body;
+        String placeId = (c.placeIds != null && !c.placeIds.isEmpty()) ? c.placeIds.get(0) : null;
+        com.example.julang.rework.core.contracts.ThreadRef.Visibility vis;
+        try {
+            vis = com.example.julang.rework.core.contracts.ThreadRef.Visibility.valueOf(c.visibility);
+        } catch (IllegalArgumentException invalidVisibility) {
+            return;
+        }
+        String tid = c.threadId != null && !c.threadId.isEmpty() ? c.threadId : c.id;
+        out.put(c.id, new SourceRef(
+                isComment ? SourceRef.SourceType.COMMENT : SourceRef.SourceType.THREAD,
+                c.id,
+                placeId,
+                snippet,
+                c.updatedAtEpochMs > 0 ? c.updatedAtEpochMs : System.currentTimeMillis(),
+                "julang://community/thread/" + tid,
+                com.example.julang.rework.core.contracts.DataProvenance.COMMUNITY_UGC,
+                vis,
+                com.example.julang.rework.core.contracts.ThreadRef.ModerationState.ACTIVE,
+                c.authorUserId));
+    }
+
+    private static List<String> extractAiQueryTokens(String rawQuery) {
+        if (rawQuery == null || rawQuery.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        java.util.Set<String> stops = new java.util.HashSet<>(java.util.Arrays.asList(
+                "ada", "adalah", "apa", "apakah", "atau", "bagaimana", "bisa", "cari",
+                "dan", "dari", "dengan", "di", "ke", "ini", "itu", "juga", "kalau",
+                "kami", "kamu", "kapan", "kita", "lagi", "mana", "masih", "mau", "nya",
+                "oleh", "pada", "saja", "saya", "siapa", "sudah", "tahu", "tentang",
+                "tidak", "tolong", "untuk", "yang"));
+        List<String> tokens = new ArrayList<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[\\p{L}\\p{Nd}]{2,}")
+                .matcher(rawQuery.toLowerCase(java.util.Locale.ROOT));
+        while (m.find()) {
+            String tok = m.group();
+            if (!stops.contains(tok) && !tokens.contains(tok)) {
+                tokens.add(tok);
+            }
+        }
+        return tokens;
     }
 
     @Override
@@ -835,7 +965,11 @@ public class MainActivity extends AppCompatActivity implements
                 selectPrimaryTab(ReworkTab.DISCOVER, id == null ? null : ReworkDiscoveryFragment.place(id));
                 break;
             case COMMUNITY:
-                selectPrimaryTab(ReworkTab.COMMUNITY, id == null ? null : ReworkCommunityFragment.createForPlace(id));
+                if ("thread".equals(id) && deepLink.getTargetId() != null) {
+                    selectPrimaryTab(ReworkTab.COMMUNITY, ReworkCommunityFragment.createForThread(deepLink.getTargetId()));
+                } else {
+                    selectPrimaryTab(ReworkTab.COMMUNITY, id == null ? null : ReworkCommunityFragment.createForPlace(id));
+                }
                 break;
             case AI:
                 selectPrimaryTab(ReworkTab.AI, null);
@@ -864,6 +998,11 @@ public class MainActivity extends AppCompatActivity implements
     }
 
     // --- SettingsFragment.SettingsHost ---
+    @Override
+    public void openLegacyConversations() {
+        pushDetailScreen(com.example.julang.rework.community.LegacyConversationArchiveFragment.create(), "rw_legacy_conversations");
+    }
+
     @Override
     public void configureSettingsAdapters(SettingsAdapterRegistry registry) {
         AccountSettingsAdapter acct = new AccountSettingsAdapter(sessionManager);
@@ -968,21 +1107,6 @@ public class MainActivity extends AppCompatActivity implements
     // --- Legacy fragment compatibility shims delegating safely into reworked W00–W08 shell ---
     public CultureRepository getCultureRepository() {
         return ((JulangApplication) getApplication()).getCultureRepository();
-    }
-
-    public WeatherRepository getWeatherRepository() {
-        return ((JulangApplication) getApplication()).getWeatherRepository();
-    }
-
-    public AiCultureService getAiService() {
-        if (legacyAiService == null) {
-            legacyAiService = new AiCultureService(this, getCultureRepository());
-        }
-        return legacyAiService;
-    }
-
-    public DiscussionRepository getDiscussionRepository() {
-        return ((JulangApplication) getApplication()).getDiscussionFactory().get();
     }
 
     public SensorHub getSensorHub() {

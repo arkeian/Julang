@@ -6,6 +6,8 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.function.BooleanSupplier;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
@@ -18,6 +20,7 @@ import java.util.zip.ZipInputStream;
  * bounds total extracted bytes against zip bombs, and checks available storage headroom.
  */
 public final class PackArchiveVerifier {
+    static final Object ACTIVATION_LOCK = new Object();
     public static final int MAX_ENTRIES = 64;
     public static final long MAX_UNCOMPRESSED_BYTES = 64L * 1024L * 1024L;
     public static final long SAFETY_MARGIN_BYTES = 2L * 1024L * 1024L;
@@ -65,6 +68,11 @@ public final class PackArchiveVerifier {
 
     public static void verifyAndExtract(File archiveFile, File targetDir, String expectedSha256, long expectedBytes)
             throws IOException {
+        verifyAndExtract(archiveFile, targetDir, expectedSha256, expectedBytes, () -> false, ACTIVATION_LOCK);
+    }
+
+    static void verifyAndExtract(File archiveFile, File targetDir, String expectedSha256, long expectedBytes,
+                                 BooleanSupplier canceled, Object activationLock) throws IOException {
         if (archiveFile == null || !archiveFile.isFile()) {
             throw new VerificationException("ARCHIVE_MISSING", "Pack archive missing");
         }
@@ -94,6 +102,7 @@ public final class PackArchiveVerifier {
         try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(archiveFile)))) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
+                if (canceled.getAsBoolean()) throw new VerificationException("CANCELED", "Installation canceled");
                 entryCount++;
                 if (entryCount > MAX_ENTRIES) {
                     throw new VerificationException("ARCHIVE_BOMB_ENTRIES", "Too many archive entries");
@@ -128,6 +137,7 @@ public final class PackArchiveVerifier {
                     try (FileOutputStream fos = new FileOutputStream(dest)) {
                         int n;
                         while ((n = zis.read(buffer)) != -1) {
+                            if (canceled.getAsBoolean()) throw new VerificationException("CANCELED", "Installation canceled");
                             totalExtracted += n;
                             if (totalExtracted > MAX_UNCOMPRESSED_BYTES) {
                                 throw new VerificationException("ARCHIVE_BOMB_SIZE", "Extracted size exceeded limit");
@@ -151,10 +161,53 @@ public final class PackArchiveVerifier {
             throw new VerificationException("EMPTY_ARCHIVE", "Archive has zero entries");
         }
 
-        deleteRecursively(targetDir);
-        if (!stagingDir.renameTo(targetDir)) {
+        if (!new File(stagingDir, "scene.json").isFile()) {
             deleteRecursively(stagingDir);
-            throw new IOException("Failed to activate verified pack directory");
+            throw new VerificationException("SCENE_MISSING", "Pack scene missing");
+        }
+        try (FileOutputStream marker = new FileOutputStream(new File(stagingDir, ".verified-sha256"))) {
+            marker.write(actualSha.getBytes(StandardCharsets.US_ASCII));
+            marker.getFD().sync();
+        } catch (IOException ex) {
+            deleteRecursively(stagingDir);
+            throw ex;
+        }
+        synchronized (activationLock) {
+            if (canceled.getAsBoolean()) {
+                deleteRecursively(stagingDir);
+                throw new VerificationException("CANCELED", "Installation canceled");
+            }
+            File backup = backupDir(targetDir);
+            recoverBackup(targetDir);
+            if (targetDir.exists() && !targetDir.renameTo(backup)) {
+                deleteRecursively(stagingDir);
+                throw new IOException("Failed to preserve existing pack");
+            }
+            if (!stagingDir.renameTo(targetDir)) {
+                if (backup.exists() && !backup.renameTo(targetDir)) {
+                    throw new IOException("Failed to activate pack; previous pack retained in backup");
+                }
+                deleteRecursively(stagingDir);
+                throw new IOException("Failed to activate verified pack directory");
+            }
+            deleteRecursively(backup);
+        }
+    }
+
+    static File backupDir(File targetDir) {
+        return new File(targetDir.getParentFile(), targetDir.getName() + ".backup");
+    }
+
+    public static void recoverBackup(File targetDir) throws IOException {
+        synchronized (ACTIVATION_LOCK) {
+        File backup = backupDir(targetDir);
+        if (!backup.exists()) return;
+        if (!targetDir.exists()) {
+            if (!backup.renameTo(targetDir)) throw new IOException("Failed to restore previous pack");
+        } else {
+            deleteRecursively(backup);
+            if (backup.exists()) throw new IOException("Failed to clear previous backup");
+        }
         }
     }
 

@@ -58,6 +58,17 @@ public class JulangFilterChip extends FrameLayout {
         setContentDescription(text);
     }
 
+    public void setCategoryIcon(int resource, int color) {
+        android.graphics.drawable.Drawable icon = androidx.appcompat.content.res.AppCompatResources
+                .getDrawable(getContext(), resource);
+        if (icon == null) return;
+        icon = icon.mutate();
+        icon.setTint(color);
+        icon.setBounds(0, 0, dp(18), dp(18));
+        pillLabel.setCompoundDrawablesRelative(icon, null, null, null);
+        pillLabel.setCompoundDrawablePadding(dp(6));
+    }
+
     public void setChipSelected(boolean selected) {
         if (this.chipSelected != selected) {
             this.chipSelected = selected;
@@ -90,6 +101,8 @@ public class JulangFilterChip extends FrameLayout {
             bg.setStroke(dp(tokens.outlineStrokeDp), tokens.outline);
             pillLabel.setTextColor(tokens.ink);
         }
+        android.graphics.drawable.Drawable icon = pillLabel.getCompoundDrawablesRelative()[0];
+        if (icon != null) icon.setTint(chipSelected ? tokens.onPrimary : 0xFF0B7D4B);
         pillLabel.setBackground(bg);
     }
 

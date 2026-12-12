@@ -86,7 +86,7 @@ public class JulangAiSessionControllerTest {
         );
 
         // Configure remote provider that fails without consent; controller must fall back locally cleanly
-        OptionalRemoteBackendProvider remote = new OptionalRemoteBackendProvider(null, null);
+        RemoteBackendAiProvider remote = new RemoteBackendAiProvider(null, null, "");
         ctrl.setRemoteProvider(remote);
 
         List<SourceRef> corpus = Collections.singletonList(new SourceRef(
@@ -120,5 +120,74 @@ public class JulangAiSessionControllerTest {
 
     private static void assertNotNull(Object o) {
         org.junit.Assert.assertNotNull(o);
+    }
+
+    private static PreferencesContract.PreferencesSnapshot consentOn() {
+        return new PreferencesContract.PreferencesSnapshot(
+                1, PreferencesContract.ThemeMode.SYSTEM, PreferencesContract.OverrideState.SYSTEM_DEFAULT,
+                false, 100, PreferencesContract.OverrideState.SYSTEM_DEFAULT, false, false,
+                PreferencesContract.Handedness.RIGHT, false, PreferencesContract.OverrideState.SYSTEM_DEFAULT,
+                true, true, true, true, true, PreferencesContract.RouteAudioMode.ESSENTIAL_ALERTS,
+                false, PreferencesContract.Density.COMFORTABLE, true, true);
+    }
+
+    private static JulangAiSessionController controller(PreferencesContract.PreferencesSnapshot preferences) {
+        return new JulangAiSessionController(new CompanionAiSessionBridge(),
+                AccountRef.authenticated("alice", AccountRef.Role.MEMBER, "session_a", "Alice"),
+                preferences, AiModels.CapabilityTier.RETRIEVAL_ONLY, new RetrievalOnlyGroundedProvider(), () -> 2000L);
+    }
+
+    @Test public void revokingConsentCancelsInFlightAnswer() {
+        JulangAiSessionController controller = controller(consentOn());
+        controller.setRemoteProvider(new AiInferenceProvider() {
+            public AiModels.AiProviderMode getMode() { return AiModels.AiProviderMode.REMOTE_OPT_IN; }
+            public AppResult<AiModels.AiAnswerResult> generateAnswer(String query, String place, AccountRef requester,
+                    PreferencesContract.PreferencesSnapshot preferences, DeterministicSourceRetriever.RetrievalOutput sources,
+                    java.util.concurrent.atomic.AtomicBoolean canceled) {
+                controller.updatePreferences(PreferencesContract.PreferencesSnapshot.defaults());
+                assertTrue(canceled.get());
+                return new RetrievalOnlyGroundedProvider().generateAnswer(query, place, requester, preferences, sources, null);
+            }
+        });
+        JulangAiSessionController.State state = controller.submitQuery("Candi Borobudur", Collections.emptyList(),
+                Collections.emptySet(), Collections.emptySet(), true);
+        assertFalse(state.busy);
+        assertTrue(state.turns.isEmpty());
+    }
+
+    @Test public void queuedQueryFromPreviousSessionDoesNotRunAfterAccountSwitch() {
+        JulangAiSessionController controller = controller(consentOn());
+        String session = controller.getState().sessionId;
+        controller.switchAccount(AccountRef.authenticated("bob", AccountRef.Role.MEMBER, "session_b", "Bob"));
+        JulangAiSessionController.State state = controller.submitQueryForSession(session, "Pertanyaan pribadi Alice",
+                Collections.emptyList(), Collections.emptySet(), Collections.emptySet(), true);
+        assertTrue(state.turns.isEmpty());
+        assertFalse(state.busy);
+        assertEquals("bob", state.account.getUserId());
+    }
+
+    @Test public void newSessionForSameAccountCancelsOldConversation() {
+        JulangAiSessionController controller = controller(consentOn());
+        controller.submitQuery("Candi Borobudur", Collections.emptyList(), Collections.emptySet(), Collections.emptySet(), false);
+        assertEquals(1, controller.getState().turns.size());
+        String session = controller.getState().sessionId;
+        controller.switchAccount(AccountRef.authenticated("alice", AccountRef.Role.MEMBER, "session_new", "Alice"));
+        assertNotEquals(session, controller.getState().sessionId);
+        assertTrue(controller.getState().turns.isEmpty());
+    }
+
+    @Test public void throwingRemoteProviderFallsBackAndClearsBusyState() {
+        JulangAiSessionController controller = controller(consentOn());
+        controller.setRemoteProvider(new AiInferenceProvider() {
+            public AiModels.AiProviderMode getMode() { return AiModels.AiProviderMode.REMOTE_OPT_IN; }
+            public AppResult<AiModels.AiAnswerResult> generateAnswer(String query, String place, AccountRef requester,
+                    PreferencesContract.PreferencesSnapshot preferences, DeterministicSourceRetriever.RetrievalOutput sources,
+                    java.util.concurrent.atomic.AtomicBoolean canceled) { throw new IllegalStateException("failed"); }
+        });
+        JulangAiSessionController.State state = controller.submitQuery("Candi Borobudur", Collections.emptyList(),
+                Collections.emptySet(), Collections.emptySet(), true);
+        assertFalse(state.busy);
+        assertEquals(1, state.turns.size());
+        assertEquals(AiModels.AiProviderMode.RETRIEVAL_ONLY, state.turns.get(0).answer.usedMode);
     }
 }

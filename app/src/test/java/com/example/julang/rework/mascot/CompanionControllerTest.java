@@ -79,6 +79,31 @@ public class CompanionControllerTest {
     }
 
     @Test
+    public void explicitReenableClearsSessionDismissal() {
+        JulangPreferencesStore store = new JulangPreferencesStore(new MapBackend(), new MapBackend());
+        JulangCompanionController controller = new JulangCompanionController();
+        controller.attachPreferencesStore(store);
+        controller.dismissForCurrentSession();
+        assertFalse(controller.snapshotUiState().shortcutVisible);
+        store.setMascotFloatingEnabled(false);
+        controller.onPreferencesChanged(store.snapshot());
+        store.setMascotFloatingEnabled(true);
+        controller.onPreferencesChanged(store.snapshot());
+        assertTrue(controller.snapshotUiState().shortcutVisible);
+    }
+
+    @Test
+    public void persistedMuteCanBeReenabledInSettings() {
+        JulangPreferencesStore store = new JulangPreferencesStore(new MapBackend(), new MapBackend());
+        JulangCompanionController controller = new JulangCompanionController();
+        controller.attachPreferencesStore(store);
+        controller.muteSnippets(true);
+        store.setMascotProactiveSnippets(true);
+        controller.onPreferencesChanged(store.snapshot());
+        assertTrue(controller.offerSnippet(CompanionSnippetCatalog.forContext(null, null, true)));
+    }
+
+    @Test
     public void buildsSharedAiTabDeepLinkMatchingContext() {
         CompanionAiSessionBridge bridge = new CompanionAiSessionBridge();
         AtomicReference<String> opened = new AtomicReference<>();

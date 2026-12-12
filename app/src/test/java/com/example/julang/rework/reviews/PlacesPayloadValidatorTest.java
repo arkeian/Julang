@@ -25,4 +25,30 @@ public final class PlacesPayloadValidatorTest {
         h.putInt(16,Integer.MAX_VALUE);assertFalse(PlacesPayloadValidator.boundedThumbnail(png));
         assertFalse(PlacesPayloadValidator.boundedThumbnail(new byte[12]));
     }
+    @Test public void aggregateRejectsNumericStringsAndContradictoryVisibleRows(){
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.reviews(json("{\"reviews\":[],\"aggregate\":{\"reviewCount\":1,\"averageRating\":\"4.5\"}}")));
+        String row="{\"reviewId\":\"review_a\",\"placeId\":\"borobudur\",\"authorUserId\":\"user_a\",\"rating\":5,\"comment\":null,\"createdAtEpochMs\":0,\"moderationState\":\"ACTIVE\"}";
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.reviews(json("{\"reviews\":["+row+"],\"aggregate\":{\"reviewCount\":0,\"averageRating\":null}}")));
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.reviews(json("{\"reviews\":["+row+","+row+"],\"aggregate\":{\"reviewCount\":2,\"averageRating\":5}}")));
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.reviews(json("{\"reviews\":["+row.replace("ACTIVE","HIDDEN")+"],\"aggregate\":{\"reviewCount\":1,\"averageRating\":5}}")));
+    }
+    @Test public void ownReviewAndSavedReviewMustMatchRequestedPlaceAndAccount(){
+        JsonObject row=json("{\"reviewId\":\"review_a\",\"placeId\":\"borobudur\",\"authorUserId\":\"user_a\",\"rating\":5,\"comment\":null,\"createdAtEpochMs\":0,\"moderationState\":\"HIDDEN\"}");
+        JsonObject data=new JsonObject();data.add("review",row);
+        PlacesPayloadValidator.mine(data,"borobudur","user_a");
+        PlacesPayloadValidator.savedReview(data,"borobudur","user_a");
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.mine(data,"prambanan","user_a"));
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.mine(data,"borobudur","user_b"));
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.savedReview(data,"borobudur","user_b"));
+        row.addProperty("moderationState","ACTIVE");
+        JsonObject page=new JsonObject();JsonArray rows=new JsonArray();rows.add(row);page.add("reviews",rows);
+        page.add("aggregate",json("{\"reviewCount\":1,\"averageRating\":5}"));
+        PlacesPayloadValidator.reviews(page,"borobudur");
+        assertThrows(RuntimeException.class,()->PlacesPayloadValidator.reviews(page,"prambanan"));
+    }
+    @Test public void deletionRequiresExplicitBooleanConfirmation(){
+        PlacesPayloadValidator.deleted(json("{\"deleted\":true}"));
+        for(String invalid:new String[]{"{}","{\"deleted\":false}","{\"deleted\":\"true\"}"})
+            assertThrows(RuntimeException.class,()->PlacesPayloadValidator.deleted(json(invalid)));
+    }
 }

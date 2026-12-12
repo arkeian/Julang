@@ -1,3 +1,4 @@
+import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
@@ -8,8 +9,7 @@ import { Duplex } from "node:stream";
 import { test } from "node:test";
 import type { Express } from "express";
 import { createApp } from "../../src/app";
-import { assetsRegistrar } from "../../src/assets/routes";
-import { InMemoryAuthStore } from "../../src/auth/store";
+import { createAssetsRouter } from "../../src/assets/routes";
 import { loadConfig } from "../../src/config/env";
 import { createStructuredLogger } from "../../src/core/logger";
 
@@ -85,11 +85,11 @@ function buildTestApp() {
     RATE_LIMIT_MAX_ACCOUNT: "1000",
   });
   const packsDir = path.resolve(process.cwd(), "../assets/downloads/packs");
-  const authStore = new InMemoryAuthStore();
+  const authStore = new SqliteAuthStore(":memory:");
   const { app } = createApp({
     config,
     authStore,
-    registrars: [assetsRegistrar({ config, packsDir })],
+    routers: { "/api/v1/assets": createAssetsRouter({ config, packsDir }) },
     logger: createStructuredLogger(() => {}),
   });
   return { app, packsDir };

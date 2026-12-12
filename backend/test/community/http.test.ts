@@ -1,22 +1,22 @@
+import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { createApp } from '../../src/app';
 import { loadConfig } from '../../src/config/env';
-import { InMemoryAuthStore } from '../../src/auth/store';
 import { signAccessToken } from '../../src/auth/jwt';
 import { createStructuredLogger } from '../../src/core/logger';
 import { CommunityStore } from '../../src/community/store';
-import { createCommunityModule } from '../../src/community/routes';
+import { createCommunityRouter } from '../../src/community/routes';
 test('real localhost HTTP: W03 identities, community registrar, authz, bounds and deletion', async () => {
     const config = loadConfig({ PORT: '0', NODE_ENV: 'test', JWT_SECRET: randomBytes(48).toString('base64'), JWT_ISSUER: 'https://synthetic.test', JWT_AUDIENCE: 'w06-test', CORS_ALLOWED_ORIGINS: 'https://synthetic.test' });
-    const authStore = new InMemoryAuthStore(), store = new CommunityStore(':memory:');
+    const authStore = new SqliteAuthStore(":memory:"), store = new CommunityStore(':memory:');
     const users = [];
     for (const name of ['alice', 'bob'])
         users.push(await authStore.createUser({ username: name, email: name + '@example.invalid', displayName: name, role: 'MEMBER', badge: null, avatarUrl: null, bio: '', interests: [], language: 'id', privacy: { profileVisibility: 'PUBLIC', remoteAiConsent: false }, authProvider: 'PASSWORD', googleSub: null, passwordHash: 'not-a-password-fixture' }));
     const tokens = users.map(u => signAccessToken(config, { userId: u.userId, role: u.role, sessionId: 'sess_' + u.username }).token);
-    const { app } = createApp({ config, authStore, logger: createStructuredLogger(() => { }), registrars: [createCommunityModule({ config, authStore, store })] });
+    const { app } = createApp({ config, authStore, logger: createStructuredLogger(() => { }), routers: { "/api/v1/community": createCommunityRouter({ config, authStore, store }) } });
     const server = http.createServer(app);
     await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     try {

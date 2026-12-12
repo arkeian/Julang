@@ -56,7 +56,10 @@ public final class JulangCompanionController {
     }
 
     public synchronized void onPreferencesChanged(PreferencesContract.PreferencesSnapshot snapshot) {
-        this.prefs = snapshot == null ? PreferencesContract.PreferencesSnapshot.defaults() : snapshot;
+        PreferencesContract.PreferencesSnapshot next = snapshot == null
+                ? PreferencesContract.PreferencesSnapshot.defaults() : snapshot;
+        if (!prefs.mascotFloatingEnabled && next.mascotFloatingEnabled) dismissedForSession = false;
+        this.prefs = next;
     }
 
     public synchronized void setObstructionFlags(
@@ -91,7 +94,7 @@ public final class JulangCompanionController {
     }
 
     public synchronized void muteSnippets(boolean persist) {
-        this.muted = true;
+        this.muted = !persist || writableStore == null;
         this.currentSnippetText = null;
         if (persist && writableStore != null) {
             writableStore.setMascotProactiveSnippets(false);

@@ -46,7 +46,7 @@ public final class LocalCatalogSourceAdapter {
                     snippet.toString(),
                     ts,
                     deepLink,
-                    DataProvenance.VERIFIED_CATALOG,
+                    place.getProvenance(),
                     ThreadRef.Visibility.PUBLIC,
                     ThreadRef.ModerationState.ACTIVE,
                     null

@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rw_downloads_intro">Descarga escenas 3D prerenderizadas para disfrutarlas sin conexión.</string>
+    <string name="rw_downloads_wifi_only">Descargar solo por Wi-Fi</string>
+    <string name="rw_downloads_empty">Aún no hay paquetes adicionales disponibles.</string>
+    <string name="rw_downloads_state_available">Listo para descargar</string>
+    <string name="rw_downloads_state_waiting_wifi">Esperando Wi-Fi</string>
+    <string name="rw_downloads_state_downloading">Descargando · %1$d%%</string>
+    <string name="rw_downloads_state_paused">En pausa</string>
+    <string name="rw_downloads_state_verifying">Comprobando integridad SHA-256…</string>
+    <string name="rw_downloads_state_installed">Instalado y verificado</string>
+    <string name="rw_downloads_state_failed">Error · pulsa Reintentar</string>
+    <string name="rw_downloads_state_storage">El almacenamiento está lleno</string>
+    <string name="rw_downloads_action_download">Descargar paquete</string>
+    <string name="rw_downloads_action_pause">Pausar</string>
+    <string name="rw_downloads_action_resume">Reanudar</string>
+    <string name="rw_downloads_action_cancel">Cancelar</string>
+    <string name="rw_downloads_action_retry">Reintentar</string>
+    <string name="rw_downloads_action_delete">Eliminar paquete</string>
+    <string name="rw_downloads_meta_line">Versión %1$s · %2$s · Licencia %3$s · Actualizado %4$s</string>
+    <string name="rw_downloads_confirm_title">¿Descargar paquete de escenas?</string>
+    <string name="rw_downloads_confirm_body">El paquete \"%1$s\" ocupa %2$s; se guardará en el dispositivo y se verificará con SHA-256.</string>
+    <string name="rw_downloads_confirm_yes">Iniciar descarga</string>
+    <string name="rw_downloads_confirm_no">Cancelar</string>
+    <string name="rw_downloads_delete_title">¿Eliminar paquete sin conexión?</string>
+    <string name="rw_downloads_delete_body">Se eliminará el paquete \"%1$s\" para liberar espacio.</string>
+    <string name="rw_downloads_delete_yes">Eliminar</string>
+    <string name="rw_landmarks_zoom_toggle">Ampliar vista</string>
+    <string name="rw_landmarks_hotspots_heading">Puntos de historia (alternativa textual)</string>
+    <string name="rw_landmarks_hotspot_select">Toca un punto en la imagen o elige uno de la lista para leer su historia.</string>
+    <string name="rw_landmarks_missing_title">Escena 3D no disponible</string>
+    <string name="rw_landmarks_missing_body">Este lugar aún no tiene un paquete 3D. Usa el mapa o los detalles 2D para explorarlo.</string>
+    <string name="rw_landmarks_low_ram_notice">Modo de ahorro de memoria activo: se usa una resolución menor para mantener la fluidez.</string>
+    <string name="rw_landmarks_fallback_2d">Se recomienda la vista 2D: el dispositivo tiene poca memoria gráfica para escenas 3D.</string>
+    <string name="rw_landmarks_image_desc">%1$s, reconstrucción ilustrativa desde la vista %2$s</string>
+</resources>

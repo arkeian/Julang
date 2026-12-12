@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_legacy_archive_title">Archives des anciennes discussions</string>
+    <string name="rw_legacy_archive_notice">Les anciennes conversations restent uniquement sur cet appareil et ne sont pas publiées. Les noms sont d’anciennes étiquettes, pas des comptes vérifiés.</string>
+    <string name="rw_legacy_archive_retry">Réessayer</string>
+    <string name="rw_legacy_archive_loading">Ouverture des archives…</string>
+    <string name="rw_legacy_archive_room">Ancien salon : %1$s</string>
+    <string name="rw_legacy_archive_previous">Précédent</string>
+    <string name="rw_legacy_archive_next">Suivant</string>
+    <string name="rw_legacy_archive_error">Les archives ne peuvent pas être lues. Les données originales sont conservées. Réessayez.</string>
+    <string name="rw_legacy_archive_empty">Aucune ancienne conversation ici.</string>
+    <string name="rw_legacy_archive_sender">Nom d’origine : %1$s</string>
+    <string name="rw_legacy_archive_count">%1$d messages</string>
+</resources>

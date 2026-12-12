@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_saved_missing">%1$s ya no está disponible</string>
+    <string name="rw_discover_saved_missing_body">Este lugar ya no está en el catálogo actual.</string>
+    <string name="rw_discover_saved_remove_missing">Eliminar %1$s</string>
+    <string name="rw_discover_saved_error">No se pudo actualizar la lista guardada.</string>
+    <string name="rw_discover_saved_remove_named">Eliminar %1$s de los lugares guardados</string>
+    <string name="rw_discover_saved_add_named">Guardar %1$s</string>
+    <string name="rw_discover_saved_busy">Actualizando lista…</string>
+    <string name="rw_discover_saved_version">El formato de almacenamiento no es compatible.</string>
+    <string name="rw_discover_saved_corrupt">Es necesario restablecer la lista guardada.</string>
+    <string name="rw_discover_saved_guest">La lista guardada se almacena localmente en este dispositivo.</string>
+    <string name="rw_discover_saved_private">La lista guardada está vinculada a tu cuenta.</string>
+    <string name="rw_discover_saved_retry">Reintentar</string>
+    <string name="rw_discover_saved_clear">Vaciar</string>
+    <string name="rw_discover_saved_added">Añadido a favoritos.</string>
+    <string name="rw_discover_saved_removed">Eliminado de los lugares guardados.</string>
+    <string name="rw_discover_saved_open_recovery">Restablece la lista guardada desde la pestaña Explorar.</string>
+    <string name="rw_discover_saved_clear_title">¿Vaciar la lista guardada?</string>
+    <string name="rw_discover_saved_clear_body">Se eliminarán todos los lugares guardados en este dispositivo.</string>
+    <string name="rw_discover_saved_cleared">Lista guardada vaciada.</string>
+    <string name="rw_discover_place_missing">Lugar no encontrado</string>
+    <string name="rw_discover_place_missing_body">Este enlace lleva a un lugar que aún no está disponible. Búscalo en la pestaña Explorar.</string>
+    <string name="rw_discover_story_missing">La historia de este lugar aún no está disponible.</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Stop toevoegen</string>
+    <string name="rw_map_places_title">Plaatsen</string>
+    <string name="rw_map_no_ratings">Nog geen beoordelingen</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d beoordelingen)</string>
+    <string name="rw_map_ratings_unavailable">Beoordelingen niet beschikbaar</string>
+    <string name="rw_map_choose_origin">Kies een startplaats · alleen voorbeeld</string>
+    <string name="rw_map_route_from">Vanaf: %1$s</string>
+    <string name="rw_map_current_location">Huidige locatie</string>
+    <string name="rw_map_edit_stops">Stops bewerken</string>
+    <string name="rw_map_change_origin">Start wijzigen</string>
+    <string name="rw_map_move_earlier">Eerder plaatsen</string>
+    <string name="rw_map_move_later">Later plaatsen</string>
+    <string name="rw_map_remove_stop">Stop verwijderen</string>
+    <string name="rw_map_alternatives">Alternatieve routes</string>
+    <string name="rw_map_directions">Routebeschrijving</string>
+    <string name="rw_map_fix_map">Kaart verbeteren</string>
+    <string name="rw_map_weather_cached">opgeslagen</string>
+</resources>

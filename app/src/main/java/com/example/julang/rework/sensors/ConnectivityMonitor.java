@@ -10,10 +10,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-/**
- * Lifecycle-safe network connectivity monitor using ConnectivityManager.NetworkCallback
- * to surface live online/metered transitions without polling.
- */
+/** Lifecycle-safe network connectivity monitor using ConnectivityManager.NetworkCallback. */
 public final class ConnectivityMonitor {
 
     public interface Listener {
@@ -26,23 +23,24 @@ public final class ConnectivityMonitor {
     @Nullable private Listener listener;
 
     public ConnectivityMonitor(@NonNull Context context) {
-        this.cm = (ConnectivityManager) context.getApplicationContext()
-                .getSystemService(Context.CONNECTIVITY_SERVICE);
+        this.cm = (ConnectivityManager) context.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+    }
+
+    private @Nullable NetworkCapabilities activeCaps() {
+        if (cm == null) return null;
+        Network active = cm.getActiveNetwork();
+        return active == null ? null : cm.getNetworkCapabilities(active);
     }
 
     public boolean isOnline() {
-        if (cm == null) return false;
-        Network active = cm.getActiveNetwork();
-        if (active == null) return false;
-        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
-        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        NetworkCapabilities caps = activeCaps();
+        return caps != null
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
     public boolean isMetered() {
-        if (cm == null) return false;
-        Network active = cm.getActiveNetwork();
-        if (active == null) return false;
-        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+        NetworkCapabilities caps = activeCaps();
         return caps != null && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
     }
 
@@ -51,42 +49,27 @@ public final class ConnectivityMonitor {
         notifyNow();
         if (cm == null || callback != null) return;
         callback = new ConnectivityManager.NetworkCallback() {
-            @Override
-            public void onAvailable(@NonNull Network network) {
-                main.post(() -> notifyNow());
+            private void postUpdate() {
+                main.post(() -> { if (callback == this) notifyNow(); });
             }
-
-            @Override
-            public void onLost(@NonNull Network network) {
-                main.post(() -> notifyNow());
-            }
-
-            @Override
-            public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities caps) {
-                main.post(() -> notifyNow());
-            }
+            @Override public void onAvailable(@NonNull Network n) { postUpdate(); }
+            @Override public void onLost(@NonNull Network n) { postUpdate(); }
+            @Override public void onCapabilitiesChanged(@NonNull Network n, @NonNull NetworkCapabilities c) { postUpdate(); }
         };
-        try {
-            cm.registerDefaultNetworkCallback(callback);
-        } catch (Exception ignored) {
-            callback = null;
-        }
+        try { cm.registerDefaultNetworkCallback(callback); }
+        catch (Exception ignored) { callback = null; }
     }
 
     public void stop() {
         if (cm != null && callback != null) {
-            try {
-                cm.unregisterNetworkCallback(callback);
-            } catch (Exception ignored) {
-            }
+            try { cm.unregisterNetworkCallback(callback); } catch (Exception ignored) {}
         }
         callback = null;
         listener = null;
+        main.removeCallbacksAndMessages(null);
     }
 
     private void notifyNow() {
-        if (listener != null) {
-            listener.onConnectivityChanged(isOnline(), isMetered());
-        }
+        if (listener != null) listener.onConnectivityChanged(isOnline(), isMetered());
     }
 }

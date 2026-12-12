@@ -1,5 +1,6 @@
 package com.example.julang.rework.weather;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -19,6 +20,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
@@ -49,6 +52,7 @@ import com.example.julang.rework.sensors.SensorDiagnosticsController;
 import com.example.julang.rework.sensors.SensorState;
 import com.example.julang.rework.settings.AccessibilityEffectApplier;
 import com.example.julang.rework.settings.JulangPreferencesStore;
+import com.example.julang.sensor.LocationTracker;
 import com.example.julang.sensor.SensorHub;
 import com.example.julang.sensor.SensorSnapshot;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -84,6 +88,8 @@ public class ReworkWeatherFragment extends Fragment implements
     private WeatherBundle latestBundle;
     private WeatherHourlyAdapter hourlyAdapter;
     private WeatherDailyAdapter dailyAdapter;
+    private ActivityResultLauncher<String[]> locationPermissionLauncher;
+    private boolean weatherLoadedWithUserFix;
 
     private View rootScroll;
     private JulangSubpageHeader subpageHeader;
@@ -113,6 +119,25 @@ public class ReworkWeatherFragment extends Fragment implements
     private RecyclerView dailyList;
     private TextView attributionTv;
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        locationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(),
+                result -> {
+                    if (!isAdded() || getContext() == null) {
+                        return;
+                    }
+                    boolean fine = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION));
+                    boolean coarse = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+                    if ((fine || coarse || LocationTracker.hasPermission(requireContext())) && sensorHub != null) {
+                        sensorHub.setLocationPermission(true);
+                        sensorHub.refreshLocationState();
+                        loadWeather(true);
+                    }
+                });
+    }
+
     @Nullable
     @Override
     public View onCreateView(
@@ -122,12 +147,32 @@ public class ReworkWeatherFragment extends Fragment implements
         return inflater.inflate(R.layout.rw_weather_fragment, container, false);
     }
 
+    public static ReworkWeatherFragment forPlace(@Nullable PlaceRef place) {
+        ReworkWeatherFragment fragment = new ReworkWeatherFragment();
+        if (place != null && place.hasCoordinates()) {
+            Bundle args = new Bundle();
+            args.putString("place_id", place.getPlaceId()); args.putString("place_name", place.getDisplayName());
+            args.putDouble("place_lat", place.getLatitude()); args.putDouble("place_lng", place.getLongitude());
+            fragment.setArguments(args);
+        }
+        return fragment;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         bindViews(view);
         initServices();
         setupLocationSelector();
+        Bundle args = getArguments();
+        if (args != null && args.containsKey("place_lat")) {
+            try {
+                selectedPlace = new PlaceRef(args.getString("place_id"), "weather_selection", args.getString("place_id"),
+                        args.getDouble("place_lat"), args.getDouble("place_lng"), args.getString("place_name"),
+                        "Lokasi", null, com.example.julang.rework.core.contracts.DataProvenance.PROVIDER_CACHED, null, null, null);
+                locationInput.setText(selectedPlace.getDisplayName(), false);
+            } catch (RuntimeException ignored) { selectedPlace = null; }
+        }
         applyTokensAndAccessibility();
         loadWeather(false);
     }
@@ -196,8 +241,8 @@ public class ReworkWeatherFragment extends Fragment implements
         weatherCoordinator = new WeatherServiceCoordinator(
                 HttpFetcher::getSync, cacheStore, System::currentTimeMillis);
 
-        sensorHub = new SensorHub(appCtx);
-        sensorAdapter = new AndroidSensorHubAdapter(appCtx, sensorHub);
+        sensorHub = ((com.example.julang.MainActivity) requireActivity()).getSensorHub();
+        sensorAdapter = new AndroidSensorHubAdapter(appCtx, sensorHub, false);
         sensorController = new SensorDiagnosticsController(sensorAdapter, System::currentTimeMillis);
         latestSensorDiag = sensorController.getLatestSnapshot();
 
@@ -234,6 +279,15 @@ public class ReworkWeatherFragment extends Fragment implements
         locationInput.setOnItemClickListener((parent, view, position, id) -> {
             String picked = (String) parent.getItemAtPosition(position);
             selectedPlace = myLoc.equals(picked) ? null : placeLookup.get(picked);
+            if (selectedPlace == null
+                    && !LocationTracker.hasPermission(requireContext())
+                    && locationPermissionLauncher != null) {
+                locationPermissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                });
+                return;
+            }
             loadWeather(true);
         });
     }
@@ -242,6 +296,7 @@ public class ReworkWeatherFragment extends Fragment implements
         Double lat = null;
         Double lng = null;
         String areaLabel;
+        boolean resolveName = false;
         if (selectedPlace != null && selectedPlace.hasCoordinates()) {
             lat = selectedPlace.getLatitude();
             lng = selectedPlace.getLongitude();
@@ -250,6 +305,7 @@ public class ReworkWeatherFragment extends Fragment implements
             lat = latestSensorDiag.latitude;
             lng = latestSensorDiag.longitude;
             areaLabel = getString(R.string.rw_weather_my_location);
+            resolveName = true;
         } else {
             lat = -7.7956;
             lng = 110.3695;
@@ -269,12 +325,19 @@ public class ReworkWeatherFragment extends Fragment implements
         if (executor == null || executor.isShutdown() || executor.isTerminated()) {
             executor = Executors.newSingleThreadExecutor();
         }
+        final boolean lookupName = resolveName;
+        final android.content.Context appContext = requireContext().getApplicationContext();
         executor.execute(() -> {
+            String resolved = lookupName ? LocationNameResolver.resolve(appContext, reqLat, reqLng) : null;
+            final String label = resolved != null ? resolved : areaLabel;
             AppResult<WeatherBundle> result = weatherCoordinator.fetchWeather(
-                    reqLat, reqLng, areaLabel, forceRefresh);
+                    reqLat, reqLng, label, forceRefresh);
             mainHandler.post(() -> {
                 if (!isAdded()) {
                     return;
+                }
+                if (resolved != null && selectedPlace == null) {
+                    locationInput.setText(resolved, false);
                 }
                 skeletonView.setVisibility(View.GONE);
                 if (result.hasData()) {
@@ -311,7 +374,7 @@ public class ReworkWeatherFragment extends Fragment implements
         conditionTv.setText(WeatherSummaryFormatter.formatConditionBadge(entry));
         stalenessTv.setText(WeatherSummaryFormatter.formatStalenessStatus(bundle.observation, now));
         metricsTv.setText(String.format(Locale.US,
-                "Terasa %.0f°C · Kelembapan %d%% · Angin %.0f km/\u2060j · Tekanan %.0f hPa",
+                "Terasa seperti %.0f°C. Kelembapan %d%%, angin %.0f km/\u2060j, tekanan %.0f hPa.",
                 bundle.apparentTemperatureC, bundle.humidityPercent,
                 bundle.windSpeedKmh, bundle.surfacePressureHpa));
         guidanceBodyTv.setText(WeatherSummaryFormatter.formatTravelGuidance(bundle));
@@ -430,8 +493,11 @@ public class ReworkWeatherFragment extends Fragment implements
             return;
         }
         latestSensorDiag = sensorController.evaluate(sensorAdapter.toRawReading(snapshot));
-        if (selectedPlace == null && latestBundle == null
-                && latestSensorDiag.latitude != null && latestSensorDiag.longitude != null) {
+        if (selectedPlace == null
+                && !weatherLoadedWithUserFix
+                && latestSensorDiag.latitude != null
+                && latestSensorDiag.longitude != null) {
+            weatherLoadedWithUserFix = true;
             loadWeather(false);
         }
     }
@@ -454,6 +520,14 @@ public class ReworkWeatherFragment extends Fragment implements
         if (sensorController != null && sensorHub != null) {
             sensorController.onStart();
             sensorHub.addListener(this);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (sensorHub != null) {
+            sensorHub.refreshLocationState();
         }
     }
 

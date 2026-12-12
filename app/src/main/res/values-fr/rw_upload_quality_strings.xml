@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_place_first">Choisissez d’abord un lieu dans Découvrir pour partager une photo.</string>
+    <string name="rw_discover_own_photo_first">Prenez ou choisissez votre propre photo ; l’image exemple ne peut pas être envoyée.</string>
+    <string name="rw_discover_upload_signin">Connectez-vous à votre compte Julang avant de partager une photo.</string>
+    <string name="rw_discover_upload_description">Décrivez cette photo (200 caractères maximum)</string>
+    <string name="rw_discover_upload_rights">Je suis propriétaire de cette photo, elle ne contient pas de données personnelles d’autrui et j’accepte de la partager sous licence CC BY 4.0 au nom de mon compte.</string>
+    <string name="rw_discover_upload_title">Partager une photo pour ce lieu ?</string>
+    <string name="rw_discover_upload_body">Les métadonnées de localisation sont supprimées avant l’envoi. La photo sera examinée par un modérateur avant sa publication et vous pourrez la supprimer à tout moment.</string>
+    <string name="rw_discover_upload_send">Envoyer la photo</string>
+    <string name="rw_discover_upload_invalid">Ajoutez une description et cochez la déclaration de droits.</string>
+    <string name="rw_discover_uploading">Envoi de la photo…</string>
+    <string name="rw_discover_encoded_large">La photo reste trop volumineuse après traitement. Choisissez-en une autre.</string>
+    <string name="rw_discover_upload_received">Photo reçue et en attente de vérification par un modérateur.</string>
+    <string name="rw_discover_upload_account_changed">Le compte a changé avant la fin de l’envoi.</string>
+    <string name="rw_discover_region_unknown">Indonésie</string>
+    <string name="rw_discover_filter_selected">Catégorie active : %1$s</string>
+    <string name="rw_discover_explore_place">Ouvrir les détails de %1$s</string>
+    <string name="rw_discover_unavailable_action">%1$s · bientôt disponible</string>
+    <string name="rw_discover_labels_heading">Résultats visuels sur l’appareil</string>
+    <string name="rw_discover_labels_demo_tag">Illustration exemple d’un temple de l’archipel</string>
+    <string name="rw_discover_labels_empty">Aucune caractéristique visuelle marquante. Essayez une photo plus claire et lumineuse.</string>
+    <string name="rw_discover_labels_warning">Indications préliminaires sur l’appareil : comparez-les aux panneaux sur place.</string>
+    <string name="rw_discover_image_reselect">Pour protéger votre vie privée, sélectionnez à nouveau la photo pour poursuivre l’analyse.</string>
+    <string name="rw_discover_illustration_alt">Illustration d’une vallée culturelle de l’archipel avec un temple, un sanctuaire meru, des cocotiers et un chemin de pierre</string>
+</resources>

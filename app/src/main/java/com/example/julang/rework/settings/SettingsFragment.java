@@ -54,6 +54,7 @@ public class SettingsFragment extends Fragment implements
 
     public interface SettingsHost {
         void configureSettingsAdapters(SettingsAdapterRegistry registry);
+        void openLegacyConversations();
     }
 
     private JulangPreferencesStore store;
@@ -379,6 +380,11 @@ public class SettingsFragment extends Fragment implements
                 break;
             case "offline_packs":
                 invokeSlot(SettingsAdapterRegistry.AdapterSlot.OFFLINE_PACKS);
+                break;
+            case "legacy_conversations":
+                if (getActivity() instanceof SettingsHost) {
+                    ((SettingsHost) getActivity()).openLegacyConversations();
+                }
                 break;
             case "local_ai_packs":
                 invokeSlot(SettingsAdapterRegistry.AdapterSlot.LOCAL_AI_MODELS);

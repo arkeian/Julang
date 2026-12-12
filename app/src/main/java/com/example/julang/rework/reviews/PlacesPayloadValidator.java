@@ -8,13 +8,37 @@ public final class PlacesPayloadValidator {
     private PlacesPayloadValidator() { }
     public static void reviews(JsonObject data) {
         cursor(data);
-        for(JsonElement row:array(data,"reviews"))review(row.getAsJsonObject());
+        JsonArray rows=array(data,"reviews");
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        for(JsonElement element:rows){
+            JsonObject row=element.getAsJsonObject();
+            review(row);
+            if(!"ACTIVE".equals(string(row,"moderationState"))||!ids.add(string(row,"reviewId")))throw new IllegalArgumentException("Invalid public review page");
+        }
         JsonObject a=data.getAsJsonObject("aggregate");
         int count=integer(a,"reviewCount");
-        if(count<0)throw new IllegalArgumentException("Negative review count");
+        if(count<rows.size())throw new IllegalArgumentException("Review count smaller than page");
         JsonElement value=a.get("averageRating");
         if(value==null || (count==0)!=value.isJsonNull())throw new IllegalArgumentException("Missing aggregate");
-        if(count>0){double n=value.getAsDouble();if(!Double.isFinite(n)||n<1||n>5)throw new IllegalArgumentException("Invalid average");}
+        if(count>0){if(!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isNumber())throw new IllegalArgumentException("Expected numeric average");double n=value.getAsDouble();if(!Double.isFinite(n)||n<1||n>5)throw new IllegalArgumentException("Invalid average");}
+    }
+    public static void reviews(JsonObject data,String placeId){
+        reviews(data);
+        for(JsonElement row:data.getAsJsonArray("reviews"))context(row.getAsJsonObject(),placeId,null);
+    }
+    public static void mine(JsonObject data,String placeId,String account){
+        mine(data);
+        if(!data.get("review").isJsonNull())context(data.getAsJsonObject("review"),placeId,account);
+    }
+    public static void savedReview(JsonObject data,String placeId,String account){
+        JsonObject row=data.getAsJsonObject("review");review(row);context(row,placeId,account);
+    }
+    private static void context(JsonObject row,String placeId,String account){
+        if(!placeId.equals(string(row,"placeId"))||(account!=null&&!account.equals(string(row,"authorUserId"))))throw new IllegalArgumentException("Review context mismatch");
+    }
+    public static void deleted(JsonObject data){
+        JsonElement value=data.get("deleted");
+        if(value==null||!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isBoolean()||!value.getAsBoolean())throw new IllegalArgumentException("Missing deletion confirmation");
     }
     public static void mine(JsonObject data){JsonElement r=data.get("review");if(r==null)throw new IllegalArgumentException("Missing own review");if(!r.isJsonNull())review(r.getAsJsonObject());}
     public static void review(JsonObject row) {

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_place_address">Adres / gebied</string>
+    <string name="rw_place_coordinates">Referentiecoördinaten</string>
+    <string name="rw_place_visit">Plan je bezoek</string>
+    <string name="rw_place_hours">Openingstijden</string>
+    <string name="rw_place_admission">Toegang</string>
+    <string name="rw_place_accessibility">Toegankelijkheid</string>
+    <string name="rw_place_contact">Contact / officiële informatie</string>
+    <string name="rw_place_sources_checked">Bronnen geraadpleegd op %1$s. Bezoekvoorwaarden kunnen veranderen.</string>
+</resources>

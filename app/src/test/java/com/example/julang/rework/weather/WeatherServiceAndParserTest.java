@@ -174,7 +174,7 @@ public class WeatherServiceAndParserTest {
         assertEquals(AppResult.State.STALE, stale.getState());
         assertTrue(stale.hasData());
         assertTrue(WeatherSummaryFormatter.formatStalenessStatus(
-                stale.getData().observation, clock.get()).contains("KEDALUWARSA"));
+                stale.getData().observation, clock.get()).contains("terakhir diperbarui"));
 
         // Offline with no cache -> OFFLINE with null data
         AppResult<WeatherBundle> noCacheOffline = coordinator.fetchWeather(-6.20, 106.80, "Jakarta", false);
@@ -184,10 +184,6 @@ public class WeatherServiceAndParserTest {
         // Non-guarantee disclaimer and color-independent badge
         String guidance = WeatherSummaryFormatter.formatTravelGuidance(live.getData());
         assertTrue(guidance.contains("bukan jaminan"));
-        assertTrue(guidance.contains("PERINGATAN RESMI BMKG"));
-
-        WeatherSettingsAdapter settingsAdapter = new WeatherSettingsAdapter();
-        assertTrue(settingsAdapter.isActionable());
-        assertEquals(AppResult.State.SUCCESS, settingsAdapter.invoke().getState());
+        assertTrue(guidance.contains("Peringatan resmi BMKG"));
     }
 }

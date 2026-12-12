@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Julang</string>
+    <string name="app_tagline">Mengangkat budaya, menjelajah Nusantara</string>
+    <string name="team_name">Kumpulan 12</string>
+    <string name="ok">Faham</string>
+    <string name="cancel">Batal</string>
+    <string name="close">Tutup</string>
+    <string name="save">Simpan</string>
+    <string name="retry">Cuba lagi</string>
+    <string name="loading">Memuatkan…</string>
+    <string name="back">Kembali</string>
+    <string name="share">Kongsi</string>
+    <string name="delete">Padam</string>
+    <string name="settings">Tetapan</string>
+    <string name="unknown">Tidak diketahui</string>
+    <string name="offline">Luar talian</string>
+    <string name="online">Dalam talian</string>
+    <string name="optional">Pilihan</string>
+    <string name="splash_loading">Menyediakan peta budaya…</string>
+</resources>

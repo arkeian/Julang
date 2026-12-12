@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_desc">Veranderingen in weer of wind bij opgeslagen bestemmingen</string>
+    <string name="rw_notif_channel_community_desc">Nieuwe reacties in je discussies</string>
+    <string name="rw_notif_channel_general_desc">Routeherinneringen en tips voor culturele bezoeken</string>
+    <string name="rw_notif_status_permission_needed">Meldingstoestemming staat uit · Tik om in te schakelen</string>
+    <string name="rw_notif_status_active_count">Meldingen actief (%1$d van 3 categorieën) · Tik om te testen</string>
+    <string name="rw_notif_permission_required_msg">Schakel meldingstoestemming op het apparaat in om herinneringen te tonen.</string>
+    <string name="rw_notif_test_title">Julang staat klaar voor je reis</string>
+    <string name="rw_notif_test_body">Meldingen over bestemmingsweer, reacties en routeaanwijzingen zijn actief.</string>
+    <string name="rw_notif_channel_disabled">De categorie weermeldingen is uitgeschakeld in Instellingen.</string>
+</resources>

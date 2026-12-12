@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_desc">Maklumat perubahan cuaca atau angin di destinasi tersimpan</string>
+    <string name="rw_notif_channel_community_desc">Balasan dan respons baharu dalam utas perbincangan anda</string>
+    <string name="rw_notif_channel_general_desc">Peringatan laluan dan petua kunjungan budaya</string>
+    <string name="rw_notif_status_permission_needed">Kebenaran pemberitahuan belum aktif · Ketik untuk mengaktifkan</string>
+    <string name="rw_notif_status_active_count">Pemberitahuan aktif (%1$d daripada 3 kategori) · Ketik untuk menguji</string>
+    <string name="rw_notif_permission_required_msg">Aktifkan kebenaran pemberitahuan peranti supaya peringatan dapat dipaparkan.</string>
+    <string name="rw_notif_test_title">Julang sedia menemani perjalanan anda</string>
+    <string name="rw_notif_test_body">Pemberitahuan cuaca destinasi, balasan perbincangan dan panduan laluan telah aktif.</string>
+    <string name="rw_notif_channel_disabled">Kategori pemberitahuan cuaca dimatikan dalam Tetapan.</string>
+</resources>

@@ -122,7 +122,7 @@ public final class MapPlaceListAdapter extends RecyclerView.Adapter<MapPlaceList
             holder.root.setClickable(false);
         } else {
             CanonicalPlaceSearchEngine.SearchHit hit = placeHits.get(position);
-            holder.icon.setImageResource(R.drawable.rw_design_ic_nav_map_outline);
+            holder.icon.setImageResource(MapPlacePresentation.icon(hit.place.getCategory()));
             holder.title.setText(hit.displayTitle);
             String regionText = hit.place.getRegion() == null ? hit.place.getCategory()
                     : hit.place.getCategory() + " · " + hit.place.getRegion();

@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -81,6 +82,42 @@ public final class LandmarkSceneModel {
     }
 
     public static LandmarkSceneModel fromStream(InputStream is) {
-        return GSON.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), LandmarkSceneModel.class);
+        LandmarkSceneModel model = GSON.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), LandmarkSceneModel.class);
+        if (model == null) throw new IllegalArgumentException("Missing scene");
+        model.validate();
+        return model;
+    }
+
+    public void validate() {
+        if (schemaVersion != 1 || !validId(assetId) || !validId(placeId)
+                || title == null || title.trim().isEmpty() || classification == null
+                || safeViewpoints().isEmpty() || safeViewpoints().size() > 32) {
+            throw new IllegalArgumentException("Invalid scene metadata");
+        }
+        HashSet<String> ids = new HashSet<>();
+        for (Viewpoint v : safeViewpoints()) {
+            if (v == null || !validId(v.viewpointId) || !ids.add(v.viewpointId)
+                    || v.fileName == null || !v.fileName.matches("[A-Za-z0-9_-]+\\.(png|jpg|jpeg)")
+                    || v.width <= 0 || v.height <= 0 || v.width > 4096 || v.height > 4096
+                    || v.bytes <= 0 || v.bytes > 16L * 1024L * 1024L
+                    || v.sha256 == null || !v.sha256.matches("[A-Fa-f0-9]{64}")
+                    || !Float.isFinite(v.azimuthDeg) || v.title == null || v.title.trim().isEmpty()
+                    || v.safeHotspots().size() > 64) {
+                throw new IllegalArgumentException("Invalid viewpoint");
+            }
+            HashSet<String> hotspotIds = new HashSet<>();
+            for (Hotspot h : v.safeHotspots()) {
+                if (h == null || !validId(h.id) || !hotspotIds.add(h.id)
+                        || !Float.isFinite(h.xRatio) || h.xRatio < 0 || h.xRatio > 1
+                        || !Float.isFinite(h.yRatio) || h.yRatio < 0 || h.yRatio > 1
+                        || h.title == null || h.title.trim().isEmpty() || h.note == null) {
+                    throw new IllegalArgumentException("Invalid hotspot");
+                }
+            }
+        }
+    }
+
+    private static boolean validId(String id) {
+        return id != null && id.matches("[A-Za-z0-9_-]{1,80}");
     }
 }

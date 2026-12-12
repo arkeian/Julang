@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Tambah tujuan</string>
+    <string name="rw_map_places_title">Tempat</string>
+    <string name="rw_map_no_ratings">Belum ada penilaian</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d ulasan)</string>
+    <string name="rw_map_ratings_unavailable">Penilaian tidak tersedia</string>
+    <string name="rw_map_choose_origin">Pilih titik awal · pratinjau saja</string>
+    <string name="rw_map_route_from">Dari: %1$s</string>
+    <string name="rw_map_current_location">Lokasi saat ini</string>
+    <string name="rw_map_edit_stops">Atur tujuan</string>
+    <string name="rw_map_change_origin">Ubah titik awal</string>
+    <string name="rw_map_move_earlier">Pindah lebih awal</string>
+    <string name="rw_map_move_later">Pindah lebih akhir</string>
+    <string name="rw_map_remove_stop">Hapus tujuan</string>
+    <string name="rw_map_alternatives">Rute alternatif</string>
+    <string name="rw_map_directions">Petunjuk arah</string>
+    <string name="rw_map_fix_map">Perbaiki peta</string>
+    <string name="rw_map_weather_cached">tersimpan</string>
+</resources>

@@ -1,0 +1,229 @@
+/**
+ * Unit tests for sources/parser.ts
+ *
+ * These tests verify the URL parsing logic - they don't make network requests
+ * or clone repositories. They ensure that given a URL string, the parser
+ * correctly extracts type, url, ref (branch), and subpath.
+ */
+
+import { platform } from 'os';
+import { resolve } from 'path';
+import { describe, expect, it } from 'vitest';
+import { parseSource } from '../src/sources/parser.ts';
+
+const isWindows = platform() === 'win32';
+
+describe('parseSource', () => {
+  // GitHub and GitLab web URLs share one parser: the query, fragment, empty
+  // segments, and a trailing slash never reach the ref or subpath.
+  describe('GitHub and GitLab web URL edge cases', () => {
+    it.each([
+      [
+        'https://github.com/owner/repo/tree/main/skills/foo?plain=1',
+        {
+          type: 'github',
+          url: 'https://github.com/owner/repo.git',
+          ref: 'main',
+          subpath: 'skills/foo',
+        },
+      ],
+      [
+        'https://github.com/owner/repo/tree/main/',
+        { type: 'github', url: 'https://github.com/owner/repo.git', ref: 'main' },
+      ],
+      [
+        'https://github.com/owner/repo.git/tree/main/skills//foo/',
+        {
+          type: 'github',
+          url: 'https://github.com/owner/repo.git',
+          ref: 'main',
+          subpath: 'skills/foo',
+        },
+      ],
+      [
+        'https://github.com/owner/repo/tree/feature%2Fx/my%20skill',
+        {
+          type: 'github',
+          url: 'https://github.com/owner/repo.git',
+          ref: 'feature/x',
+          subpath: 'my skill',
+        },
+      ],
+      [
+        'https://github.com/owner/repo/tree/main/skills#@review',
+        {
+          type: 'github',
+          url: 'https://github.com/owner/repo.git',
+          ref: 'main',
+          subpath: 'skills',
+          skillFilter: 'review',
+        },
+      ],
+      [
+        'https://gitlab.com/group/sub/repo/-/blob/main/skills/foo/SKILL.md',
+        { type: 'gitlab', url: 'https://gitlab.com/group/sub/repo.git' },
+      ],
+      [
+        'https://gitlab.com/group/repo/-/merge_requests?scope=all',
+        { type: 'gitlab', url: 'https://gitlab.com/group/repo.git' },
+      ],
+      [
+        'https://gitlab.com/group/repo/-/tree/main/my%20skill?ref_type=heads#@review',
+        {
+          type: 'gitlab',
+          url: 'https://gitlab.com/group/repo.git',
+          ref: 'main',
+          subpath: 'my skill',
+          skillFilter: 'review',
+        },
+      ],
+      [
+        'https://user:token@git.corp.com:8443/group/repo.git/-/tree/main/skills/',
+        {
+          type: 'gitlab',
+          url: 'https://user:token@git.corp.com:8443/group/repo.git',
+          ref: 'main',
+          subpath: 'skills',
+        },
+      ],
+    ])('%s', (url, expected) => {
+      expect(parseSource(url)).toEqual(expected);
+    });
+  });
+
+  describe('Azure Repos URL tests', () => {
+    it('Azure DevOps Services web URL with path and branch query', () => {
+      const result = parseSource(
+        'https://dev.azure.com/fabrikam/FabrikamFiber/_git/skills?path=/skills/web-design&version=GBmain'
+      );
+      expect(result.type).toBe('git');
+      expect(result.url).toBe('https://dev.azure.com/fabrikam/FabrikamFiber/_git/skills');
+      expect(result.ref).toBe('main');
+      expect(result.subpath).toBe('skills/web-design');
+    });
+
+    it('#fragment is a git ref on Azure Repos URLs', () => {
+      const result = parseSource(
+        'https://dev.azure.com/fabrikam/FabrikamFiber/_git/skills#release-2026'
+      );
+      expect(result.type).toBe('git');
+      expect(result.url).toBe('https://dev.azure.com/fabrikam/FabrikamFiber/_git/skills');
+      expect(result.ref).toBe('release-2026');
+    });
+  });
+
+  describe('Generic URL tests', () => {
+    it.each([
+      'https://raw.githubusercontent.com/acme/skills/main/SKILL.md',
+      'https://github.com/acme/skills/releases/download/v1/skills.tgz',
+      'https://github.com/acme/skills/archive/refs/heads/main.zip',
+      'https://gitlab.com/acme/skills/-/archive/main/skills-main.tar.gz',
+    ])('parses hosted artifact URL as a direct download: %s', (url) => {
+      const result = parseSource(url);
+      expect(result.type).toBe('download');
+      expect(result.url).toBe(url);
+    });
+
+    // #2079: a proxy or mirror host must never be rewritten to github.com/gitlab.com.
+    it.each([
+      [
+        'https://gh-proxy.org/github.com/giikin/skills',
+        { type: 'git', url: 'https://gh-proxy.org/github.com/giikin/skills.git' },
+      ],
+      [
+        'https://gh-proxy.org/github.com/giikin/skills.git',
+        { type: 'git', url: 'https://gh-proxy.org/github.com/giikin/skills.git' },
+      ],
+      [
+        'https://gh-proxy.org/https://github.com/giikin/skills/',
+        { type: 'git', url: 'https://gh-proxy.org/https://github.com/giikin/skills.git' },
+      ],
+      [
+        'https://gh-proxy.org/github.com/owner/repo/tree/main/skills/my-skill',
+        {
+          type: 'git',
+          url: 'https://gh-proxy.org/github.com/owner/repo.git',
+          ref: 'main',
+          subpath: 'skills/my-skill',
+        },
+      ],
+      [
+        'https://gh-proxy.org/github.com/owner/repo#v1.0.0@my-skill',
+        {
+          type: 'git',
+          url: 'https://gh-proxy.org/github.com/owner/repo.git',
+          ref: 'v1.0.0',
+          skillFilter: 'my-skill',
+        },
+      ],
+      [
+        'https://mirror.example.com:8443/gitlab.com/group/sub/repo.git',
+        { type: 'git', url: 'https://mirror.example.com:8443/gitlab.com/group/sub/repo.git' },
+      ],
+    ])('keeps the proxy host for mirrored repo URL %s', (url, expected) => {
+      expect(parseSource(url)).toEqual(expected);
+    });
+  });
+
+  describe('GitHub shorthand tests', () => {
+    it('GitHub shorthand - owner/repo#branch@skill', () => {
+      const result = parseSource('owner/repo#my-branch@my-skill');
+      expect(result.type).toBe('github');
+      expect(result.url).toBe('https://github.com/owner/repo.git');
+      expect(result.ref).toBe('my-branch');
+      expect(result.skillFilter).toBe('my-skill');
+    });
+  });
+
+  describe('fragment skill filters', () => {
+    it.each([
+      ['https://github.com/owner/repo', undefined],
+      ['https://gitlab.com/group/subgroup/repo', undefined],
+      ['https://gitlab.example.com/group/repo/-/tree/main', undefined],
+      ['https://gitlab.example.com/group/repo/-/tree/main/skills', 'skills'],
+      ['https://git.example.com/owner/repo.git', undefined],
+      ['ssh://git@example.com/owner/repo.git', undefined],
+      ['git@example.com:owner/repo.git', undefined],
+      ['git@github.com:owner/repo/tree/main', undefined],
+      ['git@github.com:owner/repo/tree/main/skills', 'skills'],
+    ])('preserves the selected skill for %s', (source, subpath) => {
+      const result = parseSource(`${source}#main@my%20skill`);
+      expect(result.ref).toBe('main');
+      expect(result.skillFilter).toBe('my skill');
+      expect(result.subpath).toBe(subpath);
+      expect(result.url).not.toContain('#');
+    });
+  });
+
+  describe('Local path tests', () => {
+    it.runIf(isWindows).each(['.\\my skills', '..\\my skills'])(
+      'resolves Windows relative path %s against the supplied cwd',
+      (input) => {
+        const cwd = 'C:\\work\\project';
+        expect(parseSource(input, { cwd })).toMatchObject({
+          type: 'local',
+          localPath: resolve(cwd, input),
+        });
+      }
+    );
+  });
+
+  describe('Git URL fallback tests', () => {
+    it('Git URL - SSH format with /tree/ rejects path traversal', () => {
+      expect(() => parseSource('git@github.com:owner/repo/tree/main/../../etc')).toThrow(
+        /Unsafe subpath/
+      );
+    });
+  });
+});
+
+describe('Prefix shorthand tests', () => {
+  describe('github: prefix', () => {
+    it('github:owner/repo#branch', () => {
+      const result = parseSource('github:owner/repo#feature/install');
+      expect(result.type).toBe('github');
+      expect(result.url).toBe('https://github.com/owner/repo.git');
+      expect(result.ref).toBe('feature/install');
+    });
+  });
+});

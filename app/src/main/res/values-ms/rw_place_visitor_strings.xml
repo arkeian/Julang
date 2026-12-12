@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_place_address">Alamat / kawasan</string>
+    <string name="rw_place_coordinates">Koordinat rujukan</string>
+    <string name="rw_place_visit">Rancang lawatan</string>
+    <string name="rw_place_hours">Waktu operasi</string>
+    <string name="rw_place_admission">Bayaran masuk</string>
+    <string name="rw_place_accessibility">Kebolehcapaian</string>
+    <string name="rw_place_contact">Hubungan / maklumat rasmi</string>
+    <string name="rw_place_sources_checked">Sumber disemak %1$s. Syarat lawatan boleh berubah.</string>
+</resources>

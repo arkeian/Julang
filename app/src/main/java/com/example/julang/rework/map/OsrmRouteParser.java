@@ -58,7 +58,12 @@ public final class OsrmRouteParser {
             return AppResult.error("Gagal membaca respons rute.", e.getMessage(), false);
         }
 
-        String code = strOrDefault(root, "code", "");
+        String code;
+        try {
+            code = strOrDefault(root, "code", "");
+        } catch (RuntimeException e) {
+            return AppResult.error("Format data rute tidak valid.", "Invalid status", false);
+        }
         if (!"Ok".equals(code)) {
             if ("NoRoute".equals(code) || "NoSegment".equals(code)) {
                 return AppResult.empty("Rute tidak ditemukan untuk titik asal dan tujuan tersebut.");
@@ -99,10 +104,8 @@ public final class OsrmRouteParser {
                         uncertainty,
                         fallbackUsed);
                 parsedRoutes.add(ref);
-            } catch (IllegalArgumentException e) {
-                if (i == 0) {
-                    return AppResult.error("Geometri atau koordinat rute tidak valid.", e.getMessage(), false);
-                }
+            } catch (RuntimeException e) {
+                // A malformed alternative must not hide another valid route.
             }
         }
 
@@ -126,7 +129,7 @@ public final class OsrmRouteParser {
             boolean fallback) {
         double distance = doubleOrDefault(routeObj, "distance", -1.0);
         double duration = doubleOrDefault(routeObj, "duration", -1.0);
-        if (distance < 0 || duration < 0) {
+        if (!Double.isFinite(distance) || !Double.isFinite(duration) || distance < 0 || duration < 0) {
             throw new IllegalArgumentException("Missing or negative distance/duration");
         }
 
@@ -157,7 +160,8 @@ public final class OsrmRouteParser {
         JsonArray legs = arrayOrNull(routeObj, "legs");
         int stepCounter = 0;
         if (legs != null) {
-            for (JsonElement legEl : legs) {
+            for (int legIndex = 0; legIndex < legs.size(); legIndex++) {
+                JsonElement legEl = legs.get(legIndex);
                 if (!legEl.isJsonObject()) {
                     continue;
                 }
@@ -171,8 +175,8 @@ public final class OsrmRouteParser {
                     }
                     RouteRef.Maneuver mv = parseManeuver(
                             stepEl.getAsJsonObject(),
-                            "step_" + (stepCounter++),
-                            geometry.get(0));
+                            "leg_" + legIndex + "_step_" + (stepCounter++),
+                            geometry.get(0), legIndex < legs.size() - 1);
                     maneuvers.add(mv);
                 }
             }
@@ -193,25 +197,39 @@ public final class OsrmRouteParser {
     private static RouteRef.Maneuver parseManeuver(
             JsonObject step,
             String instructionId,
-            RouteRef.LatLngPoint fallbackPoint) {
+            RouteRef.LatLngPoint fallbackPoint,
+            boolean intermediateLeg) {
         String roadName = strOrDefault(step, "name", "");
-        double dist = Math.max(0.0, doubleOrDefault(step, "distance", 0.0));
+        double dist = doubleOrDefault(step, "distance", -1.0);
+        if (!Double.isFinite(dist) || dist < 0) {
+            throw new IllegalArgumentException("Invalid step distance");
+        }
         JsonObject mv = objOrNull(step, "maneuver");
         RouteRef.LatLngPoint point = fallbackPoint;
         String instruction = "Lanjutkan";
+        if (mv == null || arrayOrNull(mv, "location") == null
+                || arrayOrNull(mv, "location").size() < 2) {
+            throw new IllegalArgumentException("Missing maneuver location");
+        }
         if (mv != null) {
             JsonArray loc = arrayOrNull(mv, "location");
             if (loc != null && loc.size() >= 2) {
                 double lng = loc.get(0).getAsDouble();
                 double lat = loc.get(1).getAsDouble();
-                if (MapGeoMath.isValidCoordinate(lat, lng)) {
-                    point = new RouteRef.LatLngPoint(lat, lng);
+                if (!MapGeoMath.isValidCoordinate(lat, lng)) {
+                    throw new IllegalArgumentException("Invalid maneuver location");
                 }
+                point = new RouteRef.LatLngPoint(lat, lng);
             }
             String type = strOrDefault(mv, "type", "");
             String modifier = strOrDefault(mv, "modifier", "");
             int exit = intOrDefault(mv, "exit", 0);
-            instruction = buildIndonesianInstruction(type, modifier, roadName, exit, dist);
+            instruction = intermediateLeg && "arrive".equals(type)
+                    ? "Tiba di persinggahan"
+                    : buildIndonesianInstruction(type, modifier, roadName, exit, dist);
+        }
+        if (intermediateLeg && mv != null && "arrive".equals(strOrDefault(mv, "type", ""))) {
+            instructionId = "stop_" + instructionId;
         }
         return new RouteRef.Maneuver(instructionId, instruction, roadName, dist, point);
     }
@@ -223,7 +241,7 @@ public final class OsrmRouteParser {
         switch (profile) {
             case MOTOR_CAR_APPROX:
                 if (fallbackUsed || !excludeTollApplied) {
-                    return "Perkiraan rute motor (fallback): server tidak mendukung penghindaran tol, "
+                    return "Perkiraan rute motor (fallback): penghindaran tol tidak diterapkan, "
                             + "sehingga rute berbasis profil mobil ini dapat melewati jalan tol.";
                 }
                 return "Perkiraan rute motor: menggunakan profil mobil OSRM dengan exclude=toll "
@@ -246,7 +264,7 @@ public final class OsrmRouteParser {
             double distanceMeters) {
         String cleanRoad = roadName == null ? "" : roadName.trim();
         String target = cleanRoad.isEmpty() ? "" : " ke " + cleanRoad;
-        String jarakStr = " (" + MapGeoMath.formatDistanceIndonesian(distanceMeters) + ")";
+        String jarakStr = "";
         switch (type == null ? "" : type) {
             case "depart":
                 return "Mulai berangkat" + target;
@@ -268,7 +286,7 @@ public final class OsrmRouteParser {
                 return "Di ujung jalan belok " + directionLabel(modifier) + target + jarakStr;
             case "roundabout":
             case "rotary":
-                return "Masuk bundaran, ambil keluar " + Math.max(1, exit) + jarakStr;
+                return exit > 0 ? "Masuk bundaran, ambil keluar " + exit : "Ikuti bundaran";
             case "roundabout turn":
                 return "Di bundaran belok " + directionLabel(modifier) + jarakStr;
             case "continue":
@@ -320,7 +338,11 @@ public final class OsrmRouteParser {
         if (el == null || el.isJsonNull()) {
             return def;
         }
-        return el.getAsString();
+        try {
+            return el.getAsString();
+        } catch (RuntimeException ignored) {
+            return def;
+        }
     }
 
     private static double doubleOrDefault(JsonObject obj, String key, double def) {

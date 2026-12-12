@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_saved_missing">%1$s tidak lagi tersedia</string>
+    <string name="rw_discover_saved_missing_body">Data tempat ini tiada lagi dalam katalog semasa.</string>
+    <string name="rw_discover_saved_remove_missing">Buang %1$s</string>
+    <string name="rw_discover_saved_error">Senarai tersimpan tidak dapat dikemas kini.</string>
+    <string name="rw_discover_saved_remove_named">Buang %1$s daripada senarai tersimpan</string>
+    <string name="rw_discover_saved_add_named">Simpan %1$s</string>
+    <string name="rw_discover_saved_busy">Mengemas kini senarai…</string>
+    <string name="rw_discover_saved_version">Format storan tidak disokong.</string>
+    <string name="rw_discover_saved_corrupt">Senarai tersimpan perlu ditetapkan semula.</string>
+    <string name="rw_discover_saved_guest">Senarai tersimpan disimpan secara setempat pada peranti ini.</string>
+    <string name="rw_discover_saved_private">Senarai tersimpan dipautkan kepada akaun anda.</string>
+    <string name="rw_discover_saved_retry">Cuba lagi</string>
+    <string name="rw_discover_saved_clear">Kosongkan</string>
+    <string name="rw_discover_saved_added">Disimpan dalam senarai kegemaran.</string>
+    <string name="rw_discover_saved_removed">Dibuang daripada senarai tersimpan.</string>
+    <string name="rw_discover_saved_open_recovery">Tetapkan semula senarai tersimpan dari tab Teroka.</string>
+    <string name="rw_discover_saved_clear_title">Kosongkan senarai tersimpan?</string>
+    <string name="rw_discover_saved_clear_body">Semua tempat yang disimpan pada peranti ini akan dibuang.</string>
+    <string name="rw_discover_saved_cleared">Senarai tersimpan dikosongkan.</string>
+    <string name="rw_discover_place_missing">Tempat tidak ditemui</string>
+    <string name="rw_discover_place_missing_body">Pautan ini menuju ke tempat yang belum tersedia. Cuba cari melalui tab Teroka.</string>
+    <string name="rw_discover_story_missing">Cerita untuk tempat ini belum tersedia.</string>
+</resources>

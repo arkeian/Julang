@@ -83,10 +83,10 @@ public final class LegacyCulturePlaceAdapter implements PlaceCatalogSource {
                     name,
                     category != null ? category : "Budaya",
                     region,
-                    DataProvenance.VERIFIED_CATALOG,
+                    DataProvenance.PROVIDER_CACHED,
                     null,
                     null,
-                    inferIndonesianTimezone(lng)));
+                    strOrNull(obj, "timezone")));
         }
         return new LegacyCulturePlaceAdapter(refs);
     }
@@ -114,10 +114,10 @@ public final class LegacyCulturePlaceAdapter implements PlaceCatalogSource {
                 place.name == null || place.name.trim().isEmpty() ? id : place.name.trim(),
                 place.category == null || place.category.trim().isEmpty() ? "Budaya" : place.category.trim(),
                 place.region,
-                DataProvenance.VERIFIED_CATALOG,
+                DataProvenance.PROVIDER_CACHED,
                 null,
                 null,
-                inferIndonesianTimezone(lng));
+                place.timezone);
     }
 
     @Override
@@ -134,19 +134,6 @@ public final class LegacyCulturePlaceAdapter implements PlaceCatalogSource {
         }
         // Baseline JSON uses 0.0 / 0.0 when coordinates are missing.
         return !(Math.abs(lat) < 1e-6 && Math.abs(lng) < 1e-6);
-    }
-
-    private static String inferIndonesianTimezone(Double lng) {
-        if (lng == null) {
-            return null;
-        }
-        if (lng >= 131.0) {
-            return "Asia/Jayapura";
-        }
-        if (lng >= 115.0) {
-            return "Asia/Makassar";
-        }
-        return "Asia/Jakarta";
     }
 
     private static String strOrNull(JsonObject obj, String key) {

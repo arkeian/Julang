@@ -57,3 +57,19 @@ test('migration rejects real provenance, unsafe content, cross-root ancestry and
         rmSync(dir, { recursive: true });
     }
 });
+
+test('rollback refuses later media, hidden records, and mention changes', () => {
+    for (const change of ['media', 'hide', 'mention']) {
+        const dir = mkdtempSync('/tmp/w06-community-'), file = join(dir, 'synthetic.sqlite');
+        try {
+            const applied = applySynthetic(file, fixture, adapters);
+            const db = new DatabaseSync(file);
+            try {
+                if (change === 'media') db.prepare('INSERT INTO community_media VALUES(?,?,?,?,?)').run('m_fixture', 'u_fixture_alice', 'image/png', Buffer.from('fixture'), Date.now());
+                if (change === 'hide') db.prepare('INSERT INTO community_hides VALUES(?,?)').run(applied.map.legacy_1, 'u_fixture_alice');
+                if (change === 'mention') db.prepare('INSERT INTO community_mentions VALUES(?,?)').run(applied.map.legacy_1, 'fixture_alice');
+            } finally { db.close(); }
+            assert.throws(() => rollbackSynthetic(file), /checksum/, change);
+        } finally { rmSync(dir, { recursive: true }); }
+    }
+});

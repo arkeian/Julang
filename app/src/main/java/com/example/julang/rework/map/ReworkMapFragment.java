@@ -1,5 +1,6 @@
 package com.example.julang.rework.map;
 
+import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
@@ -32,10 +33,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -44,6 +49,7 @@ import com.example.julang.JulangApplication;
 import com.example.julang.MainActivity;
 import com.example.julang.R;
 import com.example.julang.data.AppConfig;
+import com.example.julang.data.AppPrefs;
 import com.example.julang.data.CulturePlace;
 import com.example.julang.data.CultureRepository;
 import com.example.julang.data.HttpFetcher;
@@ -62,6 +68,8 @@ import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
 import com.example.julang.rework.discover.DiscoveryHost;
 import com.example.julang.rework.mascot.JulangMascotView;
+import com.example.julang.rework.mascot.JulangCompanionController;
+import com.example.julang.rework.mascot.CompanionSnippetCatalog;
 import com.example.julang.rework.sensors.ConnectivityMonitor;
 import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.example.julang.rework.sensors.StepActivityTracker;
@@ -72,13 +80,16 @@ import com.example.julang.rework.sensors.SensorDiagnosticsController;
 import com.example.julang.rework.sensors.SensorState;
 import com.example.julang.rework.settings.AccessibilityEffectApplier;
 import com.example.julang.rework.settings.JulangPreferencesStore;
+import com.example.julang.rework.settings.SystemDiagnosticsAdapter;
 import com.example.julang.rework.shell.ReworkDeepLink;
 import com.example.julang.rework.shell.ReworkTab;
+import com.example.julang.rework.weather.LocationNameResolver;
 import com.example.julang.rework.weather.WeatherBundle;
 import com.example.julang.rework.weather.WeatherCacheStore;
 import com.example.julang.rework.weather.WeatherIconResolver;
 import com.example.julang.rework.weather.WeatherServiceCoordinator;
 import com.example.julang.rework.weather.WmoWeatherCatalog;
+import com.example.julang.sensor.LocationTracker;
 import com.example.julang.sensor.SensorHub;
 import com.example.julang.sensor.SensorSnapshot;
 import com.example.julang.util.UiUtils;
@@ -90,6 +101,7 @@ import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.geometry.LatLngBounds;
 import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.OnMapReadyCallback;
@@ -150,8 +162,8 @@ public class ReworkMapFragment extends Fragment implements
     private static final String BASE_RASTER_LAYER = "rw_map_base_raster_layer";
     private static final String PREF_MAP_BASE_MODE = "rw_map_base_mode";
 
-    private static final LatLng JAVA_HERITAGE_CORRIDOR = new LatLng(-7.55, 110.35);
-    private static final double JAVA_CORRIDOR_ZOOM = 5.4;
+    private static final LatLng DEFAULT_WEATHER_LOCATION = new LatLng(-7.7956, 110.3695);
+    private static final double DEFAULT_MAP_ZOOM = 5.4;
     private static final long AFK_TIMEOUT_MS = 14_000L;
     private static final int MAX_ROUTE_STOPS = 8;
 
@@ -180,21 +192,36 @@ public class ReworkMapFragment extends Fragment implements
 
     private TextToSpeech tts;
     private boolean ttsReady;
-    private String lastSpokenStep = "";
     private JulangVoiceSearchHelper voiceHelper;
     private ConnectivityMonitor connectivityMonitor;
     private StepActivityTracker stepTracker;
+    private final JulangCompanionController companionController = new JulangCompanionController();
+    private boolean companionDialogOpen;
+    private boolean keyboardVisible;
+    private boolean windowFocused = true;
     private int activeWalkSteps;
+    private boolean hasWalkStepSample;
 
     private MapPlaceListAdapter listAdapter;
     private boolean mode3dEnabled = false;
     private MapBaseMode mapBaseMode = MapBaseMode.STANDARD;
     private MapBaseMode appliedMapBaseMode = MapBaseMode.STANDARD;
     private RouteRef.Profile selectedProfile = RouteRef.Profile.CAR;
-    private String selectedCategory = "Semua";
+    private String selectedCategory = "";
     private String currentQuery = "";
     private PlaceRef selectedPlace;
     private RouteRef currentRoute;
+    private PlaceRef manualOrigin;
+    private List<PlaceRef> restoredRouteStops;
+    private List<PlaceRef> requestedRouteStops = new ArrayList<>();
+    private RouteRef.LatLngPoint plannedOrigin;
+    private boolean showingDirections;
+    private boolean routeInFlight;
+    private boolean resumeNavigationAfterPlan;
+    private long lastRerouteAtMs;
+    private List<RouteRef> routeAlternatives = new ArrayList<>();
+    private PlaceCatalogSource placeCatalog;
+    private View routeTools;
     private List<PlaceRef> displayedPlaces = new ArrayList<>();
     private final List<JulangFilterChip> categoryChipViews = new ArrayList<>();
     private final List<JulangFilterChip> landmark3dChipViews = new ArrayList<>();
@@ -205,6 +232,7 @@ public class ReworkMapFragment extends Fragment implements
     private boolean remoteSearchInFlight;
     private int remoteSearchGeneration;
     private int routeRequestGeneration;
+    private int weatherRequestGeneration;
     private Double renderedLocationLat;
     private Double renderedLocationLng;
     private Float renderedLocationAccuracy;
@@ -213,6 +241,11 @@ public class ReworkMapFragment extends Fragment implements
     private boolean pendingAutoRoute;
     private String pendingFocus3dId;
     private ObjectAnimator weatherIconPulse;
+    private ActivityResultLauncher<String[]> locationPermissionLauncher;
+    private ActivityResultLauncher<String> activityPermissionLauncher;
+    private boolean pendingCenterOnUser;
+    private boolean weatherLoadedWithUserFix;
+    private boolean locationPromptRequestedThisSession;
 
     // Views
     private View weatherPill;
@@ -296,6 +329,15 @@ public class ReworkMapFragment extends Fragment implements
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         voiceHelper = new JulangVoiceSearchHelper(this);
+        locationPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(),
+                this::onLocationPermissionResult);
+        activityPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), granted -> {
+                    if (granted && getView() != null && navController.shouldSuppressDecorativeMascot()) {
+                        startWalkingStepTracking();
+                    }
+                });
     }
 
     @Nullable
@@ -317,6 +359,7 @@ public class ReworkMapFragment extends Fragment implements
         bindViews(view);
         initServices();
         parseArgs();
+        restoreMapState(savedInstanceState);
         setupListeners();
         applyCurrentThemeAndAccessibility();
         refreshSearchResults();
@@ -325,6 +368,11 @@ public class ReworkMapFragment extends Fragment implements
 
     private void bindViews(View view) {
         weatherPill = view.findViewById(R.id.rw_map_weather_pill);
+        routeTools = view.findViewById(R.id.rw_map_route_tools);
+        view.findViewById(R.id.rw_map_edit_stops).setOnClickListener(v -> editRouteStops());
+        view.findViewById(R.id.rw_map_alternatives).setOnClickListener(v -> showRouteAlternatives());
+        view.findViewById(R.id.rw_map_directions).setOnClickListener(v -> { showingDirections = true; refreshSearchResults(); });
+        view.findViewById(R.id.rw_map_add_stop).setOnClickListener(v -> { showingDirections = false; searchInput.setText(""); refreshSearchResults(); });
         weatherIcon = view.findViewById(R.id.rw_map_weather_icon);
         weatherText = view.findViewById(R.id.rw_map_weather_text);
         navHud = view.findViewById(R.id.rw_map_nav_hud);
@@ -430,10 +478,12 @@ public class ReworkMapFragment extends Fragment implements
         }
 
         LegacyCulturePlaceAdapter catalogAdapter = LegacyCulturePlaceAdapter.fromRepository(cultureRepo);
+        placeCatalog = catalogAdapter;
+        companionController.attachPreferencesStore(prefsStore);
         searchEngine = new CanonicalPlaceSearchEngine(catalogAdapter);
         locationSearchService = new LocationSearchService(
                 HttpFetcher::getSync, System::currentTimeMillis);
-        routePlanner = new RoutePlannerService(HttpFetcher::getSync, System::currentTimeMillis);
+        routePlanner = createRoutePlanner();
         SharedPreferences mapPrefs = appCtx.getSharedPreferences(AppConfig.PREFS, Context.MODE_PRIVATE);
         mapBaseMode = MapBaseMode.fromKey(
                 mapPrefs.getString(PREF_MAP_BASE_MODE, MapBaseMode.STANDARD.key));
@@ -446,14 +496,14 @@ public class ReworkMapFragment extends Fragment implements
             @Override public void putString(String key, String val) { weatherPrefs.edit().putString(key, val).apply(); }
             @Override public void putLong(String key, long val) { weatherPrefs.edit().putLong(key, val).apply(); }
         });
-        weatherCoordinator = new WeatherServiceCoordinator(
-                HttpFetcher::getSync, cacheStore, System::currentTimeMillis);
+        weatherCoordinator = createWeatherCoordinator(cacheStore);
 
-        sensorHub = new SensorHub(appCtx);
-        sensorAdapter = new AndroidSensorHubAdapter(appCtx, sensorHub);
+        sensorHub = ((MainActivity) requireActivity()).getSensorHub();
+        sensorAdapter = new AndroidSensorHubAdapter(appCtx, sensorHub, false);
         sensorController = new SensorDiagnosticsController(sensorAdapter, System::currentTimeMillis);
         latestSensorDiag = sensorController.getLatestSnapshot();
 
+        ttsReady = false;
         tts = new TextToSpeech(appCtx, status -> {
             if (status == TextToSpeech.SUCCESS && tts != null) {
                 int res = tts.setLanguage(new Locale("id", "ID"));
@@ -471,6 +521,14 @@ public class ReworkMapFragment extends Fragment implements
 
         populateCategoryChips(catalogAdapter);
         populate3dSwitcherChips(catalogAdapter);
+    }
+
+    protected RoutePlannerService createRoutePlanner() {
+        return new RoutePlannerService(HttpFetcher::getSync, System::currentTimeMillis);
+    }
+
+    protected WeatherServiceCoordinator createWeatherCoordinator(WeatherCacheStore cache) {
+        return new WeatherServiceCoordinator(HttpFetcher::getSync, cache, System::currentTimeMillis);
     }
 
     private void populate3dSwitcherChips(PlaceCatalogSource catalog) {
@@ -527,7 +585,7 @@ public class ReworkMapFragment extends Fragment implements
         categoryChips.removeAllViews();
         categoryChipViews.clear();
         List<String> cats = new ArrayList<>();
-        cats.add(getString(R.string.rw_map_category_all));
+        cats.add("");
         for (PlaceRef ref : catalog.listAll()) {
             if (!cats.contains(ref.getCategory())) {
                 cats.add(ref.getCategory());
@@ -537,11 +595,16 @@ public class ReworkMapFragment extends Fragment implements
         AccessibilityEffectApplier.AppliedProfile profile = resolveAppliedProfile();
         for (String cat : cats) {
             JulangFilterChip chip = new JulangFilterChip(requireContext());
-            chip.setText(cat);
+            chip.setText(cat.isEmpty() ? getString(R.string.rw_map_category_all) : cat);
+            if (!cat.isEmpty()) chip.setCategoryIcon(MapPlacePresentation.icon(cat), MapPlacePresentation.color(cat));
             chip.setChipSelected(cat.equals(selectedCategory));
             chip.applyTokens(tokens, profile.fontScaleMultiplier);
             chip.setOnClickListener(v -> {
                 selectedCategory = cat;
+                showingDirections = false;
+                listPanelOpen = true;
+                previewSheet.setVisibility(View.GONE);
+                updatePanelVisibility();
                 for (JulangFilterChip item : categoryChipViews) {
                     item.setChipSelected(item == chip);
                 }
@@ -553,7 +616,8 @@ public class ReworkMapFragment extends Fragment implements
     }
 
     private void setupListeners() {
-        profileChips.check(R.id.rw_map_chip_car);
+        profileChips.check(selectedProfile == RouteRef.Profile.FOOT ? R.id.rw_map_chip_foot
+                : selectedProfile == RouteRef.Profile.MOTOR_CAR_APPROX ? R.id.rw_map_chip_motor : R.id.rw_map_chip_car);
         profileChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
                 return;
@@ -568,8 +632,6 @@ public class ReworkMapFragment extends Fragment implements
             }
             if (!routeStops.isEmpty()) {
                 replanCurrentRoute();
-            } else if (selectedPlace != null) {
-                requestRouteTo(selectedPlace);
             }
         });
 
@@ -578,6 +640,7 @@ public class ReworkMapFragment extends Fragment implements
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
                 currentQuery = s == null ? "" : s.toString();
+                showingDirections = false;
                 searchClearBtn.setVisibility(currentQuery.trim().isEmpty() ? View.GONE : View.VISIBLE);
                 String normalized = CanonicalPlaceSearchEngine.normalizeText(currentQuery);
                 if (!normalized.equals(remoteSearchQuery)) {
@@ -635,6 +698,18 @@ public class ReworkMapFragment extends Fragment implements
                 ((MainActivity) getActivity()).open(DiscoveryHost.Action.AI, selectedPlace);
             }
         });
+        companionOrb.setOnLongClickListener(v -> {
+            showCompanionOptions();
+            return true;
+        });
+        ViewCompat.setAccessibilityDelegate(companionOrb, new AccessibilityDelegateCompat() {
+            @Override public void onInitializeAccessibilityNodeInfo(@NonNull View host,
+                    @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Button.class.getName());
+            }
+        });
+        companionTip.setOnClickListener(v -> hideCompanionTip());
 
         if (toolsToggleBtn != null) {
             toolsToggleBtn.setOnClickListener(v -> toggleMapToolsDrawer());
@@ -663,7 +738,7 @@ public class ReworkMapFragment extends Fragment implements
 
         weatherPill.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openWeather();
+                ((MainActivity) getActivity()).open(DiscoveryHost.Action.WEATHER, selectedPlace);
             } else {
                 loadHeaderWeatherSummary();
             }
@@ -683,7 +758,11 @@ public class ReworkMapFragment extends Fragment implements
         });
         preview3dBtn.setOnClickListener(v -> {
             if (selectedPlace != null) {
-                flyTo3dLandmark(selectedPlace);
+                if ("borobudur".equals(selectedPlace.getPlaceId()) && getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).open(DiscoveryHost.Action.LANDMARK, selectedPlace);
+                } else {
+                    flyTo3dLandmark(selectedPlace);
+                }
             }
         });
         previewDetailBtn.setOnClickListener(v -> {
@@ -703,7 +782,6 @@ public class ReworkMapFragment extends Fragment implements
 
         startNavBtn.setOnClickListener(v -> beginNavigation());
         cancelNavBtn.setOnClickListener(v -> {
-            lastSpokenStep = "";
             currentRoute = null;
             if (stepTracker != null) stepTracker.stop();
             activeWalkSteps = 0;
@@ -712,7 +790,6 @@ public class ReworkMapFragment extends Fragment implements
             resetMapMascotState();
         });
         stopNavBtn.setOnClickListener(v -> {
-            lastSpokenStep = "";
             currentRoute = null;
             if (stepTracker != null) stepTracker.stop();
             activeWalkSteps = 0;
@@ -724,11 +801,12 @@ public class ReworkMapFragment extends Fragment implements
 
     private void onPlaceChosenFromList(CanonicalPlaceSearchEngine.SearchHit hit) {
         selectPlaceAndShowPreview(hit.place, false);
-        requestRouteTo(hit.place);
     }
 
     private void selectPlaceAndShowPreview(@NonNull PlaceRef place, boolean focus3d) {
+        boolean changed = selectedPlace == null || !selectedPlace.getPlaceId().equals(place.getPlaceId());
         selectedPlace = place;
+        if (changed) loadHeaderWeatherSummary();
         if (mapLibreMap != null && place.hasCoordinates()) {
             double zoom = focus3d ? 17.2 : 14.8;
             double tilt = (mode3dEnabled || focus3d) ? (focus3d ? 58.0 : 42.0) : 0.0;
@@ -742,6 +820,7 @@ public class ReworkMapFragment extends Fragment implements
                             .build()));
         }
         renderPreviewSheet(place);
+        renderPlaceMarkersOnMap();
     }
 
     private void renderPreviewSheet(@NonNull PlaceRef place) {
@@ -752,7 +831,7 @@ public class ReworkMapFragment extends Fragment implements
         if (mascotView != null) {
             mascotView.triggerExpressiveState(MascotAnimationState.AMAZED);
         }
-        showCompanionTip("Wah, indahnya " + place.getDisplayName() + "!");
+
         previewTitle.setText(place.getDisplayName());
         String region = place.getRegion();
         if (region == null) {
@@ -761,10 +840,9 @@ public class ReworkMapFragment extends Fragment implements
         }
         CulturePlace legacy = cultureRepo != null ? cultureRepo.byId(place.getPlaceId()) : null;
         String meta = place.getCategory() + " · " + region;
-        if (legacy != null && legacy.rating > 0) {
-            meta += String.format(new Locale("id", "ID"), " · %.1f★", legacy.rating);
-        }
-        previewMeta.setText(meta);
+        previewMeta.setText(meta + " · " + getString(R.string.rw_map_ratings_unavailable));
+        loadPlaceRating(place, meta);
+        previewRouteBtn.setText(getString(currentRoute != null ? R.string.rw_map_add_stop : R.string.rw_map_action_route));
         if (legacy != null && legacy.shortDescription != null) {
             previewDesc.setText(legacy.shortDescription);
         } else if (legacy == null) {
@@ -778,13 +856,106 @@ public class ReworkMapFragment extends Fragment implements
             resId = requireContext().getResources().getIdentifier(
                     legacy.imageName, "drawable", requireContext().getPackageName());
         }
-        previewPhoto.setVisibility(legacy != null ? View.VISIBLE : View.GONE);
-        if (legacy != null) {
-            previewPhoto.setImageResource(resId != 0 ? resId : R.drawable.photo_borobudur);
+        previewPhoto.setVisibility(resId != 0 ? View.VISIBLE : View.GONE);
+        if (resId != 0) {
+            previewPhoto.setImageResource(resId);
         }
         previewDetailBtn.setVisibility(legacy != null ? View.VISIBLE : View.GONE);
         preview3dBtn.setVisibility(Nusantara3dLandmarksLayer.has3dModel(place.getPlaceId())
                 ? View.VISIBLE : View.GONE);
+    }
+
+    private void loadPlaceRating(PlaceRef place, String meta) {
+        if (!(getActivity() instanceof DiscoveryHost)) return;
+        com.example.julang.rework.reviews.PlacesClient client = ((DiscoveryHost) getActivity()).placesClient();
+        if (client == null || "osm_nominatim".equals(place.getSourceNamespace())) return;
+        String account = client.accountId();
+        final View owner = getView();
+        ensureExecutor().execute(() -> {
+            AppResult<com.google.gson.JsonObject> result = client.reviews(place.getPlaceId(), null);
+            mainHandler.post(() -> {
+                if (getView() != owner || !isAdded() || selectedPlace != place
+                        || !java.util.Objects.equals(account, client.accountId())) return;
+                if (result.hasData()) {
+                    com.google.gson.JsonObject aggregate = result.getData().getAsJsonObject("aggregate");
+                    int count = aggregate.get("reviewCount").getAsInt();
+                    String rating = count == 0 ? getString(R.string.rw_map_no_ratings)
+                            : getString(R.string.rw_map_rating, aggregate.get("averageRating").getAsDouble(), count);
+                    previewMeta.setText(meta + " · " + rating
+                            + (result.getState() == AppResult.State.STALE ? " · " + getString(R.string.rw_reviews_cached) : ""));
+                } else previewMeta.setText(meta + " · " + getString(R.string.rw_map_ratings_unavailable));
+            });
+        });
+    }
+
+    private void chooseRouteOrigin(List<PlaceRef> stops) {
+        List<PlaceRef> choices = new ArrayList<>();
+        for (PlaceRef p : placeCatalog.listAll()) if (p.hasCoordinates()) choices.add(p);
+        String[] labels = new String[choices.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = choices.get(i).getDisplayName() + " · " + choices.get(i).getRegion();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.rw_map_choose_origin)
+                .setItems(labels, (dialog, which) -> {
+                    manualOrigin = choices.get(which);
+                    planRouteToStops(stops, false);
+                }).setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void editRouteStops() {
+        if (routeStops.isEmpty() || routeInFlight) return;
+        String[] labels = new String[routeStops.size() + 1];
+        labels[0] = getString(R.string.rw_map_change_origin);
+        for (int i = 0; i < routeStops.size(); i++) labels[i + 1] = (i + 1) + ". " + routeStops.get(i).getDisplayName();
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.rw_map_edit_stops)
+                .setItems(labels, (dialog, which) -> {
+                    if (which == 0) { chooseRouteOrigin(new ArrayList<>(routeStops)); return; }
+                    int index = which - 1;
+                    String[] actions = {getString(R.string.rw_map_move_earlier), getString(R.string.rw_map_move_later), getString(R.string.rw_map_remove_stop)};
+                    new MaterialAlertDialogBuilder(requireContext()).setTitle(routeStops.get(index).getDisplayName())
+                            .setItems(actions, (d, action) -> {
+                                List<PlaceRef> changed = new ArrayList<>(routeStops);
+                                if (action == 0 && index > 0) java.util.Collections.swap(changed, index, index - 1);
+                                else if (action == 1 && index + 1 < changed.size()) java.util.Collections.swap(changed, index, index + 1);
+                                else if (action == 2) changed.remove(index);
+                                else return;
+                                if (changed.isEmpty()) finishNavigationSession();
+                                else planRouteToStops(changed, false);
+                            }).show();
+                }).show();
+    }
+
+    private void renderRouteSummary() {
+        if (currentRoute == null) return;
+        String summary = MapGeoMath.formatDistanceIndonesian(currentRoute.getDistanceMeters())
+                + " · " + MapGeoMath.formatDurationIndonesian(currentRoute.getEtaSeconds());
+        if (routeStops.size() > 1) summary += " · " + getString(R.string.rw_map_route_stop_count, routeStops.size());
+        summary += "\n" + getString(R.string.rw_map_route_from,
+                manualOrigin == null ? getString(R.string.rw_map_current_location) : manualOrigin.getDisplayName());
+        routeSummaryTv.setText(summary + "\n" + currentRoute.getUncertaintyNote());
+    }
+
+    private void showRouteAlternatives() {
+        if (currentRoute == null || routeInFlight) return;
+        List<RouteRef> choices = new ArrayList<>();
+        choices.add(currentRoute);
+        choices.addAll(routeAlternatives);
+        String[] labels = new String[choices.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = MapGeoMath.formatDistanceIndonesian(choices.get(i).getDistanceMeters())
+                + " · " + MapGeoMath.formatDurationIndonesian(choices.get(i).getEtaSeconds());
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.rw_map_alternatives)
+                .setSingleChoiceItems(labels, 0, (dialog, which) -> {
+                    currentRoute = choices.remove(which);
+                    routeAlternatives = choices;
+                    showingDirections = true;
+                    if (tts != null) tts.stop();
+                    if (stepTracker != null) stepTracker.stop();
+                    applyNavigationTick(navController.startPreview(currentRoute));
+                    renderRouteOnMap(currentRoute);
+                    fitRouteCamera();
+                    renderRouteSummary();
+                    refreshSearchResults();
+                    dialog.dismiss();
+                }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void flyTo3dLandmark(@NonNull PlaceRef place) {
@@ -801,7 +972,7 @@ public class ReworkMapFragment extends Fragment implements
 
     private ExecutorService ensureExecutor() {
         if (executor == null || executor.isShutdown() || executor.isTerminated()) {
-            executor = Executors.newSingleThreadExecutor();
+            executor = Executors.newFixedThreadPool(2);
         }
         return executor;
     }
@@ -847,7 +1018,16 @@ public class ReworkMapFragment extends Fragment implements
             }
             return;
         }
+        retainUnvisitedStops();
         planRouteToStops(new ArrayList<>(routeStops), false);
+    }
+
+    private void retainUnvisitedStops() {
+        if (!navController.shouldSuppressDecorativeMascot()) return;
+        int completed = Math.min(navController.getCompletedStopCount(), Math.max(0, routeStops.size() - 1));
+        if (completed > 0) routeStops.subList(0, completed).clear();
+        plannedOrigin = null;
+        routeAlternatives.clear();
     }
 
     private void planRouteToStops(List<PlaceRef> requestedStops, boolean appendingStop) {
@@ -855,10 +1035,14 @@ public class ReworkMapFragment extends Fragment implements
             return;
         }
         PlaceRef destination = requestedStops.get(requestedStops.size() - 1);
-        Double originLat = latestSensorDiag != null && latestSensorDiag.latitude != null
-                ? latestSensorDiag.latitude : JAVA_HERITAGE_CORRIDOR.getLatitude();
-        Double originLng = latestSensorDiag != null && latestSensorDiag.longitude != null
-                ? latestSensorDiag.longitude : JAVA_HERITAGE_CORRIDOR.getLongitude();
+        boolean freshFix = latestSensorDiag != null && latestSensorDiag.canStartNavigation();
+        if (manualOrigin == null && !freshFix) {
+            chooseRouteOrigin(requestedStops);
+            return;
+        }
+        double originLat = manualOrigin != null ? manualOrigin.getLatitude() : latestSensorDiag.latitude;
+        double originLng = manualOrigin != null ? manualOrigin.getLongitude() : latestSensorDiag.longitude;
+        final RouteRef.LatLngPoint requestOrigin = new RouteRef.LatLngPoint(originLat, originLng);
 
         List<RouteRef.LatLngPoint> points = new ArrayList<>();
         points.add(new RouteRef.LatLngPoint(originLat, originLng));
@@ -872,21 +1056,34 @@ public class ReworkMapFragment extends Fragment implements
             points.add(new RouteRef.LatLngPoint(stop.getLatitude(), stop.getLongitude()));
         }
 
+        if (navController.shouldSuppressDecorativeMascot()) {
+            if (tts != null) tts.stop();
+            if (stepTracker != null) stepTracker.stop();
+            applyNavigationTick(navController.startPreview(currentRoute));
+        }
         previewSheet.setVisibility(View.GONE);
         listPanelOpen = true;
+        showingDirections = true;
+        routeInFlight = true;
+        startNavBtn.setVisibility(View.GONE);
+        accessibleList.setVisibility(View.GONE);
         updatePanelVisibility();
         stateView.setVisibility(View.VISIBLE);
         stateView.renderState(AppResult.State.LOADING, null, null);
         RouteRef.Profile profileToRun = selectedProfile;
+        requestedRouteStops = new ArrayList<>(requestedStops);
         final int requestGeneration = ++routeRequestGeneration;
         ensureExecutor().execute(() -> {
             AppResult<OsrmRouteParser.RouteBundle> res = routePlanner.planRoute(profileToRun, points);
             mainHandler.post(() -> {
-                if (!isAdded() || requestGeneration != routeRequestGeneration) {
+                if (!isAdded() || getView() == null || requestGeneration != routeRequestGeneration) {
                     return;
                 }
+                routeInFlight = false;
                 if (res.getState() == AppResult.State.SUCCESS && res.hasData()) {
                     stateView.setVisibility(View.GONE);
+                    plannedOrigin = requestOrigin;
+                    routeAlternatives = new ArrayList<>(res.getData().alternatives);
                     routeStops.clear();
                     routeStops.addAll(requestedStops);
                     currentRoute = res.getData().primaryRoute;
@@ -895,15 +1092,10 @@ public class ReworkMapFragment extends Fragment implements
                     }
                     mainHandler.removeCallbacks(afkRunnable);
                     renderRouteOnMap(currentRoute);
+                    fitRouteCamera();
                     renderRouteStopMarkersOnMap(routeStops);
                     renderUserLocationOnMap();
-                    String summary = MapGeoMath.formatDistanceIndonesian(currentRoute.getDistanceMeters())
-                            + " · " + MapGeoMath.formatDurationIndonesian(currentRoute.getEtaSeconds());
-                    if (routeStops.size() > 1) {
-                        summary += " · " + getString(
-                                R.string.rw_map_route_stop_count, routeStops.size());
-                    }
-                    routeSummaryTv.setText(summary);
+                    renderRouteSummary();
                     routeSummaryTv.setVisibility(View.VISIBLE);
                     startNavBtn.setVisibility(View.VISIBLE);
                     panelTitleTv.setText(getString(R.string.rw_map_route_panel_title));
@@ -913,16 +1105,26 @@ public class ReworkMapFragment extends Fragment implements
                             resolveTokens(),
                             resolveAppliedProfile());
                     accessibleList.setVisibility(View.VISIBLE);
+                    routeTools.setVisibility(View.VISIBLE);
+                    if (resumeNavigationAfterPlan) {
+                        resumeNavigationAfterPlan = false;
+                        beginNavigation();
+                    }
                     if (appendingStop) {
                         JulangFeedback.showShort(this, getString(
                                 R.string.rw_map_route_stop_added, destination.getDisplayName()));
                     }
                 } else {
-                    routeSummaryTv.setVisibility(View.GONE);
+                    resumeNavigationAfterPlan = false;
+                    if (navController.shouldSuppressDecorativeMascot()) {
+                        if (tts != null) tts.stop();
+                        if (stepTracker != null) stepTracker.stop();
+                        applyNavigationTick(navController.startPreview(currentRoute));
+                    }
                     startNavBtn.setVisibility(View.GONE);
                     stateView.setVisibility(View.VISIBLE);
                     stateView.renderState(res.getState(), res.getUserRecoveryMessage(),
-                            v -> replanCurrentRoute());
+                            v -> planRouteToStops(requestedStops, appendingStop));
                 }
             });
         });
@@ -949,67 +1151,127 @@ public class ReworkMapFragment extends Fragment implements
         if (currentRoute == null) {
             return;
         }
-        activeWalkSteps = 0;
-        if (selectedProfile == RouteRef.Profile.FOOT) {
-            if (stepTracker == null) {
-                stepTracker = new StepActivityTracker(requireContext());
-            }
-            stepTracker.start(steps -> {
-                activeWalkSteps = steps;
-                if (isAdded() && navSpeedTv != null && navController.shouldSuppressDecorativeMascot()) {
-                    navSpeedTv.setText(steps + " langkah");
-                }
-            });
-        } else if (stepTracker != null) {
-            stepTracker.stop();
+        if (sensorHub != null && sensorAdapter != null) {
+            sensorHub.refreshLocationState();
+            latestSensorDiag = sensorController.evaluate(sensorAdapter.toRawReading(sensorHub.getSnapshot()));
         }
+        if (latestSensorDiag == null || !latestSensorDiag.canStartNavigation()) {
+            JulangFeedback.showError(this, getString(R.string.rw_map_navigation_location_required));
+            if (!LocationTracker.hasFinePermission(requireContext())) {
+                if (AppPrefs.wasLocationAsked(requireContext())
+                        && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                    new MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.rw_map_precise_location_title)
+                            .setMessage(R.string.rw_map_navigation_location_required)
+                            .setPositiveButton(R.string.rw_map_open_app_settings,
+                                    (dialog, which) -> SystemDiagnosticsAdapter.openSystemAppSettings(requireContext()))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                } else {
+                    launchLocationPermissionPrompt();
+                }
+            }
+            else if (!LocationTracker.isGpsEnabled(requireContext())) showEnableDeviceLocationDialog();
+            return;
+        }
+        if (routeInFlight) return;
+        if (plannedOrigin == null || manualOrigin != null || MapGeoMath.distanceMeters(
+                latestSensorDiag.latitude, latestSensorDiag.longitude,
+                plannedOrigin.latitude, plannedOrigin.longitude) > 150) {
+            manualOrigin = null;
+            resumeNavigationAfterPlan = true;
+            replanCurrentRoute();
+            return;
+        }
+        if (stepTracker != null) stepTracker.stop();
+        activeWalkSteps = 0;
+        hasWalkStepSample = false;
+        startWalkingStepTracking();
         NavigationSessionController.NavigationTick tick =
                 navController.startNavigation(currentRoute, prefsStore.snapshot());
         applyNavigationTick(tick);
         listPanelOpen = false;
         previewSheet.setVisibility(View.GONE);
         updatePanelVisibility();
+        if (currentRoute.getProfile() == RouteRef.Profile.FOOT && stepTracker != null
+                && stepTracker.isHardwareAvailable() && !stepTracker.hasPermission()
+                && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            activityPermissionLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION);
+        }
+    }
+
+    private void startWalkingStepTracking() {
+        if (currentRoute != null && currentRoute.getProfile() == RouteRef.Profile.FOOT) {
+            if (stepTracker == null) {
+                stepTracker = new StepActivityTracker(requireContext());
+            }
+            final int previousSteps = activeWalkSteps;
+            stepTracker.start(steps -> {
+                activeWalkSteps = previousSteps + steps;
+                hasWalkStepSample = true;
+                if (isAdded() && navSpeedTv != null && navController.shouldSuppressDecorativeMascot()) {
+                    renderNavigationProgress();
+                }
+            });
+        } else if (stepTracker != null) {
+            stepTracker.stop();
+        }
     }
 
     private void applyNavigationTick(NavigationSessionController.NavigationTick tick) {
         if (tick == null) {
             return;
         }
+        PreferencesContract.PreferencesSnapshot snap = prefsStore.snapshot();
+        if (tick.hapticPulse && snap.hapticsEnabled && getView() != null) {
+            getView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        }
         if (tick.state == NavigationSessionController.State.ARRIVED) {
             JulangFeedback.showSuccess(this, tick.statusMessage);
             finishNavigationSession();
+            speakNavigationTick(tick);
             return;
         }
+        speakNavigationTick(tick);
         if (tick.state == NavigationSessionController.State.CANCELED
                 || tick.state == NavigationSessionController.State.IDLE) {
             finishNavigationSession();
             return;
         }
         boolean activeOrOffRoute = navController.shouldSuppressDecorativeMascot();
+        renderCompanionState();
         navHud.setVisibility(activeOrOffRoute ? View.VISIBLE : View.GONE);
         navInstructionTv.setText(tick.statusMessage);
         if (!Double.isNaN(tick.distanceToDestinationMeters)) {
-            navMetaTv.setText(String.format(new Locale("id", "ID"), "Sisa tujuan: %s",
+            navMetaTv.setText(String.format(new Locale("id", "ID"), "Jarak lurus ke tujuan: %s",
                     MapGeoMath.formatDistanceIndonesian(tick.distanceToDestinationMeters)));
         }
-        PreferencesContract.PreferencesSnapshot snap = prefsStore.snapshot();
         navSpeedTv.setVisibility(activeOrOffRoute ? View.VISIBLE : View.GONE);
-        navSpeedTv.setText(RoutePlannerService.formatSpeedLimitDisclosure(null));
+        renderNavigationProgress();
+    }
 
-        boolean audioOn = snap.routeAudioMode != PreferencesContract.RouteAudioMode.MUTE;
-        if (activeOrOffRoute && audioOn && ttsReady && tts != null
-                && tick.statusMessage != null && !tick.statusMessage.equals(lastSpokenStep)) {
-            lastSpokenStep = tick.statusMessage;
-            tts.speak(tick.statusMessage, TextToSpeech.QUEUE_FLUSH, null, "rw_nav_step");
+    private void speakNavigationTick(NavigationSessionController.NavigationTick tick) {
+        if (prefsStore.snapshot().routeAudioMode != PreferencesContract.RouteAudioMode.MUTE
+                && ttsReady && tts != null && tick.audioCueLevel != NavigationSessionController.AudioCueLevel.NONE
+                && tick.spokenPrompt != null) {
+            tts.speak(tick.spokenPrompt, TextToSpeech.QUEUE_FLUSH, null, "rw_nav_step");
         }
+    }
 
-        if (tick.hapticPulse && snap.hapticsEnabled && getView() != null) {
-            getView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+    private void renderNavigationProgress() {
+        if (currentRoute != null && currentRoute.getProfile() == RouteRef.Profile.FOOT) {
+            navSpeedTv.setText(hasWalkStepSample && stepTracker != null && stepTracker.hasPermission()
+                    ? getString(R.string.rw_map_walk_steps, activeWalkSteps)
+                    : getString(R.string.rw_map_walk_steps_unavailable));
+        } else {
+            navSpeedTv.setText(RoutePlannerService.formatSpeedLimitDisclosure(null));
         }
     }
 
     private void finishNavigationSession() {
-        lastSpokenStep = "";
+        if (stepTracker != null) stepTracker.stop();
+        activeWalkSteps = 0;
+        hasWalkStepSample = false;
         if (tts != null) {
             tts.stop();
         }
@@ -1017,8 +1279,17 @@ public class ReworkMapFragment extends Fragment implements
             navController.stopNavigation();
         }
         routeRequestGeneration++;
+        routeInFlight = false;
+        resumeNavigationAfterPlan = false;
+        showingDirections = false;
+        manualOrigin = null;
+        plannedOrigin = null;
+        routeAlternatives.clear();
+        routeTools.setVisibility(View.GONE);
         currentRoute = null;
         routeStops.clear();
+        requestedRouteStops.clear();
+        restoredRouteStops = null;
         removeRouteFromMap();
         selectedPlace = null;
         routeSummaryTv.setVisibility(View.GONE);
@@ -1139,18 +1410,124 @@ public class ReworkMapFragment extends Fragment implements
         }
     }
 
+    private void onLocationPermissionResult(@NonNull java.util.Map<String, Boolean> result) {
+        if (!isAdded() || getContext() == null) {
+            return;
+        }
+        boolean fine = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_FINE_LOCATION));
+        boolean coarse = Boolean.TRUE.equals(result.get(Manifest.permission.ACCESS_COARSE_LOCATION));
+        boolean granted = fine || coarse || LocationTracker.hasPermission(requireContext());
+        if (granted) {
+            if (sensorHub != null) {
+                sensorHub.setLocationPermission(true);
+                sensorHub.refreshLocationState();
+            }
+            if (sensorController != null && sensorAdapter != null && sensorHub != null) {
+                latestSensorDiag = sensorController.evaluate(
+                        sensorAdapter.toRawReading(sensorHub.getSnapshot()));
+            }
+            if (pendingCenterOnUser) {
+                if (latestSensorDiag != null
+                        && latestSensorDiag.latitude != null
+                        && latestSensorDiag.longitude != null) {
+                    pendingCenterOnUser = false;
+                    if (mapLibreMap != null) {
+                        mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                                new LatLng(latestSensorDiag.latitude, latestSensorDiag.longitude), 12.0));
+                    }
+                    renderUserLocationOnMap(true);
+                    if (!weatherLoadedWithUserFix && selectedPlace == null) {
+                        weatherLoadedWithUserFix = true;
+                        loadHeaderWeatherSummary();
+                    }
+                } else if (!LocationTracker.isGpsEnabled(requireContext())) {
+                    pendingCenterOnUser = false;
+                    showEnableDeviceLocationDialog();
+                } else {
+                    JulangFeedback.showShort(this, "Mencari lokasi perangkat…");
+                }
+            }
+        } else {
+            boolean wasPending = pendingCenterOnUser;
+            pendingCenterOnUser = false;
+            if (sensorHub != null) {
+                sensorHub.setLocationPermission(false);
+            }
+            if (wasPending) {
+                showLocationPermissionSettingsDialog();
+            }
+        }
+    }
+
+    private void showLocationPermissionSettingsDialog() {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Izin Lokasi Diperlukan")
+                .setMessage("Aktifkan izin lokasi di Setelan Aplikasi agar peta dapat menampilkan posisi Anda saat ini.")
+                .setPositiveButton("Buka Setelan", (d, w) -> SystemDiagnosticsAdapter.openSystemAppSettings(requireContext()))
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void showEnableDeviceLocationDialog() {
+        if (!isAdded()) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Lokasi Perangkat Nonaktif")
+                .setMessage("Nyalakan layanan lokasi di perangkat Anda agar posisi dapat terdeteksi.")
+                .setPositiveButton("Buka Setelan Lokasi", (d, w) -> SystemDiagnosticsAdapter.openLocationSettings(requireContext()))
+                .setNegativeButton("Batal", null)
+                .show();
+    }
+
+    private void launchLocationPermissionPrompt() {
+        if (!isAdded() || locationPermissionLauncher == null) {
+            return;
+        }
+        AppPrefs.setLocationAsked(requireContext(), true);
+        locationPromptRequestedThisSession = true;
+        locationPermissionLauncher.launch(new String[]{
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        });
+    }
+
     private void centerOnUserOrFallback() {
-        if (mapLibreMap == null) {
+        if (mapLibreMap == null || !isAdded()) {
+            return;
+        }
+        if (!LocationTracker.hasPermission(requireContext())) {
+            pendingCenterOnUser = true;
+            boolean askedBefore = AppPrefs.wasLocationAsked(requireContext());
+            boolean canShowRationale =
+                    shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+                            || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+            if (askedBefore && !canShowRationale && locationPromptRequestedThisSession) {
+                pendingCenterOnUser = false;
+                showLocationPermissionSettingsDialog();
+                return;
+            }
+            launchLocationPermissionPrompt();
+            return;
+        }
+        if (!LocationTracker.isGpsEnabled(requireContext())
+                && (latestSensorDiag == null || latestSensorDiag.latitude == null)) {
+            showEnableDeviceLocationDialog();
             return;
         }
         if (latestSensorDiag != null && latestSensorDiag.latitude != null && latestSensorDiag.longitude != null) {
+            pendingCenterOnUser = false;
             mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
                     new LatLng(latestSensorDiag.latitude, latestSensorDiag.longitude), 15.0));
             renderUserLocationOnMap(true);
+            if (sensorHub != null) {
+                sensorHub.refreshLocationState();
+            }
         } else {
-            JulangFeedback.showShort(this,
-                    latestSensorDiag != null ? latestSensorDiag.gpsLabelIndonesian : "Lokasi belum tersedia");
-            mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(JAVA_HERITAGE_CORRIDOR, 9.0));
+            pendingCenterOnUser = true;
+            if (sensorHub != null) {
+                sensorHub.refreshLocationState();
+            }
+            JulangFeedback.showShort(this, "Mencari lokasi perangkat…");
         }
     }
 
@@ -1159,7 +1536,8 @@ public class ReworkMapFragment extends Fragment implements
         String compass = latestSensorDiag != null ? latestSensorDiag.compassLabelIndonesian : "Kompas siap";
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.rw_map_attribution_title)
-                .setMessage(getString(R.string.rw_map_attribution_body, gps, compass))
+                .setMessage(getString(R.string.rw_map_attribution_body, gps, compass) + "\n\nOSRM · OpenStreetMap")
+                .setNeutralButton(R.string.rw_map_fix_map, (dialog, which) -> startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.openstreetmap.org/fixthemap"))))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
@@ -1201,6 +1579,12 @@ public class ReworkMapFragment extends Fragment implements
             displayedPlaces.add(hit.place);
         }
 
+        if (showingDirections && currentRoute != null) {
+            listAdapter.submitManeuvers(currentRoute.getManeuvers(), tokens, profile);
+            panelTitleTv.setText(R.string.rw_map_route_panel_title);
+            renderPlaceMarkersOnMap();
+            return;
+        }
         if (!hits.isEmpty()) {
             stateView.setVisibility(View.GONE);
             accessibleList.setVisibility(View.VISIBLE);
@@ -1222,7 +1606,7 @@ public class ReworkMapFragment extends Fragment implements
             }
         }
         String panelTitle = normalizedQuery.isEmpty()
-                ? getString(R.string.rw_map_route_panel_title)
+                ? getString(R.string.rw_map_places_title)
                 : getString(R.string.rw_map_search_results_title);
         panelTitleTv.setText(panelTitle);
         renderPlaceMarkersOnMap();
@@ -1261,7 +1645,7 @@ public class ReworkMapFragment extends Fragment implements
             AppResult<List<CanonicalPlaceSearchEngine.SearchHit>> res =
                     locationSearchService.search(query, userLat, userLng);
             mainHandler.post(() -> {
-                if (!isAdded() || generation != remoteSearchGeneration) {
+                if (!isAdded() || getView() == null || generation != remoteSearchGeneration) {
                     return;
                 }
                 remoteSearchInFlight = false;
@@ -1292,14 +1676,16 @@ public class ReworkMapFragment extends Fragment implements
         if (utilityRow != null) {
             utilityRow.setVisibility(sheetOpen ? View.GONE : View.VISIBLE);
         }
+        renderCompanionState();
     }
 
     private void showCompanionTip(@NonNull CharSequence text) {
         if (companionTip == null || mascotView == null || utilityRow.getVisibility() != View.VISIBLE) {
             return;
         }
-        companionTip.setText(text);
-        companionTip.setVisibility(View.VISIBLE);
+        if (!companionController.offerSnippet(new CompanionSnippetCatalog.ContextualSnippet(
+                text.toString(), text.toString(), null))) return;
+        renderCompanionState();
         mainHandler.removeCallbacks(hideTipRunnable);
         mainHandler.postDelayed(hideTipRunnable, 3500L);
     }
@@ -1312,9 +1698,49 @@ public class ReworkMapFragment extends Fragment implements
     }
 
     private void hideCompanionTip() {
+        companionController.dismissSnippetOnly();
         if (isAdded() && companionTip != null) {
             companionTip.setVisibility(View.GONE);
         }
+    }
+
+    private void renderCompanionState() {
+        if (companionOrb == null || companionTip == null || mascotView == null) return;
+        boolean navigation = navController.shouldSuppressDecorativeMascot();
+        companionController.setObstructionFlags(keyboardVisible, companionDialogOpen || !windowFocused, navigation);
+        JulangCompanionController.UiState state = companionController.snapshotUiState();
+        companionOrb.setVisibility(state.shortcutVisible ? View.VISIBLE : View.GONE);
+        mascotView.setActiveNavigation(navigation);
+        companionTip.setVisibility(state.snippetVisible ? View.VISIBLE : View.GONE);
+        if (state.snippetVisible) companionTip.setText(state.snippetText);
+    }
+
+    public void onShellObstructionChanged(boolean keyboardVisible, boolean windowFocused) {
+        this.keyboardVisible = keyboardVisible;
+        this.windowFocused = windowFocused;
+        renderCompanionState();
+    }
+
+    private void showCompanionOptions() {
+        int move = companionController.snapshotUiState().edgePlacement == JulangCompanionController.EdgePlacement.BOTTOM_RIGHT
+                ? R.string.rw_mascot_menu_move_left : R.string.rw_mascot_menu_move_right;
+        CharSequence[] options = {getString(R.string.rw_mascot_menu_open_ai), getString(move),
+                getString(R.string.rw_mascot_menu_mute), getString(R.string.rw_mascot_menu_dismiss),
+                getString(R.string.rw_mascot_menu_disable)};
+        companionDialogOpen = true;
+        renderCompanionState();
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.rw_mascot_menu_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0 && getActivity() instanceof MainActivity)
+                        ((MainActivity) getActivity()).open(DiscoveryHost.Action.AI, selectedPlace);
+                    else if (which == 1) companionController.toggleLeftHandPlacement();
+                    else if (which == 2) companionController.muteSnippets(true);
+                    else if (which == 3) companionController.dismissForCurrentSession();
+                    else if (which == 4) companionController.disableCompanionPermanently();
+                }).setOnDismissListener(dialog -> {
+                    companionDialogOpen = false;
+                    renderCompanionState();
+                }).show();
     }
 
     private void resetMapMascotState() {
@@ -1335,26 +1761,36 @@ public class ReworkMapFragment extends Fragment implements
         double lat = selectedPlace != null && selectedPlace.hasCoordinates()
                 ? selectedPlace.getLatitude()
                 : (latestSensorDiag != null && latestSensorDiag.latitude != null
-                ? latestSensorDiag.latitude : JAVA_HERITAGE_CORRIDOR.getLatitude());
+                ? latestSensorDiag.latitude : DEFAULT_WEATHER_LOCATION.getLatitude());
         double lng = selectedPlace != null && selectedPlace.hasCoordinates()
                 ? selectedPlace.getLongitude()
                 : (latestSensorDiag != null && latestSensorDiag.longitude != null
-                ? latestSensorDiag.longitude : JAVA_HERITAGE_CORRIDOR.getLongitude());
-        String label = selectedPlace != null ? selectedPlace.getDisplayName() : "Yogyakarta";
-
+                ? latestSensorDiag.longitude : DEFAULT_WEATHER_LOCATION.getLongitude());
+        final boolean usingUserFix = selectedPlace == null
+                && latestSensorDiag != null && latestSensorDiag.latitude != null;
+        final String baseLabel = selectedPlace != null ? selectedPlace.getDisplayName()
+                : usingUserFix ? getString(R.string.rw_weather_my_location) : "Yogyakarta";
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        final int generation = ++weatherRequestGeneration;
+        final View owner = getView();
         ensureExecutor().execute(() -> {
+            String resolved = usingUserFix ? LocationNameResolver.resolve(appContext, lat, lng) : null;
+            final String label = resolved != null ? resolved : baseLabel;
             AppResult<WeatherBundle> result = weatherCoordinator.fetchWeather(lat, lng, label, false);
             mainHandler.post(() -> {
-                if (!isAdded()) {
-                    return;
-                }
+                if (!isAdded() || getView() != owner || generation != weatherRequestGeneration) return;
                 if (result.hasData()) {
                     WeatherBundle b = result.getData();
                     WmoWeatherCatalog.Entry entry =
                             WmoWeatherCatalog.lookup(b.observation.getWeatherCode());
                     String temp = b.observation.getTemperatureCelsius() == null
                             ? "—" : String.format(Locale.US, "%.0f°C", b.observation.getTemperatureCelsius());
-                    weatherText.setText(getString(R.string.rw_map_weather_pill_fmt, entry.label, temp));
+                    weatherText.setMaxLines(2);
+                    weatherText.setMaxWidth(dp(125));
+                    weatherText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    weatherText.setText(label + "\n" + temp
+                            + (result.getState() == AppResult.State.STALE ? " · " + getString(R.string.rw_map_weather_cached) : ""));
+                    weatherPill.setContentDescription(label + ", " + entry.label + ", " + temp);
                     weatherIcon.setImageResource(
                             WeatherIconResolver.resolveDrawableRes(b.observation.getWeatherCode(), isSystemNight()));
                 } else {
@@ -1368,6 +1804,7 @@ public class ReworkMapFragment extends Fragment implements
     @Override
     public void onMapReady(@NonNull MapLibreMap mapLibreMap) {
         this.mapLibreMap = mapLibreMap;
+        mapLibreMap.addOnCameraIdleListener(this::renderPlaceMarkersOnMap);
         mapLibreMap.getUiSettings().setCompassEnabled(false);
         mapLibreMap.getUiSettings().setAttributionEnabled(false);
         mapLibreMap.getUiSettings().setLogoEnabled(false);
@@ -1401,6 +1838,14 @@ public class ReworkMapFragment extends Fragment implements
 
         applyMapStyle();
 
+        if (restoredRouteStops != null) {
+            List<PlaceRef> stops = restoredRouteStops;
+            restoredRouteStops = null;
+            pendingAutoRoute = false;
+            pendingPlaceId = null;
+            planRouteToStops(stops, false);
+            return;
+        }
         if (pendingFocus3dId != null) {
             PlaceRef target = findPlaceById(pendingFocus3dId);
             pendingFocus3dId = null;
@@ -1422,12 +1867,14 @@ public class ReworkMapFragment extends Fragment implements
                 return;
             }
         }
-        mapLibreMap.moveCamera(CameraUpdateFactory.newCameraPosition(
-                new CameraPosition.Builder()
-                        .target(JAVA_HERITAGE_CORRIDOR)
-                        .zoom(JAVA_CORRIDOR_ZOOM)
-                        .tilt(mode3dEnabled ? 28.0 : 0.0)
-                        .build()));
+        if (selectedPlace != null) {
+            selectPlaceAndShowPreview(selectedPlace, false);
+        } else if (placeCatalog.listAll().size() > 1) {
+            // Start at a usable regional zoom, then follow the first location fix.
+            mapLibreMap.moveCamera(CameraUpdateFactory.newLatLngZoom(DEFAULT_WEATHER_LOCATION, 8.0));
+            pendingCenterOnUser = true;
+        }
+
     }
 
     private PlaceRef findPlaceById(String id) {
@@ -1493,7 +1940,7 @@ public class ReworkMapFragment extends Fragment implements
         loadedStyleUrl = styleUrl;
         appliedMapBaseMode = mapBaseMode;
         mapLibreMap.setStyle(new Style.Builder().fromUri(styleUrl), style -> {
-            if (!isAdded() || gen != styleGeneration || !style.isFullyLoaded()) {
+            if (!isAdded() || getView() == null || gen != styleGeneration || !style.isFullyLoaded()) {
                 return;
             }
             currentStyle = style;
@@ -1582,45 +2029,71 @@ public class ReworkMapFragment extends Fragment implements
             return;
         }
         List<Feature> features = new ArrayList<>();
-        for (PlaceRef ref : displayedPlaces) {
-            if (!ref.hasCoordinates()) {
-                continue;
-            }
+        double zoom = mapLibreMap == null ? DEFAULT_MAP_ZOOM : mapLibreMap.getCameraPosition().zoom;
+        for (MapMarkerSelector.Marker marker : MapMarkerSelector.select(displayedPlaces, zoom,
+                selectedPlace == null ? null : selectedPlace.getPlaceId(), ref -> {
+                    CulturePlace p = cultureRepo.byId(ref.getPlaceId());
+                    return p == null ? 0 : p.prominence;
+                })) {
+            PlaceRef ref = marker.place;
             Feature f = Feature.fromGeometry(Point.fromLngLat(ref.getLongitude(), ref.getLatitude()));
             f.addStringProperty("place_id", ref.getPlaceId());
-            f.addStringProperty("name", ref.getDisplayName());
+            f.addStringProperty("name", ref.getDisplayName() + (marker.nearbyCount == 0 ? "" : " +" + marker.nearbyCount));
             f.addStringProperty("category", ref.getCategory());
+            f.addStringProperty("icon", "rw_place_" + MapPlacePresentation.icon(ref.getCategory()));
             features.add(f);
         }
         FeatureCollection fc = FeatureCollection.fromFeatures(features);
         GeoJsonSource src = currentStyle.getSourceAs(PLACES_SOURCE);
+            for (PlaceRef ref : displayedPlaces) {
+                int resource = MapPlacePresentation.icon(ref.getCategory());
+                String name = "rw_place_" + resource;
+                if (currentStyle.getImage(name) == null) {
+                    android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(40, 40, android.graphics.Bitmap.Config.ARGB_8888);
+                    android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+                    android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                    paint.setColor(android.graphics.Color.WHITE);
+                    canvas.drawCircle(20, 20, 19, paint);
+                    paint.setColor(MapPlacePresentation.color(ref.getCategory()));
+                    canvas.drawCircle(20, 20, 17, paint);
+                    android.graphics.drawable.Drawable icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(requireContext(), resource);
+                    if (icon != null) { icon = icon.mutate(); icon.setTint(android.graphics.Color.WHITE); icon.setBounds(9, 9, 31, 31); icon.draw(canvas); }
+                    currentStyle.addImage(name, bitmap);
+                }
+            }
         if (src == null) {
             currentStyle.addSource(new GeoJsonSource(PLACES_SOURCE, fc));
             JulangTokens tokens = resolveTokens();
-            CircleLayer circles = new CircleLayer(PLACES_CIRCLES, PLACES_SOURCE).withProperties(
-                    PropertyFactory.circleRadius(8.0f),
-                    PropertyFactory.circleColor(Expression.match(
-                            Expression.get("category"),
-                            Expression.literal("Candi"), Expression.literal("#0B7D4B"),
-                            Expression.literal("Keraton"), Expression.literal("#9A5B00"),
-                            Expression.literal("Situs"), Expression.literal("#C02A34"),
-                            Expression.literal("Desa Adat"), Expression.literal("#245EA6"),
-                            Expression.literal("#0B7D4B"))),
-                    PropertyFactory.circleStrokeColor("#FFFFFF"),
-                    PropertyFactory.circleStrokeWidth(2.2f));
+            SymbolLayer circles = new SymbolLayer(PLACES_CIRCLES, PLACES_SOURCE).withProperties(
+                    PropertyFactory.iconImage(Expression.get("icon")),
+                    PropertyFactory.iconSize(0.85f),
+                    PropertyFactory.iconAllowOverlap(false),
+                    PropertyFactory.iconIgnorePlacement(false));
             SymbolLayer labels = new SymbolLayer(PLACES_LABELS, PLACES_SOURCE).withProperties(
                     PropertyFactory.textField(Expression.get("name")),
                     PropertyFactory.textSize(11.5f),
-                    PropertyFactory.textOffset(new Float[]{0f, 1.45f}),
+                    PropertyFactory.textOffset(new Float[]{0f, 1.7f}),
                     PropertyFactory.textColor(tokens.ink),
                     PropertyFactory.textHaloColor(tokens.surface),
                     PropertyFactory.textHaloWidth(1.6f),
                     PropertyFactory.textOptional(true));
-            labels.setMinZoom(7.2f);
+            labels.setMinZoom(3.0f);
             currentStyle.addLayer(circles);
             currentStyle.addLayer(labels);
         } else {
             src.setGeoJson(fc);
+        }
+    }
+
+    private void fitRouteCamera() {
+        if (mapLibreMap == null || currentRoute == null) return;
+        LatLngBounds.Builder bounds = new LatLngBounds.Builder();
+        for (RouteRef.LatLngPoint point : currentRoute.getGeometry()) bounds.include(new LatLng(point.latitude, point.longitude));
+        try {
+            mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), dp(40), dp(140), dp(40), dp(280)));
+        } catch (IllegalArgumentException ignored) {
+            RouteRef.LatLngPoint first = currentRoute.getGeometry().get(0);
+            mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(first.latitude, first.longitude), 15));
         }
     }
 
@@ -1689,7 +2162,7 @@ public class ReworkMapFragment extends Fragment implements
             CircleLayer circles = new CircleLayer(ROUTE_STOPS_CIRCLES, ROUTE_STOPS_SOURCE)
                     .withProperties(
                             PropertyFactory.circleRadius(12.0f),
-                            PropertyFactory.circleColor(tokens.primary),
+                            PropertyFactory.circleColor(MapPlacePresentation.color("")),
                             PropertyFactory.circleStrokeColor("#FFFFFF"),
                             PropertyFactory.circleStrokeWidth(3.0f));
             currentStyle.addLayer(circles);
@@ -1965,8 +2438,8 @@ public class ReworkMapFragment extends Fragment implements
         }
         if (mascotView != null) {
             mascotView.applyPreferences(snap);
-            mascotView.setVisibility(snap.mascotFloatingEnabled ? View.VISIBLE : View.GONE);
-            companionOrb.setVisibility(snap.mascotFloatingEnabled ? View.VISIBLE : View.GONE);
+            companionController.onPreferencesChanged(snap);
+            renderCompanionState();
         }
         if (utilityRow != null && companionHost != null && toolZone != null) {
             boolean leftHand = gravity == Gravity.START;
@@ -2035,18 +2508,50 @@ public class ReworkMapFragment extends Fragment implements
 
     @Override
     public void onSensorChanged(SensorSnapshot snapshot) {
-        if (!isAdded() || sensorController == null || sensorAdapter == null) {
+        if (!isAdded() || getView() == null || sensorController == null || sensorAdapter == null) {
             return;
         }
         latestSensorDiag = sensorController.evaluate(sensorAdapter.toRawReading(snapshot));
         renderUserLocationOnMap();
+        if (navController.shouldSuppressDecorativeMascot() && !latestSensorDiag.canStartNavigation()) {
+            retainUnvisitedStops();
+            if (stepTracker != null) stepTracker.stop();
+            if (tts != null) tts.stop();
+            applyNavigationTick(navController.startPreview(currentRoute));
+            listPanelOpen = true;
+            routeSummaryTv.setText(R.string.rw_map_navigation_location_required);
+            renderRouteStopMarkersOnMap(routeStops);
+            updatePanelVisibility();
+            JulangFeedback.showError(this, getString(R.string.rw_map_navigation_location_required));
+            return;
+        }
+        if (latestSensorDiag.latitude != null && latestSensorDiag.longitude != null) {
+            if (pendingCenterOnUser && mapLibreMap != null) {
+                pendingCenterOnUser = false;
+                mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                        new LatLng(latestSensorDiag.latitude, latestSensorDiag.longitude), 15.0));
+                renderUserLocationOnMap(true);
+            }
+            if (!weatherLoadedWithUserFix && selectedPlace == null) {
+                weatherLoadedWithUserFix = true;
+                loadHeaderWeatherSummary();
+            }
+        }
         if (navController.shouldSuppressDecorativeMascot()
                 && latestSensorDiag.latitude != null
                 && latestSensorDiag.longitude != null) {
-            applyNavigationTick(navController.onPositionUpdate(
-                    latestSensorDiag.latitude,
-                    latestSensorDiag.longitude,
-                    prefsStore.snapshot()));
+            NavigationSessionController.NavigationTick tick = navController.onPositionUpdate(
+                    latestSensorDiag.latitude, latestSensorDiag.longitude, prefsStore.snapshot());
+            applyNavigationTick(tick);
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (tick.rerouteRecommended && !routeInFlight && now - lastRerouteAtMs > 15_000L) {
+                lastRerouteAtMs = now;
+                int completed = Math.min(navController.getCompletedStopCount(), Math.max(0, routeStops.size() - 1));
+                List<PlaceRef> remaining = new ArrayList<>(routeStops.subList(completed, routeStops.size()));
+                manualOrigin = null;
+                resumeNavigationAfterPlan = true;
+                planRouteToStops(remaining, false);
+            }
         }
     }
 
@@ -2063,11 +2568,19 @@ public class ReworkMapFragment extends Fragment implements
     @Override
     public void onStart() {
         super.onStart();
+        if (navController != null && navController.shouldSuppressDecorativeMascot()) {
+            startWalkingStepTracking();
+        }
         if (mapView != null) mapView.onStart();
         if (prefsStore != null) prefsStore.addObserver(this);
         if (sensorController != null && sensorHub != null) {
             sensorController.onStart();
             sensorHub.addListener(this);
+        }
+        if (!LocationTracker.hasPermission(requireContext())
+                && !AppPrefs.wasLocationAsked(requireContext())
+                && !locationPromptRequestedThisSession) {
+            launchLocationPermissionPrompt();
         }
         loadHeaderWeatherSummary();
         connectivityMonitor = new ConnectivityMonitor(requireContext());
@@ -2084,12 +2597,18 @@ public class ReworkMapFragment extends Fragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (selectedPlace != null && previewSheet != null && previewSheet.getVisibility() == View.VISIBLE) renderPreviewSheet(selectedPlace);
         if (mapView != null) mapView.onResume();
+        if (sensorHub != null) {
+            sensorHub.refreshLocationState();
+        }
         scheduleAfkReaction();
     }
 
     @Override
     public void onPause() {
+        if (voiceHelper != null) voiceHelper.pause();
+        if (tts != null) tts.stop();
         mainHandler.removeCallbacks(afkRunnable);
         mainHandler.removeCallbacks(hideTipRunnable);
         if (mapView != null) mapView.onPause();
@@ -2110,10 +2629,58 @@ public class ReworkMapFragment extends Fragment implements
         super.onStop();
     }
 
+    private Bundle savePlaceState(PlaceRef place) {
+        Bundle state = new Bundle();
+        state.putString("id", place.getPlaceId()); state.putString("name", place.getDisplayName());
+        state.putString("namespace", place.getSourceNamespace()); state.putString("provider", place.getSourceProviderId());
+        state.putString("category", place.getCategory()); state.putString("region", place.getRegion());
+        if (place.hasCoordinates()) { state.putDouble("lat", place.getLatitude()); state.putDouble("lng", place.getLongitude()); }
+        return state;
+    }
+
+    private PlaceRef restorePlaceState(Bundle state) {
+        if (state == null) return null;
+        PlaceRef canonical = placeCatalog.findById(state.getString("id"));
+        if (canonical != null) return canonical;
+        try {
+            return new PlaceRef(state.getString("id"), state.getString("namespace"), state.getString("provider"),
+                    state.containsKey("lat") ? state.getDouble("lat") : null,
+                    state.containsKey("lng") ? state.getDouble("lng") : null,
+                    state.getString("name"), state.getString("category"), state.getString("region"),
+                    com.example.julang.rework.core.contracts.DataProvenance.PROVIDER_CACHED, null, null, null);
+        } catch (RuntimeException ignored) { return null; }
+    }
+
+    private void restoreMapState(Bundle state) {
+        if (state == null) return;
+        try { selectedProfile = RouteRef.Profile.valueOf(state.getString("rw_profile", "CAR")); }
+        catch (IllegalArgumentException ignored) { selectedProfile = RouteRef.Profile.CAR; }
+        profileChips.check(selectedProfile == RouteRef.Profile.FOOT ? R.id.rw_map_chip_foot
+                : selectedProfile == RouteRef.Profile.MOTOR_CAR_APPROX ? R.id.rw_map_chip_motor : R.id.rw_map_chip_car);
+        manualOrigin = restorePlaceState(state.getBundle("rw_origin"));
+        selectedPlace = restorePlaceState(state.getBundle("rw_selected"));
+        ArrayList<Bundle> saved = state.getParcelableArrayList("rw_stops");
+        if (saved != null && saved.size() <= MAX_ROUTE_STOPS) {
+            restoredRouteStops = new ArrayList<>();
+            for (Bundle item : saved) {
+                PlaceRef stop = restorePlaceState(item);
+                if (stop != null && stop.hasCoordinates()) restoredRouteStops.add(stop);
+            }
+            if (restoredRouteStops.isEmpty()) restoredRouteStops = null;
+        }
+    }
+
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (mapView != null) mapView.onSaveInstanceState(outState);
+        outState.putString("rw_profile", selectedProfile.name());
+        if (manualOrigin != null) outState.putBundle("rw_origin", savePlaceState(manualOrigin));
+        if (selectedPlace != null) outState.putBundle("rw_selected", savePlaceState(selectedPlace));
+        ArrayList<Bundle> stops = new ArrayList<>();
+        List<PlaceRef> itinerary = routeInFlight ? requestedRouteStops : routeStops;
+        for (PlaceRef stop : itinerary) stops.add(savePlaceState(stop));
+        outState.putParcelableArrayList("rw_stops", stops);
     }
 
     @Override
@@ -2124,6 +2691,14 @@ public class ReworkMapFragment extends Fragment implements
 
     @Override
     public void onDestroyView() {
+        weatherRequestGeneration++;
+        if (navController.shouldSuppressDecorativeMascot()) navController.startPreview(currentRoute);
+        routeRequestGeneration++;
+        remoteSearchGeneration++;
+        styleGeneration++;
+        routeInFlight = false;
+        currentStyle = null;
+        mapLibreMap = null;
         mainHandler.removeCallbacks(afkRunnable);
         mainHandler.removeCallbacks(hideTipRunnable);
         if (weatherIconPulse != null) {

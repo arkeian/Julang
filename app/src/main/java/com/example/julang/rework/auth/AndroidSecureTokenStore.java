@@ -234,18 +234,26 @@ public final class AndroidSecureTokenStore implements SecureTokenStore {
 
     private String encrypt(String plaintext) {
         try {
-            SecretKey key = getOrCreateKey();
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            cipher.init(Cipher.ENCRYPT_MODE, key);
-            byte[] iv = cipher.getIV();
-            byte[] ciphertext = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
-            byte[] combined = new byte[iv.length + ciphertext.length];
-            System.arraycopy(iv, 0, combined, 0, iv.length);
-            System.arraycopy(ciphertext, 0, combined, iv.length, ciphertext.length);
-            return Base64.encodeToString(combined, Base64.NO_WRAP);
-        } catch (Exception ex) {
-            throw new IllegalStateException("Failed to encrypt token payload", ex);
+            return encryptWithKey(getOrCreateKey(false), plaintext);
+        } catch (Exception firstEx) {
+            try {
+                // Retry once after regenerating an invalidated/corrupted Android Keystore key.
+                return encryptWithKey(getOrCreateKey(true), plaintext);
+            } catch (Exception retryEx) {
+                throw new IllegalStateException("Failed to encrypt token payload", retryEx);
+            }
         }
+    }
+
+    private String encryptWithKey(SecretKey key, String plaintext) throws Exception {
+        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] iv = cipher.getIV();
+        byte[] ciphertext = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
+        byte[] combined = new byte[iv.length + ciphertext.length];
+        System.arraycopy(iv, 0, combined, 0, iv.length);
+        System.arraycopy(ciphertext, 0, combined, iv.length, ciphertext.length);
+        return Base64.encodeToString(combined, Base64.NO_WRAP);
     }
 
     private String decrypt(String encoded) throws Exception {
@@ -258,17 +266,19 @@ public final class AndroidSecureTokenStore implements SecureTokenStore {
         System.arraycopy(combined, 0, iv, 0, GCM_IV_BYTES);
         System.arraycopy(combined, GCM_IV_BYTES, ciphertext, 0, ciphertext.length);
 
-        SecretKey key = getOrCreateKey();
+        SecretKey key = getOrCreateKey(false);
         Cipher cipher = Cipher.getInstance(TRANSFORMATION);
         cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
         byte[] plain = cipher.doFinal(ciphertext);
         return new String(plain, StandardCharsets.UTF_8);
     }
 
-    private SecretKey getOrCreateKey() throws Exception {
+    private SecretKey getOrCreateKey(boolean forceRegenerate) throws Exception {
         KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
         ks.load(null);
-        if (ks.containsAlias(KEY_ALIAS)) {
+        if (forceRegenerate && ks.containsAlias(KEY_ALIAS)) {
+            ks.deleteEntry(KEY_ALIAS);
+        } else if (ks.containsAlias(KEY_ALIAS)) {
             KeyStore.Entry entry = ks.getEntry(KEY_ALIAS, null);
             if (entry instanceof KeyStore.SecretKeyEntry) {
                 return ((KeyStore.SecretKeyEntry) entry).getSecretKey();

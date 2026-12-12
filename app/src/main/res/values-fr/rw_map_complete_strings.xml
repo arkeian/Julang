@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Ajouter une étape</string>
+    <string name="rw_map_places_title">Lieux</string>
+    <string name="rw_map_no_ratings">Aucun avis</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d avis)</string>
+    <string name="rw_map_ratings_unavailable">Avis indisponibles</string>
+    <string name="rw_map_choose_origin">Choisir le départ · aperçu uniquement</string>
+    <string name="rw_map_route_from">Départ : %1$s</string>
+    <string name="rw_map_current_location">Position actuelle</string>
+    <string name="rw_map_edit_stops">Modifier les étapes</string>
+    <string name="rw_map_change_origin">Changer le départ</string>
+    <string name="rw_map_move_earlier">Déplacer avant</string>
+    <string name="rw_map_move_later">Déplacer après</string>
+    <string name="rw_map_remove_stop">Supprimer cette étape</string>
+    <string name="rw_map_alternatives">Itinéraires alternatifs</string>
+    <string name="rw_map_directions">Instructions</string>
+    <string name="rw_map_fix_map">Corriger la carte</string>
+    <string name="rw_map_weather_cached">en cache</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_navigation_location_required">Activa la ubicación precisa y espera una señal GPS fiable para iniciar o reanudar la navegación.</string>
+    <string name="rw_map_precise_location_title">Se requiere ubicación precisa</string>
+    <string name="rw_map_open_app_settings">Abrir ajustes de la aplicación</string>
+    <string name="rw_map_walk_steps">%1$d pasos</string>
+    <string name="rw_map_walk_steps_unavailable">Recuento de pasos no disponible</string>
+</resources>

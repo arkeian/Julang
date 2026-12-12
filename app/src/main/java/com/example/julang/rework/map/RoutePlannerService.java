@@ -24,6 +24,8 @@ public final class RoutePlannerService {
         String get(String url) throws IOException;
     }
 
+    private static long nextRequestNanos;
+
     private final Transport transport;
     private final LongSupplier clockMs;
 
@@ -81,19 +83,46 @@ public final class RoutePlannerService {
 
         boolean requestedExcludeToll = profile == RouteRef.Profile.MOTOR_CAR_APPROX;
         try {
-            String body = transport.get(primaryUrl);
+            String body = getRateLimited(primaryUrl);
             AppResult<OsrmRouteParser.RouteBundle> parsed = OsrmRouteParser.parse(
                     body, profile, requestedExcludeToll, false, clockMs.getAsLong());
-            if (parsed.getState() == AppResult.State.SUCCESS || !requestedExcludeToll) {
+            if (!requestedExcludeToll || !isInvalidOptions(body)) {
                 return parsed;
             }
-            // Retry without exclude=toll if server returned an error (e.g. InvalidOptions)
+            // Retry only when the provider rejects routing options.
             return retryWithoutExcludeToll(profile, waypoints);
         } catch (IOException firstError) {
-            if (requestedExcludeToll) {
+            if (requestedExcludeToll && "HTTP 400".equals(firstError.getMessage())) {
                 return retryWithoutExcludeToll(profile, waypoints);
             }
             return AppResult.offline(null, "Server rute tidak dapat dijangkau. Periksa koneksi internet.");
+        }
+    }
+
+    private String getRateLimited(String url) throws IOException {
+        synchronized (RoutePlannerService.class) {
+            long remaining;
+            while ((remaining = nextRequestNanos - System.nanoTime()) > 0) {
+                try {
+                    long millis = remaining / 1_000_000L;
+                    int nanos = (int) (remaining % 1_000_000L);
+                    Thread.sleep(millis, nanos);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IOException("Route request interrupted", e);
+                }
+            }
+            nextRequestNanos = System.nanoTime() + 1_000_000_000L;
+            return transport.get(url);
+        }
+    }
+
+    private static boolean isInvalidOptions(String body) {
+        try {
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
+            return root.has("code") && "InvalidOptions".equals(root.get("code").getAsString());
+        } catch (RuntimeException ignored) {
+            return false;
         }
     }
 
@@ -102,7 +131,7 @@ public final class RoutePlannerService {
             List<RouteRef.LatLngPoint> waypoints) {
         String fallbackUrl = buildRequestUrl(profile, waypoints, false);
         try {
-            String body = transport.get(fallbackUrl);
+            String body = getRateLimited(fallbackUrl);
             return OsrmRouteParser.parse(body, profile, false, true, clockMs.getAsLong());
         } catch (IOException retryErr) {
             return AppResult.offline(null,

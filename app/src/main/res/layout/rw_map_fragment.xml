@@ -127,6 +127,7 @@
             </HorizontalScrollView>
         </LinearLayout>
 
+
         <HorizontalScrollView
             android:id="@+id/rw_map_3d_switcher"
             android:layout_width="match_parent"
@@ -411,7 +412,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:maxLines="1" />
+                        android:maxLines="2" />
 
                     <TextView
                         android:id="@+id/rw_map_preview_meta"
@@ -420,7 +421,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:ellipsize="end"
-                        android:maxLines="1" />
+                        android:maxLines="3" />
 
                     <TextView
                         android:id="@+id/rw_map_preview_desc"
@@ -559,6 +560,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/rw_design_space_xs"
                 android:visibility="gone" />
+
+            <HorizontalScrollView
+                android:id="@+id/rw_map_route_tools"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:visibility="gone">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button android:id="@+id/rw_map_edit_stops" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/rw_map_edit_stops" />
+                    <Button android:id="@+id/rw_map_alternatives" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/rw_map_alternatives" />
+                    <Button android:id="@+id/rw_map_directions" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/rw_map_directions" />
+                    <Button android:id="@+id/rw_map_add_stop" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/rw_map_add_stop" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <com.example.julang.rework.design.JulangStateView
                 android:id="@+id/rw_map_state_view"

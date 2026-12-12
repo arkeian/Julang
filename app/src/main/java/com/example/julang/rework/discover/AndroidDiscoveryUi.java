@@ -13,13 +13,13 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
 
@@ -30,9 +30,7 @@ import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
 import com.example.julang.rework.settings.AccessibilityEffectApplier;
 
-/**
- * Shared W01-aligned visual primitives and Nusantara Canopy Craft helpers for Discover & Reviews.
- */
+/** Shared W01-aligned visual primitives and Nusantara Canopy Craft helpers for Discover & Reviews. */
 public final class AndroidDiscoveryUi {
     public final Context context;
     public final JulangTokens tokens;
@@ -43,13 +41,8 @@ public final class AndroidDiscoveryUi {
         tokens = JulangThemeResolver.resolve(c, prefs);
         float scale = 1.0f;
         try {
-            scale = Settings.Global.getFloat(
-                    c.getContentResolver(),
-                    Settings.Global.ANIMATOR_DURATION_SCALE,
-                    1.0f);
-        } catch (Throwable ignored) {
-            scale = 1.0f;
-        }
+            scale = Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f);
+        } catch (Throwable ignored) {}
         profile = AccessibilityEffectApplier.compute(prefs, scale);
     }
 
@@ -74,21 +67,14 @@ public final class AndroidDiscoveryUi {
         return v;
     }
 
-    /**
-     * Duolingo-inspired chunky bottom-lipped card background adapting cleanly to Light/Dark/HC tokens.
-     */
     public LayerDrawable tactileCardBg() {
         GradientDrawable lip = new GradientDrawable();
-        lip.setShape(GradientDrawable.RECTANGLE);
         lip.setColor(tokens.outline);
         lip.setCornerRadius(dp(20));
-
         GradientDrawable face = new GradientDrawable();
-        face.setShape(GradientDrawable.RECTANGLE);
         face.setColor(tokens.surface);
         face.setCornerRadius(dp(20));
         face.setStroke(dp(Math.max(1, tokens.outlineStrokeDp)), tokens.outline);
-
         LayerDrawable layered = new LayerDrawable(new Drawable[]{lip, face});
         layered.setLayerInset(1, 0, 0, 0, dp(3));
         return layered;
@@ -100,11 +86,8 @@ public final class AndroidDiscoveryUi {
             return;
         }
         try {
-            view.setStateListAnimator(
-                    AnimatorInflater.loadStateListAnimator(context, R.animator.rw_design_tactile_press));
-        } catch (Throwable ignored) {
-            // Safe fallback on tests without resource animator
-        }
+            view.setStateListAnimator(AnimatorInflater.loadStateListAnimator(context, R.animator.rw_design_tactile_press));
+        } catch (Throwable ignored) {}
     }
 
     public ImageView icon(@DrawableRes int resId, int tintColor, int sizeDp) {
@@ -118,6 +101,19 @@ public final class AndroidDiscoveryUi {
         iv.setLayoutParams(new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)));
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         return iv;
+    }
+
+    public ImageButton iconBtn(@DrawableRes int resId, int tintColor, String contentDesc, Runnable action) {
+        ImageButton btn = new ImageButton(context);
+        btn.setImageResource(resId);
+        btn.setColorFilter(tintColor);
+        btn.setBackgroundResource(android.R.color.transparent);
+        btn.setContentDescription(contentDesc);
+        int min = dp(Math.max(48, profile.minTouchTargetDp));
+        btn.setMinimumWidth(min);
+        btn.setMinimumHeight(min);
+        btn.setOnClickListener(v -> action.run());
+        return btn;
     }
 
     public TextView badge(String label, int bgColor, int textColor) {
@@ -140,7 +136,8 @@ public final class AndroidDiscoveryUi {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * profile.fontScaleMultiplier);
         t.setTextColor(heading ? tokens.ink : tokens.inkMuted);
         t.setLineSpacing(dp(3), 1f);
-        t.setTypeface(Typeface.create(heading ? "sans-serif-medium" : "sans-serif", (heading || profile.boldText) ? Typeface.BOLD : Typeface.NORMAL));
+        t.setTypeface(Typeface.create(heading ? "sans-serif-medium" : "sans-serif",
+                (heading || profile.boldText) ? Typeface.BOLD : Typeface.NORMAL));
         t.setPadding(0, dp(4), 0, dp(4));
         ViewCompat.setAccessibilityHeading(t, heading);
         return t;
@@ -201,9 +198,7 @@ public final class AndroidDiscoveryUi {
         e.setInputType(multiline
                 ? android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 : android.text.InputType.TYPE_CLASS_TEXT);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         return e;
     }
 

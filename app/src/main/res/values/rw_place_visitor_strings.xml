@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_place_address">Alamat / kawasan</string>
+    <string name="rw_place_coordinates">Koordinat referensi</string>
+    <string name="rw_place_visit">Rencanakan kunjungan</string>
+    <string name="rw_place_hours">Jam buka</string>
+    <string name="rw_place_admission">Tiket masuk</string>
+    <string name="rw_place_accessibility">Aksesibilitas</string>
+    <string name="rw_place_contact">Kontak / informasi resmi</string>
+    <string name="rw_place_sources_checked">Sumber ditinjau %1$s. Kondisi kunjungan dapat berubah.</string>
+</resources>

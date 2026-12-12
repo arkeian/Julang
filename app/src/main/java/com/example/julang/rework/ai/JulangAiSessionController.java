@@ -126,7 +126,10 @@ public final class JulangAiSessionController {
     }
 
     public synchronized void updatePreferences(PreferencesContract.PreferencesSnapshot nextPrefs) {
-        this.prefs = nextPrefs == null ? PreferencesContract.PreferencesSnapshot.defaults() : nextPrefs;
+        PreferencesContract.PreferencesSnapshot resolved = nextPrefs == null
+                ? PreferencesContract.PreferencesSnapshot.defaults() : nextPrefs;
+        if (prefs.remoteAiConsent && !resolved.remoteAiConsent) cancelLocked();
+        this.prefs = resolved;
         notifyStateChanged();
     }
 
@@ -155,7 +158,9 @@ public final class JulangAiSessionController {
      */
     public synchronized void switchAccount(AccountRef nextAccount) {
         AccountRef resolved = nextAccount == null ? AccountRef.guest() : nextAccount;
-        if (Objects.equals(this.account.getUserId(), resolved.getUserId())) {
+        if (Objects.equals(this.account.getUserId(), resolved.getUserId())
+                && Objects.equals(this.account.getSessionContextId(), resolved.getSessionContextId())
+                && this.account.getRole() == resolved.getRole()) {
             this.account = resolved;
             notifyStateChanged();
             return;
@@ -186,6 +191,11 @@ public final class JulangAiSessionController {
             Set<String> blockedAuthors,
             Set<String> deletedAuthors,
             boolean useRemoteIfAllowed) {
+        return submitQueryForSession(null, rawQuery, corpus, blockedAuthors, deletedAuthors, useRemoteIfAllowed);
+    }
+
+    public State submitQueryForSession(String expectedSessionId, String rawQuery, List<SourceRef> corpus,
+            Set<String> blockedAuthors, Set<String> deletedAuthors, boolean useRemoteIfAllowed) {
         final PromptInjectionGuard.SanitizeResult queryDetail =
                 PromptInjectionGuard.sanitizeUserQueryDetailed(rawQuery);
         final String displayQuery = rawQuery == null ? "" : rawQuery.replaceAll("[\\p{Cntrl}&&[^\\n\\t]]", " ").trim();
@@ -195,8 +205,10 @@ public final class JulangAiSessionController {
         final AccountRef requester;
         final PreferencesContract.PreferencesSnapshot prefSnap;
         final String placeCtx;
+        final AiInferenceProvider chosen;
 
         synchronized (this) {
+            if (expectedSessionId != null && !Objects.equals(expectedSessionId, sessionId)) return snapshotLocked();
             if (!aiEnabled) {
                 lastError = "Asisten AI sedang dimatikan. Aktifkan lagi di Info & Privasi untuk bertanya.";
                 emitMascot(MascotEvent.Type.REST, 15);
@@ -215,6 +227,7 @@ public final class JulangAiSessionController {
             lastError = null;
             requester = this.account;
             prefSnap = this.prefs;
+            chosen = useRemoteIfAllowed && canUseRemote(requester, prefSnap) ? remoteProvider : localFallbackProvider;
             placeCtx = bridge.getActivePlaceContext() == null ? null : bridge.getActivePlaceContext().getPlaceId();
             emitMascot(MascotEvent.Type.THINK, 35);
             notifyStateChanged();
@@ -231,13 +244,12 @@ public final class JulangAiSessionController {
                 nowMs
         );
 
-        AiInferenceProvider chosen = (useRemoteIfAllowed
-                && canUseRemote(requester, prefSnap))
-                ? remoteProvider
-                : localFallbackProvider;
-
-        AppResult<AiModels.AiAnswerResult> result = chosen.generateAnswer(
-                query, placeCtx, requester, prefSnap, retrieval, cancelFlag);
+        AppResult<AiModels.AiAnswerResult> result;
+        try {
+            result = chosen.generateAnswer(query, placeCtx, requester, prefSnap, retrieval, cancelFlag);
+        } catch (RuntimeException ex) {
+            result = AppResult.error("Asisten belum dapat menjawab. Coba lagi.", "ai_provider_failed", true);
+        }
 
         // Fallback gracefully to offline deterministic retrieval if remote fails cleanly ([AI013])
         if (result.getState() != AppResult.State.SUCCESS && chosen != localFallbackProvider && !cancelFlag.get()) {
@@ -279,7 +291,7 @@ public final class JulangAiSessionController {
      * Restores state across Android process death ONLY when account identity matches strictly ([AI024]).
      */
     public synchronized boolean restoreSnapshotJson(String json, AccountRef expectedAccount) {
-        if (json == null || json.trim().isEmpty()) {
+        if (json == null || json.length() > 1024 * 1024 || json.trim().isEmpty()) {
             return false;
         }
         try {
@@ -291,6 +303,13 @@ public final class JulangAiSessionController {
             if (!Objects.equals(expectedId, snap.accountUserId)) {
                 return false;
             }
+            if (snap.turns != null) {
+                for (AiModels.AiTurn turn : snap.turns) {
+                    if (turn == null || turn.answer == null) return false;
+                }
+            }
+            cancelLocked();
+            this.lastError = null;
             this.account = expectedAccount == null ? AccountRef.guest() : expectedAccount;
             this.turns.clear();
             if (snap.turns != null) {

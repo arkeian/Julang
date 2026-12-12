@@ -24,7 +24,7 @@ public final class AiModels {
     }
 
     public enum CapabilityTier {
-        RETRIEVAL_ONLY("retrieval_only", false, "Ringkasan Terverifikasi (Hemat Memori)"),
+        RETRIEVAL_ONLY("retrieval_only", false, "Pencarian Lokal (Hemat Memori)"),
         SMALL_INT4_CPU("small_int4_cpu", true, "Model Lokal Ringan (INT4 CPU)"),
         STANDARD_INT4_GPU("standard_int4_gpu", true, "Model Lokal Standar (INT4)");
 
@@ -41,6 +41,7 @@ public final class AiModels {
 
     public enum ClaimClassification {
         VERIFIED_METADATA("Panduan Julang"),
+        CATALOG_REFERENCE("Catatan Katalog"),
         COMMUNITY_OPINION("Pengalaman Komunitas"),
         OUTDATED_REPORT("Laporan Lama (>14 hari)"),
         MODEL_INFERENCE("Ringkasan AI");

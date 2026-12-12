@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_saved_missing">%1$s is no longer available</string>
+    <string name="rw_discover_saved_missing_body">This place is no longer in the current catalog.</string>
+    <string name="rw_discover_saved_remove_missing">Remove %1$s</string>
+    <string name="rw_discover_saved_error">The saved list could not be updated.</string>
+    <string name="rw_discover_saved_remove_named">Remove %1$s from saved places</string>
+    <string name="rw_discover_saved_add_named">Save %1$s</string>
+    <string name="rw_discover_saved_busy">Updating list…</string>
+    <string name="rw_discover_saved_version">Storage format is not supported.</string>
+    <string name="rw_discover_saved_corrupt">The saved list needs to be reset.</string>
+    <string name="rw_discover_saved_guest">Your saved list is stored locally on this device.</string>
+    <string name="rw_discover_saved_private">Your saved list is linked to your account.</string>
+    <string name="rw_discover_saved_retry">Try again</string>
+    <string name="rw_discover_saved_clear">Clear</string>
+    <string name="rw_discover_saved_added">Added to favorites.</string>
+    <string name="rw_discover_saved_removed">Removed from saved places.</string>
+    <string name="rw_discover_saved_open_recovery">Reset your saved list from the Discover tab.</string>
+    <string name="rw_discover_saved_clear_title">Clear saved places?</string>
+    <string name="rw_discover_saved_clear_body">All places saved on this device will be removed.</string>
+    <string name="rw_discover_saved_cleared">Saved list cleared.</string>
+    <string name="rw_discover_place_missing">Place not found</string>
+    <string name="rw_discover_place_missing_body">This link points to a place that is not yet available. Try searching in Discover.</string>
+    <string name="rw_discover_story_missing">A story for this place is not yet available.</string>
+</resources>

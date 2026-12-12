@@ -9,8 +9,9 @@ public class SensorSnapshot {
     public float azimuth;
     public int compassAccuracy;
     public boolean hasCompass;
-    public float pressureHpa;
-    public float baroAltitude;
+    public boolean compassReady;
+    public float pressureHpa = Float.NaN;
+    public float baroAltitude = Float.NaN;
     public boolean hasBarometer;
     public float[] accelerometer = new float[3];
     public float[] magnetometer = new float[3];
@@ -25,11 +26,12 @@ public class SensorSnapshot {
         s.azimuth = azimuth;
         s.compassAccuracy = compassAccuracy;
         s.hasCompass = hasCompass;
+        s.compassReady = compassReady;
         s.pressureHpa = pressureHpa;
         s.baroAltitude = baroAltitude;
         s.hasBarometer = hasBarometer;
-        s.accelerometer = new float[]{accelerometer[0], accelerometer[1], accelerometer[2]};
-        s.magnetometer = new float[]{magnetometer[0], magnetometer[1], magnetometer[2]};
+        s.accelerometer = accelerometer.clone();
+        s.magnetometer = magnetometer.clone();
         s.locationPermission = locationPermission;
         s.gpsEnabled = gpsEnabled;
         s.locationError = locationError;
@@ -37,53 +39,23 @@ public class SensorSnapshot {
         return s;
     }
 
-    public boolean hasGpsFix() {
-        return location != null;
-    }
+    public boolean hasGpsFix() { return location != null; }
 
     public float gpsAltitude() {
-        return location != null && location.hasAltitude()
+        return location != null && location.hasAltitude() && Double.isFinite(location.getAltitude())
                 ? (float) location.getAltitude() : Float.NaN;
     }
 
-    public float altitudeMeters() {
-        if (hasBarometer) {
-            return baroAltitude;
-        }
-        return gpsAltitude();
-    }
+    public float altitudeMeters() { return hasBarometerReading() ? baroAltitude : gpsAltitude(); }
 
-    public boolean altitudeAvailable() {
-        return hasBarometer || (location != null && location.hasAltitude());
+    public boolean altitudeAvailable() { return Float.isFinite(altitudeMeters()); }
+
+    public boolean hasBarometerReading() {
+        return hasBarometer && Float.isFinite(pressureHpa) && pressureHpa > 0 && Float.isFinite(baroAltitude);
     }
 
     public String altitudeSource() {
-        if (hasBarometer) {
-            return "Barometer";
-        }
-        if (location != null && location.hasAltitude()) {
-            return "GPS";
-        }
-        return "Menunggu data";
-    }
-
-    public String compassDirection() {
-        float a = ((azimuth % 360) + 360) % 360;
-        String[] dirs = {"U", "TL", "T", "TG", "S", "BD", "B", "BL"};
-        int idx = Math.round(a / 45f) % 8;
-        return dirs[idx];
-    }
-
-    public String compassAccuracyLabel() {
-        switch (compassAccuracy) {
-            case android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_HIGH:
-                return "Akurasi tinggi";
-            case android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM:
-                return "Akurasi sedang";
-            case android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_LOW:
-                return "Akurasi rendah · kalibrasi";
-            default:
-                return "Belum terkalibrasi";
-        }
+        if (hasBarometerReading()) return "Barometer";
+        return Float.isFinite(gpsAltitude()) ? "GPS" : "Menunggu data";
     }
 }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_place_first">Choose a place from Discover first if you want to share a photo.</string>
+    <string name="rw_discover_own_photo_first">Take or choose your own photo to share; the example image cannot be uploaded.</string>
+    <string name="rw_discover_upload_signin">Sign in to your Julang account before sharing a photo.</string>
+    <string name="rw_discover_upload_description">Describe this photo (max. 200 characters)</string>
+    <string name="rw_discover_upload_rights">I own this photo, it contains no other person’s private data, and I agree to share it under the CC BY 4.0 license in my account’s name.</string>
+    <string name="rw_discover_upload_title">Share a photo with this place?</string>
+    <string name="rw_discover_upload_body">Location metadata is removed before sending. A moderator will review the photo before it appears publicly, and you can delete it at any time.</string>
+    <string name="rw_discover_upload_send">Send photo</string>
+    <string name="rw_discover_upload_invalid">Add a photo description and check the rights statement.</string>
+    <string name="rw_discover_uploading">Sending photo…</string>
+    <string name="rw_discover_encoded_large">The photo is still too large after processing. Choose another photo.</string>
+    <string name="rw_discover_upload_received">Photo received and awaiting moderator review.</string>
+    <string name="rw_discover_upload_account_changed">The account changed before sending completed.</string>
+    <string name="rw_discover_region_unknown">Indonesia</string>
+    <string name="rw_discover_filter_selected">Active category: %1$s</string>
+    <string name="rw_discover_explore_place">Open details for %1$s</string>
+    <string name="rw_discover_unavailable_action">%1$s · coming soon</string>
+    <string name="rw_discover_labels_heading">On-device visual results</string>
+    <string name="rw_discover_labels_demo_tag">Example illustration of an archipelago temple</string>
+    <string name="rw_discover_labels_empty">No prominent visual features found. Try a brighter, clearer photo.</string>
+    <string name="rw_discover_labels_warning">Preliminary on-device guidance—compare it with local information signs.</string>
+    <string name="rw_discover_image_reselect">To protect your privacy, select the photo again to continue analysis.</string>
+    <string name="rw_discover_illustration_alt">Illustration of an Indonesian cultural valley with a temple, meru shrine, coconut trees, and stone path</string>
+</resources>

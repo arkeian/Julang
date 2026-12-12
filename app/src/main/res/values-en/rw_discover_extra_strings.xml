@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_recognize_context">Recognize a photo at this place</string>
+    <string name="rw_discover_navigation_missing">The recognition view cannot be opened from this page.</string>
+    <string name="rw_discover_info_source_btn">Source information</string>
+    <string name="rw_discover_info_source_title">About place information</string>
+    <string name="rw_discover_source_unknown">Data comes from the Julang base catalog. Opening hours, official contact details, and field verification dates are unavailable—confirm with the operator before visiting.</string>
+    <string name="rw_discover_camera_denied">Camera permission has not been granted. You can still choose a photo from the gallery or grant permission in Settings.</string>
+    <string name="rw_discover_picker_only">Choose a photo using the device image picker.</string>
+    <string name="rw_discover_privacy_info_title">Photo recognition privacy</string>
+    <string name="rw_discover_privacy_intro">All visual analysis takes place on your device without uploading your photo or location. Visual labels are preliminary estimates and do not confirm a place’s official identity.</string>
+    <string name="rw_discover_photo_choose">Take or choose a photo to start recognizing cultural objects.</string>
+    <string name="rw_discover_photo_alt">Photo preview for on-device recognition</string>
+    <string name="rw_discover_camera_consent_title">Allow camera access?</string>
+    <string name="rw_discover_camera_consent_body">Photos are analyzed only on your device and are not uploaded automatically. Avoid photographing faces, private documents, or sensitive information.</string>
+    <string name="rw_discover_demo">View example</string>
+    <string name="rw_discover_upload_action">Share a photo with this place</string>
+    <string name="rw_discover_account_reset">Account changed. Select the photo again to protect your privacy.</string>
+    <string name="rw_discover_camera_missing">Rear camera unavailable. Use the gallery or sample illustration.</string>
+    <string name="rw_discover_camera_active">Camera ready. Point at an object and tap Capture now.</string>
+    <string name="rw_discover_camera_canceled">Photo capture canceled.</string>
+    <string name="rw_discover_camera_error">Camera could not be opened. Try again or choose from the gallery.</string>
+    <string name="rw_discover_camera_first">Open the camera before taking a photo.</string>
+    <string name="rw_discover_capture_error">Could not save the image. Please try again.</string>
+    <string name="rw_discover_storage_error">Temporary storage is full or unavailable. Choose an image from the gallery.</string>
+    <string name="rw_discover_busy">Please wait for analysis to finish…</string>
+    <string name="rw_discover_preparing">Preparing photo…</string>
+    <string name="rw_discover_image_error">The image cannot be read or is too large (maximum 12 MB / 24 MP).</string>
+    <string name="rw_discover_analyzing">Recognizing shapes and visual features…</string>
+    <string name="rw_discover_model_error">On-device recognition is not ready. Try again later.</string>
+</resources>

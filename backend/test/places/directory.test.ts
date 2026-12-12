@@ -9,13 +9,25 @@ import { loadLegacyCatalog, PlacesService } from "../../src/places/service";
 import { encodePng, sanitizePng, crc32 } from "../../src/places/png";
 
 const catalog = () => loadLegacyCatalog("../app/src/main/assets/culture_places.json");
-test("canonical catalog preserves 16 IDs, explicit unknowns, no old ratings", () => {
+test("canonical catalog has 32 unique IDs, preserves the original 16, and excludes unsupported facts", () => {
   const rows = catalog();
-  assert.equal(rows.length, 16);
-  assert.equal(rows[0].placeId, "borobudur");
-  assert.equal(rows[0].verifiedAtEpochMs, null);
-  assert.equal(rows[0].ianaTimezone, null);
-  assert.equal((rows[0] as any).rating, undefined);
+  assert.equal(rows.length, 32);
+  assert.equal(new Set(rows.map(p => p.placeId)).size, 32);
+  assert.deepEqual(rows.slice(0, 16).map(p => p.placeId), [
+    "borobudur", "prambanan", "keraton_yogyakarta", "gunung_padang",
+    "kampung_naga", "tana_toraja", "danau_toba", "rumah_gadang",
+    "tirta_empul", "wae_rebo", "banda_neira", "muaro_jambi",
+    "istiqlal", "kota_lama_surabaya", "ampel", "trowulan"
+  ]);
+  for (const row of rows) {
+    assert.equal(row.sourceNamespace, "julang_catalog");
+    assert.equal(row.sourceProviderId, row.placeId);
+    assert.equal(row.provenance, "PROVIDER_CACHED");
+    assert.equal(row.verifiedAtEpochMs, null);
+    assert.equal(row.updatedAtEpochMs, null);
+    assert.equal(row.license, null);
+    assert.equal((row as any).rating, undefined);
+  }
 });
 
 test("durable reviews: unique per account/place, edit/delete/report and atomic aggregate", () => {

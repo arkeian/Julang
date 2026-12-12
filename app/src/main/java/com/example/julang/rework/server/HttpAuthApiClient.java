@@ -205,19 +205,21 @@ public final class HttpAuthApiClient implements JulangAuthApiClient {
         }
     }
 
+    private static final int MAX_RESPONSE_BYTES = 256 * 1024;
+
     private static String readAll(InputStream stream) throws IOException {
-        if (stream == null) {
-            return "";
-        }
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                sb.append(line);
+        if (stream == null) return "";
+        try (InputStream in = stream; java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                if (out.size() + n > MAX_RESPONSE_BYTES) {
+                    throw new IOException("Auth response exceeds size limit");
+                }
+                out.write(buf, 0, n);
             }
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-        return sb.toString();
     }
 
     private static AuthPayload mapAuthPayload(JsonElement dataElem) {

@@ -37,6 +37,31 @@ public class SettingsCatalogAndSearchTest {
     }
 
     @Test
+    public void companionCanBeReenabledFromLocalizedSettings() {
+        for (String language : new String[]{"id", "en", "ms", "es", "fr", "nl"}) {
+            List<SettingsCatalog.Item> items = SettingsCatalog.build(
+                    PreferencesContract.PreferencesSnapshot.defaults(),
+                    new SettingsAdapterRegistry(), "", null, language);
+            SettingsCatalog.Item floating = null;
+            SettingsCatalog.Item archive = null;
+            for (SettingsCatalog.Item item : items) {
+                if ("mascot_floating".equals(item.id)) floating = item;
+                if ("legacy_conversations".equals(item.id)) archive = item;
+            }
+            assertTrue("Missing companion control for " + language, floating != null);
+            assertEquals(SettingsCatalog.ControlKind.TOGGLE, floating.controlKind);
+            assertTrue(floating.supportedNow);
+            assertEquals(PreferencesContract.PreferencesSnapshot.defaults().mascotFloatingEnabled,
+                    floating.toggleValue);
+            assertFalse(floating.title.isEmpty());
+            assertTrue("Missing local archive action for " + language, archive != null);
+            assertEquals(SettingsCatalog.ControlKind.ACTION, archive.controlKind);
+            assertEquals(SettingsCatalog.Category.DATA_OFFLINE, archive.category);
+            assertTrue(archive.supportedNow);
+        }
+    }
+
+    @Test
     public void searchFilterMatchesIndonesianKeywordsAndConnectsAdaptersWhenRegistered() {
         SettingsAdapterRegistry reg = new SettingsAdapterRegistry();
         reg.register(SettingsAdapterRegistry.AdapterSlot.ACCOUNT_SESSION,

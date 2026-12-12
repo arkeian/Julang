@@ -78,8 +78,9 @@ public final class AccessibilityEffectApplier {
                 ? new SystemAccessibilitySnapshot(false, false, false, 1.0f, 1.0f)
                 : sys;
 
+        // SP already applies Android's system font scale.
         float fontScale = s.textScaleOverrideState == PreferencesContract.OverrideState.SYSTEM_DEFAULT
-                ? sysSnap.systemFontScale
+                ? 1.0f
                 : Math.max(1.0f, Math.min(2.0f, s.textScalePercent / 100f));
 
         // Even under COMPACT density, touch targets never shrink below 48dp ([AX007], [AX021]).

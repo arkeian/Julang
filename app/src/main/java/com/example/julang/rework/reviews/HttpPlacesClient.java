@@ -59,7 +59,7 @@ public final class HttpPlacesClient implements PlacesClient {
         String account = accountId();
         long generation = cache.switchAccount(account);
         String suffix = "/reviews?limit=20" + (cursor == null ? "" : "&cursor=" + encode(cursor));
-        AppResult<JsonObject> result = checked(json("GET", path(placeId) + suffix, null, null, false, null), PlacesPayloadValidator::reviews);
+        AppResult<JsonObject> result = checked(json("GET", path(placeId) + suffix, null, null, false, null), data -> PlacesPayloadValidator.reviews(data, placeId));
         if (cursor == null && result.getState() == AppResult.State.SUCCESS) cache.put(account, generation, placeId, result.getData(), System.currentTimeMillis());
         if (cursor == null && result.getState() == AppResult.State.OFFLINE) {
             JsonObject old = cache.get(account, placeId, System.currentTimeMillis());
@@ -70,22 +70,24 @@ public final class HttpPlacesClient implements PlacesClient {
 
     @Override
     public AppResult<JsonObject> mine(String placeId) {
-        return checked(json("GET", path(placeId) + "/reviews/mine", null, null, true, null), PlacesPayloadValidator::mine);
+        String account = accountId();
+        return checked(json("GET", path(placeId) + "/reviews/mine", null, null, true, null), data -> PlacesPayloadValidator.mine(data, placeId, account));
     }
 
     @Override
     public AppResult<JsonObject> save(String placeId, int rating, String comment, String key) {
+        String account = accountId();
         JsonObject b = new JsonObject();
         b.addProperty("rating", rating);
         b.addProperty("comment", comment);
-        AppResult<JsonObject> r = checked(json("PUT", path(placeId) + "/reviews/mine", b, key, true, null), (data)->PlacesPayloadValidator.review(data.getAsJsonObject("review")));
+        AppResult<JsonObject> r = checked(json("PUT", path(placeId) + "/reviews/mine", b, key, true, null), data -> PlacesPayloadValidator.savedReview(data, placeId, account));
         if (r.hasData()) cache.clear();
         return r;
     }
 
     @Override
     public AppResult<JsonObject> delete(String placeId, String reviewId, String key) {
-        AppResult<JsonObject> r = json("DELETE", path(placeId) + "/reviews/" + id(reviewId), null, key, true, null);
+        AppResult<JsonObject> r = checked(json("DELETE", path(placeId) + "/reviews/" + id(reviewId), null, key, true, null), PlacesPayloadValidator::deleted);
         if (r.hasData()) cache.clear();
         return r;
     }

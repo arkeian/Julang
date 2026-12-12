@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_mascot_companion_cd">Raccourci Julang AI. Touchez deux fois pour ouvrir l’assistant culturel ; maintenez appuyé pour les options de disposition et de silence.</string>
+    <string name="rw_mascot_snippet_close_cd">Fermer le message court de Julang</string>
+</resources>

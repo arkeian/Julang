@@ -1,30 +1,32 @@
 package com.example.julang.rework.community;
 
-import android.content.ContentResolver;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.LruCache;
+import android.view.View;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.julang.rework.discover.LocalImageDecoder;
+
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 
 /**
- * Compresses selected gallery/camera/GIF frames cleanly to metadata-free JPEG <= 1280px
- * and caches fetched community images safely in memory.
+ * Compresses selected gallery/camera/sticker frames cleanly to metadata-free JPEG <= 1280px / <= 2MB
+ * and decodes fetched community images within bounded dimensions without cross-account caching.
  */
 public final class CommunityMediaHelper {
-
     private static final int MAX_DIM = 1280;
-    private static final LruCache<String, Bitmap> MEMORY_CACHE = new LruCache<>(64);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private CommunityMediaHelper() {}
@@ -32,44 +34,10 @@ public final class CommunityMediaHelper {
     @Nullable
     public static byte[] compressToSanitizedJpeg(@NonNull Context ctx, @NonNull Uri uri) {
         try {
-            ContentResolver resolver = ctx.getContentResolver();
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            try (InputStream is = resolver.openInputStream(uri)) {
-                if (is == null) return null;
-                BitmapFactory.decodeStream(is, null, bounds);
-            }
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                return null;
-            }
-            int sample = 1;
-            while ((bounds.outWidth / sample) > MAX_DIM * 2 || (bounds.outHeight / sample) > MAX_DIM * 2) {
-                sample *= 2;
-            }
-            BitmapFactory.Options decodeOpts = new BitmapFactory.Options();
-            decodeOpts.inSampleSize = sample;
-            Bitmap decoded;
-            try (InputStream is = resolver.openInputStream(uri)) {
-                if (is == null) return null;
-                decoded = BitmapFactory.decodeStream(is, null, decodeOpts);
-            }
-            if (decoded == null) return null;
-            int w = decoded.getWidth();
-            int h = decoded.getHeight();
-            if (w > MAX_DIM || h > MAX_DIM) {
-                float scale = Math.min((float) MAX_DIM / w, (float) MAX_DIM / h);
-                Bitmap scaled = Bitmap.createScaledBitmap(
-                        decoded,
-                        Math.max(1, Math.round(w * scale)),
-                        Math.max(1, Math.round(h * scale)),
-                        true);
-                if (scaled != decoded) decoded.recycle();
-                decoded = scaled;
-            }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            decoded.compress(Bitmap.CompressFormat.JPEG, 84, out);
-            decoded.recycle();
-            return out.toByteArray();
+            InputStream is = ctx.getContentResolver().openInputStream(uri);
+            if (is == null) return null;
+            Bitmap decoded = LocalImageDecoder.decode(is);
+            return compressBitmapToJpeg(decoded);
         } catch (Exception ignored) {
             return null;
         }
@@ -77,55 +45,65 @@ public final class CommunityMediaHelper {
 
     @Nullable
     public static byte[] compressBitmapToJpeg(@NonNull Bitmap bmp) {
+        Bitmap current = bmp;
         try {
-            int w = bmp.getWidth();
-            int h = bmp.getHeight();
-            Bitmap scaled = bmp;
+            int w = current.getWidth();
+            int h = current.getHeight();
             if (w > MAX_DIM || h > MAX_DIM) {
                 float scale = Math.min((float) MAX_DIM / w, (float) MAX_DIM / h);
-                scaled = Bitmap.createScaledBitmap(
-                        bmp,
-                        Math.max(1, Math.round(w * scale)),
-                        Math.max(1, Math.round(h * scale)),
-                        true);
+                Bitmap scaled = Bitmap.createScaledBitmap(
+                        current, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+                if (scaled != current) current.recycle();
+                current = scaled;
             }
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            scaled.compress(Bitmap.CompressFormat.JPEG, 84, out);
-            if (scaled != bmp) scaled.recycle();
-            bmp.recycle();
-            return out.toByteArray();
+            for (int quality : new int[]{84, 72, 60}) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                if (current.compress(Bitmap.CompressFormat.JPEG, quality, out)
+                        && out.size() <= CommunityRepository.MAX_UPLOAD_BYTES) {
+                    return out.toByteArray();
+                }
+            }
+            return null;
         } catch (Exception ignored) {
             return null;
+        } finally {
+            if (!current.isRecycled()) current.recycle();
+            if (bmp != current && !bmp.isRecycled()) bmp.recycle();
         }
     }
 
     public static void bindImageWithFetcher(
             @NonNull ImageView target,
             @Nullable String url,
-            @NonNull java.util.function.Function<String, byte[]> fetcher,
-            @NonNull ExecutorService worker) {
+            @NonNull Function<String, byte[]> fetcher,
+            @NonNull ExecutorService worker,
+            @NonNull BooleanSupplier stillCurrent) {
         if (url == null || url.trim().isEmpty()) {
-            target.setVisibility(android.view.View.GONE);
+            target.setImageDrawable(null);
+            target.setVisibility(View.GONE);
             target.setTag(null);
             return;
         }
-        target.setTag(url);
-        Bitmap cached = MEMORY_CACHE.get(url);
-        if (cached != null && !cached.isRecycled()) {
-            target.setImageBitmap(cached);
-            target.setVisibility(android.view.View.VISIBLE);
-            return;
-        }
+        Object requestTag = new Object();
+        target.setTag(requestTag);
+        target.setImageDrawable(null);
+        target.setVisibility(View.GONE);
         worker.execute(() -> {
+            if (!stillCurrent.getAsBoolean()) return;
             byte[] raw = fetcher.apply(url);
             if (raw == null || raw.length == 0) return;
-            Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
-            if (bmp == null) return;
-            MEMORY_CACHE.put(url, bmp);
+            Bitmap bmp;
+            try {
+                bmp = LocalImageDecoder.decode(new ByteArrayInputStream(raw));
+            } catch (java.io.IOException invalidImage) {
+                return;
+            }
             MAIN.post(() -> {
-                if (url.equals(target.getTag())) {
+                if (requestTag == target.getTag() && stillCurrent.getAsBoolean()) {
                     target.setImageBitmap(bmp);
-                    target.setVisibility(android.view.View.VISIBLE);
+                    target.setVisibility(View.VISIBLE);
+                } else {
+                    bmp.recycle();
                 }
             });
         });
@@ -136,6 +114,12 @@ public final class CommunityMediaHelper {
             @Nullable String url,
             @NonNull CommunityRepository repo,
             @NonNull ExecutorService worker) {
-        bindImageWithFetcher(target, url, repo::loadImageBytes, worker);
+        CommunityRepository.Identity expected = repo.current();
+        bindImageWithFetcher(target, url, repo::loadImageBytes, worker, () -> {
+            CommunityRepository.Identity current = repo.current();
+            return expected == null ? current == null
+                    : current != null && expected.account.equals(current.account)
+                    && Objects.equals(expected.session, current.session);
+        });
     }
 }

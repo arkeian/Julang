@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_legacy_archive_title">Older Discussion Archive</string>
+    <string name="rw_legacy_archive_notice">Older conversations are stored only on this device and are not published. Sender names are old labels, not verified accounts.</string>
+    <string name="rw_legacy_archive_retry">Try again</string>
+    <string name="rw_legacy_archive_loading">Opening archive…</string>
+    <string name="rw_legacy_archive_room">Older room: %1$s</string>
+    <string name="rw_legacy_archive_previous">Previous</string>
+    <string name="rw_legacy_archive_next">Next</string>
+    <string name="rw_legacy_archive_error">The archive could not be read. The original data is retained. Try again.</string>
+    <string name="rw_legacy_archive_empty">There are no older conversations here.</string>
+    <string name="rw_legacy_archive_sender">Original name: %1$s</string>
+    <string name="rw_legacy_archive_count">%1$d messages</string>
+</resources>

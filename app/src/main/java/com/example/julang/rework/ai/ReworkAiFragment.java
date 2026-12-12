@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.julang.BuildConfig;
+import com.example.julang.rework.auth.AuthSessionManager;
 import com.example.julang.JulangApplication;
 import com.example.julang.R;
 import com.example.julang.data.AppPrefs;
@@ -70,6 +71,9 @@ public class ReworkAiFragment extends Fragment
         CanonicalPlaceRepository placeRepository();
         CompanionAiSessionBridge companionBridge();
         List<SourceRef> additionalAuthorizedSources();
+        default List<SourceRef> additionalAuthorizedSources(String query) {
+            return additionalAuthorizedSources();
+        }
         void openDeepLink(ReworkDeepLink deepLink);
         void openPhotoRecognition();
         void openCommunityDraft(AiModels.ForumDraftSuggestion draft);
@@ -99,6 +103,16 @@ public class ReworkAiFragment extends Fragment
     private AlertDialog activeDialog;
 
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private AuthSessionManager observedSessionManager;
+    private final PreferencesContract.PreferenceObserver preferenceObserver = snapshot -> {
+        if (controller != null) controller.updatePreferences(snapshot);
+    };
+    private final AuthSessionManager.SessionObserver sessionObserver = session -> {
+        if (controller != null) {
+            controller.switchAccount(session.getAccountRef());
+            controller.updatePreferences(prefsStore.snapshot());
+        }
+    };
     private TypewriterHintController hintController;
     private JulangVoiceSearchHelper voiceHelper;
     private String pendingQueryText = null;
@@ -181,6 +195,7 @@ public class ReworkAiFragment extends Fragment
             if (geminiKey == null || geminiKey.trim().isEmpty()) {
                 geminiKey = BuildConfig.GEMINI_API_KEY == null ? "" : BuildConfig.GEMINI_API_KEY.trim();
             }
+            observedSessionManager = app.getSessionManager();
             controller.setRemoteProvider(new RemoteBackendAiProvider(
                     app.getEndpointConfig(),
                     app.getSessionManager(),
@@ -290,6 +305,8 @@ public class ReworkAiFragment extends Fragment
         sendBtn.setColorFilter(tokens.onPrimary);
         sendBtn.setOnClickListener(v -> submitCurrentInput());
 
+        prefsStore.addObserver(preferenceObserver);
+        if (observedSessionManager != null) observedSessionManager.addObserver(sessionObserver);
         controller.addObserver(this);
         onMascotEvent(new MascotEvent(
                 MascotEvent.Type.WELCOME, 15, MascotEvent.InterruptPolicy.DROP_IF_BUSY, profile.reducedMotionEffective, null));
@@ -339,6 +356,11 @@ public class ReworkAiFragment extends Fragment
             uiHandler.removeCallbacks(deliverReplyTask);
             deliverReplyTask = null;
         }
+        if (prefsStore != null) prefsStore.removeObserver(preferenceObserver);
+        if (observedSessionManager != null) {
+            observedSessionManager.removeObserver(sessionObserver);
+            observedSessionManager = null;
+        }
         if (controller != null) {
             controller.cancelInFlight();
             controller.removeObserver(this);
@@ -361,7 +383,7 @@ public class ReworkAiFragment extends Fragment
     public void onStateChanged(JulangAiSessionController.State snapshot) {
         if (getView() == null) return;
         getView().post(() -> {
-            if (getView() == null) return;
+            if (getView() == null || !snapshot.sessionId.equals(controller.getState().sessionId)) return;
             adapter.updateTheme(tokens, profile.reducedMotionEffective, profile.fontScaleMultiplier);
 
             if (!snapshot.busy && pendingQueryText != null && !profile.reducedMotionEffective) {
@@ -431,7 +453,15 @@ public class ReworkAiFragment extends Fragment
 
     @Override
     public void onOpenSource(AiModels.AiSourceCard source) {
-        String safe = PromptInjectionGuard.safeDeepLinkOrNull(source.canonicalLink);
+        String rawLink = source.canonicalLink;
+        if (rawLink != null && rawLink.startsWith("julang://community/thread/")) {
+            String rest = rawLink.substring("julang://community/thread/".length());
+            int slash = rest.indexOf('/');
+            if (slash > 0) {
+                rawLink = "julang://community/thread/" + rest.substring(0, slash);
+            }
+        }
+        String safe = PromptInjectionGuard.safeDeepLinkOrNull(rawLink);
         if (safe == null) return;
         AiHost host = getActivity() instanceof AiHost ? (AiHost) getActivity() : null;
         if (host != null) {
@@ -450,6 +480,10 @@ public class ReworkAiFragment extends Fragment
     private void submitCurrentInput() {
         String q = queryInput == null ? "" : queryInput.getText().toString().trim();
         if (q.isEmpty() || executor == null || controller == null) return;
+        if (!controller.getState().aiEnabled) {
+            controller.submitQuery(q, Collections.emptyList(), Collections.emptySet(), Collections.emptySet(), false);
+            return;
+        }
         queryInput.setText("");
         pendingQueryText = q;
         pendingStartedUptimeMs = SystemClock.uptimeMillis();
@@ -469,11 +503,15 @@ public class ReworkAiFragment extends Fragment
         boolean remoteAllowed = prefsStore != null && prefsStore.snapshot().remoteAiConsent;
         final AiHost bgHost = getActivity() instanceof AiHost ? (AiHost) getActivity() : null;
         final List<SourceRef> baseCorpus = cachedCorpus;
+        final JulangAiSessionController queryController = controller;
+        final String querySessionId = queryController.getState().sessionId;
         executor.execute(() -> {
+            JulangAiSessionController.State queuedState = queryController.getState();
+            if (!queuedState.aiEnabled || !querySessionId.equals(queuedState.sessionId)) return;
             List<SourceRef> fullCorpus = new java.util.ArrayList<>(baseCorpus);
             if (bgHost != null) {
                 try {
-                    List<SourceRef> extra = bgHost.additionalAuthorizedSources();
+                    List<SourceRef> extra = bgHost.additionalAuthorizedSources(q);
                     if (extra != null && !extra.isEmpty()) {
                         fullCorpus.addAll(extra);
                     }
@@ -481,8 +519,8 @@ public class ReworkAiFragment extends Fragment
                     // Best-effort community enrichment
                 }
             }
-            controller.submitQuery(
-                    q, fullCorpus, Collections.emptySet(), Collections.emptySet(), remoteAllowed);
+            queryController.submitQueryForSession(
+                    querySessionId, q, fullCorpus, Collections.emptySet(), Collections.emptySet(), remoteAllowed);
         });
     }
 

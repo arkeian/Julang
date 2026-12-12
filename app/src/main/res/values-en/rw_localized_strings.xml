@@ -434,6 +434,7 @@
         <item quantity="other">%d sources</item>
     </plurals>
     <plurals name="rw_community_score">
+        <item quantity="one">▲ %1$d helpful</item>
         <item quantity="other">▲ %1$d helpful</item>
     </plurals>
     <plurals name="rw_discover_result_count">
@@ -441,6 +442,7 @@
         <item quantity="other">%d notable places</item>
     </plurals>
     <plurals name="rw_landmarks_viewpoint_counter">
+        <item quantity="one">Angle %1$d of %2$d · %3$s</item>
         <item quantity="other">Angle %1$d of %2$d · %3$s</item>
     </plurals>
     <plurals name="rw_reviews_aggregate">
@@ -448,9 +450,11 @@
         <item quantity="other">★ %1$s of 5 · %2$d reviews</item>
     </plurals>
     <plurals name="rw_reviews_star_pick">
+        <item quantity="one">Give %1$d of 5 stars</item>
         <item quantity="other">Give %1$d of 5 stars</item>
     </plurals>
     <plurals name="rw_reviews_star_selected">
+        <item quantity="one">Selected %1$d of 5 stars</item>
         <item quantity="other">Selected %1$d of 5 stars</item>
     </plurals>
 </resources>

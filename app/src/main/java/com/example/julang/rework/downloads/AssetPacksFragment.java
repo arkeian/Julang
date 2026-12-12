@@ -215,8 +215,23 @@ public final class AssetPacksFragment extends Fragment implements AssetPackAdapt
                 conn.disconnect();
                 throw new IOException("HTTP " + code);
             }
+            if (offsetBytes > 0 && code == HttpURLConnection.HTTP_PARTIAL) {
+                String range = conn.getHeaderField("Content-Range");
+                if (range == null || !range.startsWith("bytes " + offsetBytes + "-")) {
+                    conn.disconnect();
+                    throw new IOException("Unexpected Content-Range");
+                }
+            }
             byte[] buf = new byte[8192];
             try (InputStream is = conn.getInputStream()) {
+                if (offsetBytes > 0 && code == HttpURLConnection.HTTP_OK) {
+                    long remaining = offsetBytes;
+                    while (remaining > 0) {
+                        int n = is.read(buf, 0, (int) Math.min(buf.length, remaining));
+                        if (n < 0) throw new IOException("Short full response");
+                        remaining -= n;
+                    }
+                }
                 int n;
                 while (!canceled.isCanceledOrPaused() && (n = is.read(buf)) != -1) {
                     consumer.onChunk(buf, n);

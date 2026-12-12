@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_results_title">Search results</string>
+    <string name="rw_map_search_loading">Searching the map…</string>
+    <string name="rw_map_search_empty">Location not found. Try another search.</string>
+    <string name="rw_map_search_submit_hint">Press search to find a location on the map.</string>
+    <string name="rw_map_search_offline">Online location search is unavailable. Showing local results.</string>
+    <string name="rw_map_search_result_desc">Location search result from OpenStreetMap.</string>
+    <string name="rw_map_route_stop_count">%1$d destinations</string>
+    <string name="rw_map_route_stop_added">Destination added: %1$s</string>
+    <string name="rw_map_route_stop_limit">Maximum %1$d destinations per route.</string>
+    <string name="rw_map_style_cd">Choose map style</string>
+    <string name="rw_map_style_title">Map style</string>
+    <string name="rw_map_style_standard">Standard map</string>
+    <string name="rw_map_style_terrain">Terrain</string>
+    <string name="rw_map_style_satellite">Hybrid satellite</string>
+    <string name="rw_map_attribution_terrain">© OSM · EOX Terrain</string>
+    <string name="rw_map_attribution_satellite">© Esri · Maxar · OSM</string>
+    <string name="rw_map_theme_toggle_dark">Theme: Dark</string>
+    <string name="rw_map_theme_toggle_light">Theme: Light</string>
+    <string name="rw_map_theme_switched_dark">Dark theme enabled</string>
+    <string name="rw_map_theme_switched_light">Light theme enabled</string>
+</resources>

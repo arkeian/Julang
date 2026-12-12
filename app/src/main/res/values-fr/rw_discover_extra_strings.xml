@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_recognize_context">Reconnaître une photo sur ce lieu</string>
+    <string name="rw_discover_navigation_missing">La vue de reconnaissance ne peut pas être ouverte depuis cette page.</string>
+    <string name="rw_discover_info_source_btn">Informations sur la source</string>
+    <string name="rw_discover_info_source_title">À propos des informations sur le lieu</string>
+    <string name="rw_discover_source_unknown">Les données proviennent du catalogue de base de Julang. Les horaires, les coordonnées officielles et les dates de vérification sur place ne sont pas disponibles ; confirmez-les auprès du responsable avant votre visite.</string>
+    <string name="rw_discover_camera_denied">L’autorisation de la caméra n’a pas été accordée. Vous pouvez choisir une photo dans la galerie ou accorder l’autorisation dans les paramètres.</string>
+    <string name="rw_discover_picker_only">Choisissez une photo avec le sélecteur d’images de l’appareil.</string>
+    <string name="rw_discover_privacy_info_title">Confidentialité de la reconnaissance photo</string>
+    <string name="rw_discover_privacy_intro">Toute analyse visuelle est effectuée sur votre appareil, sans envoyer votre photo ni votre position. Les étiquettes visuelles sont des estimations initiales et ne confirment pas l’identité officielle du lieu.</string>
+    <string name="rw_discover_photo_choose">Prenez ou choisissez une photo pour commencer à reconnaître des objets culturels.</string>
+    <string name="rw_discover_photo_alt">Aperçu de la photo pour la reconnaissance sur l’appareil</string>
+    <string name="rw_discover_camera_consent_title">Autoriser l’accès à la caméra ?</string>
+    <string name="rw_discover_camera_consent_body">Les photos sont analysées uniquement sur votre appareil et ne sont pas envoyées automatiquement. Évitez de photographier des visages, des documents privés ou des informations sensibles.</string>
+    <string name="rw_discover_demo">Voir un exemple</string>
+    <string name="rw_discover_upload_action">Partager une photo pour ce lieu</string>
+    <string name="rw_discover_account_reset">Le compte a changé. Sélectionnez à nouveau la photo pour protéger votre vie privée.</string>
+    <string name="rw_discover_camera_missing">Caméra arrière indisponible. Utilisez la galerie ou l’illustration exemple.</string>
+    <string name="rw_discover_camera_active">Caméra prête. Visez un objet puis appuyez sur Prendre la photo.</string>
+    <string name="rw_discover_camera_canceled">Prise de photo annulée.</string>
+    <string name="rw_discover_camera_error">Impossible d’ouvrir la caméra. Réessayez ou choisissez une photo dans la galerie.</string>
+    <string name="rw_discover_camera_first">Ouvrez d’abord la caméra avant de prendre une photo.</string>
+    <string name="rw_discover_capture_error">Impossible d’enregistrer l’image. Réessayez.</string>
+    <string name="rw_discover_storage_error">Le stockage temporaire est plein ou indisponible. Choisissez une image dans la galerie.</string>
+    <string name="rw_discover_busy">Patientez jusqu’à la fin de l’analyse…</string>
+    <string name="rw_discover_preparing">Préparation de la photo…</string>
+    <string name="rw_discover_image_error">L’image est illisible ou trop volumineuse (maximum 12 Mo / 24 MP).</string>
+    <string name="rw_discover_analyzing">Reconnaissance des formes et des caractéristiques visuelles…</string>
+    <string name="rw_discover_model_error">La reconnaissance sur l’appareil n’est pas encore prête. Réessayez plus tard.</string>
+</resources>

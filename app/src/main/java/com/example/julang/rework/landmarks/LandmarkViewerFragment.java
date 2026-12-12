@@ -27,6 +27,9 @@ import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.design.JulangThemeResolver;
 import com.example.julang.rework.design.JulangTokens;
 import com.example.julang.rework.downloads.AssetPacksFragment;
+import com.example.julang.rework.downloads.AssetPackDownloadManager;
+import com.example.julang.rework.downloads.AssetPackManifest;
+import com.example.julang.rework.downloads.PackArchiveVerifier;
 import com.example.julang.rework.mascot.JulangMascotView;
 import com.example.julang.rework.settings.JulangPreferencesStore;
 
@@ -51,6 +54,7 @@ public final class LandmarkViewerFragment extends Fragment {
     private LandmarkCapabilityChecker.Tier capabilityTier = LandmarkCapabilityChecker.Tier.STANDARD_960P;
     private int currentViewpointIdx;
     private Bitmap activeBitmap;
+    private File installedSceneDir;
     private String requestedPlaceId = "borobudur";
 
     private JulangMascotView mascotView;
@@ -182,13 +186,36 @@ public final class LandmarkViewerFragment extends Fragment {
     }
 
     private void loadSceneAndCapability() {
-        try (InputStream is = requireContext().getAssets().open(CATALOG_ASSET)) {
-            LandmarkSceneModel candidate = LandmarkSceneModel.fromStream(is);
-            if (candidate != null && (requestedPlaceId == null || requestedPlaceId.equals(candidate.placeId))) {
-                sceneModel = candidate;
+        sceneModel = null;
+        installedSceneDir = null;
+        File packsRoot = new File(requireContext().getNoBackupFilesDir(), "rw_packs");
+        try (InputStream is = requireContext().getAssets().open("rework/landmarks/pack_catalog_v1.json")) {
+            AssetPackDownloadManager manager = new AssetPackDownloadManager(packsRoot, null);
+            for (AssetPackManifest pack : AssetPackManifest.catalogFromStream(is).safePacks()) {
+                if (pack == null || !requestedPlaceId.equals(pack.placeId)
+                        || manager.inspectInitialState(pack).status != AssetPackDownloadManager.Status.INSTALLED) continue;
+                File directory = new File(packsRoot, pack.packId);
+                try (InputStream scene = new FileInputStream(new File(directory, "scene.json"))) {
+                    LandmarkSceneModel candidate = LandmarkSceneModel.fromStream(scene);
+                    if (requestedPlaceId.equals(candidate.placeId) && pack.assetId.equals(candidate.assetId)) {
+                        sceneModel = candidate;
+                        installedSceneDir = directory;
+                        break;
+                    }
+                }
             }
         } catch (Exception ignored) {
-            sceneModel = null;
+            // Unverified, corrupt or interrupted installs use the bundled preview.
+        }
+        if (sceneModel == null) {
+            try (InputStream is = requireContext().getAssets().open(CATALOG_ASSET)) {
+                LandmarkSceneModel candidate = LandmarkSceneModel.fromStream(is);
+                if (candidate != null && (requestedPlaceId == null || requestedPlaceId.equals(candidate.placeId))) {
+                    sceneModel = candidate;
+                }
+            } catch (Exception ignored) {
+                sceneModel = null;
+            }
         }
 
         ActivityManager am = (ActivityManager) requireContext().getSystemService(Context.ACTIVITY_SERVICE);
@@ -211,9 +238,8 @@ public final class LandmarkViewerFragment extends Fragment {
         }
 
         titleTv.setText(sceneModel.title);
-        if (sceneModel.subtitle != null && !sceneModel.subtitle.isEmpty()) {
-            badgeTv.setText(sceneModel.subtitle);
-        }
+        badgeTv.setText(sceneModel.isIllustrativeReconstruction()
+                ? getString(R.string.rw_landmarks_reconstruction_badge) : sceneModel.subtitle);
 
         List<LandmarkSceneModel.Viewpoint> views = sceneModel.safeViewpoints();
         currentViewpointIdx = ((currentViewpointIdx % views.size()) + views.size()) % views.size();
@@ -228,7 +254,16 @@ public final class LandmarkViewerFragment extends Fragment {
         panoramaView.setContentDescription(getString(R.string.rw_landmarks_image_desc, sceneModel.title, vp.title));
 
         recycleBitmap();
-        activeBitmap = decodeViewpointBitmap(vp.fileName, capabilityTier.inSampleSize);
+        activeBitmap = decodeViewpointBitmap(vp, capabilityTier.inSampleSize);
+        if (activeBitmap == null) {
+            panoramaView.setViewpointData(null, null, null);
+            stageCard.setVisibility(View.GONE);
+            hotspotsList.removeAllViews();
+            noteTitleTv.setText(R.string.rw_landmarks_missing_title);
+            noteBodyTv.setText(R.string.rw_landmarks_missing_body);
+            return;
+        }
+        stageCard.setVisibility(View.VISIBLE);
 
         LandmarkSceneModel.Hotspot initial = vp.safeHotspots().isEmpty() ? null : vp.safeHotspots().get(0);
         panoramaView.setViewpointData(activeBitmap, vp.safeHotspots(), initial == null ? null : initial.id);
@@ -268,24 +303,40 @@ public final class LandmarkViewerFragment extends Fragment {
     }
 
     @Nullable
-    private Bitmap decodeViewpointBitmap(String fileName, int inSampleSize) {
+    private Bitmap decodeViewpointBitmap(LandmarkSceneModel.Viewpoint viewpoint, int inSampleSize) {
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = inSampleSize;
         opts.inPreferredConfig = Bitmap.Config.RGB_565;
 
-        File installed = new File(new File(requireContext().getNoBackupFilesDir(), "rw_packs/borobudur_3d_pack/views"), fileName);
-        if (installed.isFile()) {
+        File installed = installedSceneDir == null ? null
+                : new File(new File(installedSceneDir, "views"), viewpoint.fileName);
+        if (installed != null && installed.isFile()) {
             try (InputStream is = new FileInputStream(installed)) {
-                return BitmapFactory.decodeStream(is, null, opts);
-            } catch (Exception ignored) {
+                if (installed.length() == viewpoint.bytes
+                        && viewpoint.sha256.equalsIgnoreCase(PackArchiveVerifier.computeSha256(installed))) {
+                    return decodeBounded(is, opts, viewpoint);
+                }
+            } catch (Exception | OutOfMemoryError ignored) {
                 // Fall back to bundled preview asset
             }
         }
-        try (InputStream is = requireContext().getAssets().open("rework/landmarks/" + fileName)) {
-            return BitmapFactory.decodeStream(is, null, opts);
-        } catch (Exception ignored) {
+        try (InputStream is = requireContext().getAssets().open("rework/landmarks/" + viewpoint.fileName)) {
+            return decodeBounded(is, opts, viewpoint);
+        } catch (Exception | OutOfMemoryError ignored) {
             return null;
         }
+    }
+
+    private Bitmap decodeBounded(InputStream input, BitmapFactory.Options options,
+                                 LandmarkSceneModel.Viewpoint viewpoint) throws java.io.IOException {
+        java.io.BufferedInputStream buffered = new java.io.BufferedInputStream(input);
+        buffered.mark(256 * 1024);
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeStream(buffered, null, bounds);
+        if (bounds.outWidth != viewpoint.width || bounds.outHeight != viewpoint.height) return null;
+        buffered.reset();
+        return BitmapFactory.decodeStream(buffered, null, options);
     }
 
     private TextView buildChip(String label, boolean primary, Runnable onClick) {
@@ -329,6 +380,7 @@ public final class LandmarkViewerFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (panoramaView != null) panoramaView.setViewpointData(null, null, null);
         recycleBitmap();
         super.onDestroyView();
     }

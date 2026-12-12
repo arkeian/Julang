@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_place_address">Address / area</string>
+    <string name="rw_place_coordinates">Reference coordinates</string>
+    <string name="rw_place_visit">Plan your visit</string>
+    <string name="rw_place_hours">Opening hours</string>
+    <string name="rw_place_admission">Admission</string>
+    <string name="rw_place_accessibility">Accessibility</string>
+    <string name="rw_place_contact">Contact / official information</string>
+    <string name="rw_place_sources_checked">Sources reviewed %1$s. Visitor conditions may change.</string>
+</resources>

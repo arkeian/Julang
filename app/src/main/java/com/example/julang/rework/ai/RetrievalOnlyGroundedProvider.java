@@ -94,17 +94,28 @@ public final class RetrievalOnlyGroundedProvider implements AiInferenceProvider 
         AiModels.AiSourceCard primary = cards.get(0);
         boolean hasOutdated = false;
         AiModels.AiSourceCard firstCatalog = null;
-        AiModels.AiSourceCard firstCommunity = null;
         AiModels.AiSourceCard secondCatalog = null;
+        AiModels.AiSourceCard firstThread = null;
+        AiModels.AiSourceCard firstComment = null;
+        AiModels.AiSourceCard secondCommunity = null;
         for (AiModels.AiSourceCard c : cards) {
             if (c.outdated) hasOutdated = true;
-            if (c.classification == AiModels.ClaimClassification.VERIFIED_METADATA) {
+            if (c.sourceType == com.example.julang.rework.core.contracts.SourceRef.SourceType.PLACE_CATALOG) {
                 if (firstCatalog == null) firstCatalog = c;
                 else if (secondCatalog == null) secondCatalog = c;
-            } else if (firstCommunity == null) {
-                firstCommunity = c;
+            } else if (c.sourceType == com.example.julang.rework.core.contracts.SourceRef.SourceType.COMMENT) {
+                if (firstComment == null) firstComment = c;
+                else if (secondCommunity == null) secondCommunity = c;
+            } else {
+                if (firstThread == null) firstThread = c;
+                else if (secondCommunity == null) secondCommunity = c;
             }
         }
+
+        AiModels.AiSourceCard firstCommunity = firstThread != null ? firstThread : firstComment;
+        AiModels.AiSourceCard extraCommunity = (firstThread != null && firstComment != null)
+                ? firstComment
+                : secondCommunity;
 
         StringBuilder sb = new StringBuilder();
         if (injectionFiltered) {
@@ -115,11 +126,24 @@ public final class RetrievalOnlyGroundedProvider implements AiInferenceProvider 
         } else {
             sb.append(ensureSentence(primary.snippet));
         }
-        if (firstCommunity != null) {
-            sb.append("\n\nDari catatan penjelajah di komunitas Julang: ")
-                    .append(ensureSentence(firstCommunity.snippet));
+        if (firstCommunity != null && firstCommunity != primary) {
+            String label = firstCommunity.sourceType == com.example.julang.rework.core.contracts.SourceRef.SourceType.COMMENT
+                    ? "\n\nDari tanggapan penjelajah di komunitas Julang: "
+                    : "\n\nDari catatan penjelajah di komunitas Julang: ";
+            sb.append(label).append(ensureSentence(firstCommunity.snippet));
+        } else if (firstCatalog != null && firstCommunity != null) {
+            String label = firstCommunity.sourceType == com.example.julang.rework.core.contracts.SourceRef.SourceType.COMMENT
+                    ? "\n\nDari tanggapan penjelajah di komunitas Julang: "
+                    : "\n\nDari catatan penjelajah di komunitas Julang: ";
+            sb.append(label).append(ensureSentence(firstCommunity.snippet));
         } else if (secondCatalog != null) {
             sb.append("\n\nSebagai pelengkap, ").append(lowercaseFirst(ensureSentence(secondCatalog.snippet)));
+        }
+        if (extraCommunity != null && extraCommunity != primary && extraCommunity != firstCommunity) {
+            String label2 = extraCommunity.sourceType == com.example.julang.rework.core.contracts.SourceRef.SourceType.COMMENT
+                    ? "\n\nTanggapan pengunjung lain: "
+                    : "\n\nSudut pandang lain di diskusi Julang: ";
+            sb.append(label2).append(ensureSentence(extraCommunity.snippet));
         }
         if (hasOutdated) {
             sb.append("\n\nSebagian catatan pengunjung berumur lebih dari 14 hari, jadi ada baiknya memastikan kondisi terbaru sebelum berangkat.");

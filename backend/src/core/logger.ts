@@ -6,8 +6,7 @@ export function requestRouteForLog(req: Request): string {
 }
 
 const SENSITIVE_KEY_PATTERN =
-  /^(authorization|password|passwordhash|token|accesstoken|refreshtoken|idtoken|secret|jwt|cookie|credential|apikey)$/i;
-
+  /^(authorization|password|passwordhash|token|accesstoken|refreshtoken|recoverytoken|idtoken|secret|jwt|cookie|credential|apikey|email)$/i;
 const REDACTED = "[REDACTED]";
 
 function redactString(value: string): string {
@@ -17,28 +16,14 @@ function redactString(value: string): string {
 }
 
 export function redactValue(input: unknown, depth = 0): unknown {
-  if (depth > 8) {
-    return "[MAX_DEPTH]";
-  }
-  if (input === null || input === undefined) {
-    return input;
-  }
-  if (typeof input === "string") {
-    return redactString(input);
-  }
-  if (typeof input !== "object") {
-    return input;
-  }
-  if (Array.isArray(input)) {
-    return input.map((item) => redactValue(item, depth + 1));
-  }
+  if (depth > 8) return "[MAX_DEPTH]";
+  if (input === null || input === undefined) return input;
+  if (typeof input === "string") return redactString(input);
+  if (typeof input !== "object") return input;
+  if (Array.isArray(input)) return input.map((item) => redactValue(item, depth + 1));
   const out: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(input as Record<string, unknown>)) {
-    if (SENSITIVE_KEY_PATTERN.test(key.replace(/[_-]/g, ""))) {
-      out[key] = REDACTED;
-    } else {
-      out[key] = redactValue(val, depth + 1);
-    }
+    out[key] = SENSITIVE_KEY_PATTERN.test(key.replace(/[_-]/g, "")) ? REDACTED : redactValue(val, depth + 1);
   }
   return out;
 }
@@ -54,21 +39,10 @@ export interface StructuredLogger {
 export function createStructuredLogger(
   sink: LogSink = (line) => process.stdout.write(`${line}\n`)
 ): StructuredLogger {
-  const emit = (
-    level: "info" | "warn" | "error",
-    event: string,
-    fields: Record<string, unknown> = {}
-  ) => {
+  const emit = (level: "info" | "warn" | "error", event: string, fields: Record<string, unknown> = {}) => {
     const safeFields = redactValue(fields) as Record<string, unknown>;
-    const payload = {
-      ts: new Date().toISOString(),
-      level,
-      event,
-      ...safeFields,
-    };
-    sink(JSON.stringify(payload));
+    sink(JSON.stringify({ ts: new Date().toISOString(), level, event, ...safeFields }));
   };
-
   return {
     info: (event, fields) => emit("info", event, fields),
     warn: (event, fields) => emit("warn", event, fields),

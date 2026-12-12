@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_navigation_location_required">Enable precise location and wait for an accurate GPS fix to start or resume navigation.</string>
+    <string name="rw_map_precise_location_title">Precise location required</string>
+    <string name="rw_map_open_app_settings">Open app settings</string>
+    <string name="rw_map_walk_steps">%1$d steps</string>
+    <string name="rw_map_walk_steps_unavailable">Step count unavailable</string>
+</resources>

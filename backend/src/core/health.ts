@@ -9,23 +9,13 @@ export function createHealthRouter(options: {
   const startedAtEpochMs = Date.now();
 
   router.get("/healthz", (_req, res) => {
-    res.json(
-      okEnvelope({
-        status: "ok",
-        uptimeMs: Date.now() - startedAtEpochMs,
-      })
-    );
+    res.json(okEnvelope({ status: "ok", uptimeMs: Date.now() - startedAtEpochMs }));
   });
 
   router.get("/readyz", (_req, res) => {
     const ready = options.isReady ? options.isReady() : true;
     const modules = options.mountedModules ? options.mountedModules() : [];
-    res.status(ready ? 200 : 503).json(
-      okEnvelope({
-        ready,
-        modules,
-      })
-    );
+    res.status(ready ? 200 : 503).json(okEnvelope({ ready, modules }));
   });
 
   return router;

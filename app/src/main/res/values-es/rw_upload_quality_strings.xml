@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_place_first">Elige primero un lugar en Explorar si quieres compartir una foto.</string>
+    <string name="rw_discover_own_photo_first">Toma o elige una foto propia para compartirla; la imagen de ejemplo no se puede subir.</string>
+    <string name="rw_discover_upload_signin">Inicia sesión en tu cuenta de Julang antes de compartir una foto.</string>
+    <string name="rw_discover_upload_description">Describe esta foto (máx. 200 caracteres)</string>
+    <string name="rw_discover_upload_rights">Soy propietario de esta foto, no contiene datos personales de otras personas y acepto compartirla con la licencia CC BY 4.0 a nombre de mi cuenta.</string>
+    <string name="rw_discover_upload_title">¿Compartir una foto en este lugar?</string>
+    <string name="rw_discover_upload_body">Los metadatos de ubicación se eliminan antes del envío. Un moderador revisará la foto antes de que sea pública y podrás eliminarla en cualquier momento.</string>
+    <string name="rw_discover_upload_send">Enviar foto</string>
+    <string name="rw_discover_upload_invalid">Completa la descripción de la foto y marca la declaración de derechos.</string>
+    <string name="rw_discover_uploading">Enviando foto…</string>
+    <string name="rw_discover_encoded_large">La foto sigue siendo demasiado grande después de procesarla. Elige otra foto.</string>
+    <string name="rw_discover_upload_received">Foto recibida y pendiente de revisión por un moderador.</string>
+    <string name="rw_discover_upload_account_changed">La cuenta cambió antes de completar el envío.</string>
+    <string name="rw_discover_region_unknown">Indonesia</string>
+    <string name="rw_discover_filter_selected">Categoría activa: %1$s</string>
+    <string name="rw_discover_explore_place">Abrir detalles de %1$s</string>
+    <string name="rw_discover_unavailable_action">%1$s · próximamente</string>
+    <string name="rw_discover_labels_heading">Resultados visuales en el dispositivo</string>
+    <string name="rw_discover_labels_demo_tag">Ilustración de ejemplo de un templo del archipiélago</string>
+    <string name="rw_discover_labels_empty">No se encontraron características visuales destacadas. Prueba con una foto más clara y luminosa.</string>
+    <string name="rw_discover_labels_warning">Orientación inicial en el dispositivo; compárala con los paneles informativos del lugar.</string>
+    <string name="rw_discover_image_reselect">Para proteger tu privacidad, vuelve a seleccionar la foto si deseas continuar el análisis.</string>
+    <string name="rw_discover_illustration_alt">Ilustración de un valle cultural del archipiélago con un templo, un santuario meru, cocoteros y un camino de piedra</string>
+</resources>

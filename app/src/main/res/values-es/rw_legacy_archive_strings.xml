@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_legacy_archive_title">Archivo de conversaciones anteriores</string>
+    <string name="rw_legacy_archive_notice">Las conversaciones anteriores se guardan solo en este dispositivo y no se publican. Los nombres son etiquetas antiguas, no cuentas verificadas.</string>
+    <string name="rw_legacy_archive_retry">Reintentar</string>
+    <string name="rw_legacy_archive_loading">Abriendo archivo…</string>
+    <string name="rw_legacy_archive_room">Sala anterior: %1$s</string>
+    <string name="rw_legacy_archive_previous">Anterior</string>
+    <string name="rw_legacy_archive_next">Siguiente</string>
+    <string name="rw_legacy_archive_error">No se pudo leer el archivo. Los datos originales se conservan. Vuelve a intentarlo.</string>
+    <string name="rw_legacy_archive_empty">No hay conversaciones anteriores aquí.</string>
+    <string name="rw_legacy_archive_sender">Nombre original: %1$s</string>
+    <string name="rw_legacy_archive_count">%1$d mensajes</string>
+</resources>

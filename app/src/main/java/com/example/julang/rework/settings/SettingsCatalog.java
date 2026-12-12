@@ -335,6 +335,17 @@ public final class SettingsCatalog {
                 null,
                 "nav_ai_outline"));
         out.add(new Item(
+                "mascot_floating",
+                Category.MOTION_MASCOT,
+                "Tampilkan Pendamping Julang",
+                "Tampilkan tombol maskot di peta untuk membuka Julang AI",
+                "maskot pendamping tampil sembunyikan aktif nonaktif",
+                ControlKind.TOGGLE,
+                true,
+                s.mascotFloatingEnabled,
+                null,
+                "nav_ai_outline"));
+        out.add(new Item(
                 "mascot_snippets",
                 Category.MOTION_MASCOT,
                 "Cuplikan Bantuan Proaktif",
@@ -410,6 +421,17 @@ public final class SettingsCatalog {
                 false,
                 hasPacks ? "Tersedia" : "Belum siap",
                 "offline"));
+        out.add(new Item(
+                "legacy_conversations",
+                Category.DATA_OFFLINE,
+                "Arsip Diskusi Lama",
+                "Baca percakapan lama yang tersimpan hanya di perangkat ini",
+                "arsip diskusi percakapan pesan lama lokal luring",
+                ControlKind.ACTION,
+                true,
+                false,
+                null,
+                "nav_community_outline"));
 
         // 8. Asisten AI
         out.add(new Item(
@@ -724,6 +746,16 @@ public final class SettingsCatalog {
                             "Extra animaties wanneer Beweging verminderen uit staat"
                     }[l];
                     break;
+                case "mascot_floating":
+                    t = new String[]{"Show Julang Companion", "Tunjukkan Pendamping Julang", "Mostrar compañero Julang", "Afficher la mascotte Julang", "Julang-mascotte tonen"}[l];
+                    sub = new String[]{
+                            "Show the mascot button on the map to open Julang AI",
+                            "Tunjukkan butang maskot pada peta untuk membuka Julang AI",
+                            "Muestra el botón de la mascota en el mapa para abrir Julang AI",
+                            "Affiche le bouton de la mascotte sur la carte pour ouvrir Julang AI",
+                            "Toon de mascotteknop op de kaart om Julang AI te openen"
+                    }[l];
+                    break;
                 case "mascot_snippets":
                     t = new String[]{"Proactive Companion Tips", "Tip Proaktif Maskot", "Consejos del compañero", "Conseils de la mascotte", "Proactieve tips van mascotte"}[l];
                     sub = new String[]{
@@ -790,6 +822,16 @@ public final class SettingsCatalog {
                     badge = it.supportedNow
                             ? new String[]{"Available", "Tersedia", "Disponible", "Disponible", "Beschikbaar"}[l]
                             : new String[]{"Not ready", "Belum sedia", "No listo", "Indisponible", "Niet gereed"}[l];
+                    break;
+                case "legacy_conversations":
+                    t = new String[]{"Older Discussion Archive", "Arkib Perbincangan Lama", "Archivo de conversaciones anteriores", "Archives des anciennes discussions", "Archief van eerdere gesprekken"}[l];
+                    sub = new String[]{
+                            "Read older conversations stored only on this device",
+                            "Baca perbualan lama yang disimpan hanya pada peranti ini",
+                            "Lee conversaciones anteriores guardadas solo en este dispositivo",
+                            "Lisez les anciennes conversations conservées sur cet appareil",
+                            "Lees eerdere gesprekken die alleen op dit apparaat staan"
+                    }[l];
                     break;
                 case "remote_ai_consent":
                     t = new String[]{"Cloud AI Assistant", "Pembantu AI Awan", "Asistente IA en la nube", "Assistant IA cloud", "Cloud-AI-assistent"}[l];

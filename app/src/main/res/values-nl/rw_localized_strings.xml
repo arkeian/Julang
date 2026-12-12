@@ -434,6 +434,7 @@
         <item quantity="other">%d bronnen</item>
     </plurals>
     <plurals name="rw_community_score">
+        <item quantity="one">▲ %1$d nuttig</item>
         <item quantity="other">▲ %1$d nuttig</item>
     </plurals>
     <plurals name="rw_discover_result_count">
@@ -441,6 +442,7 @@
         <item quantity="other">%d bijzondere plekken</item>
     </plurals>
     <plurals name="rw_landmarks_viewpoint_counter">
+        <item quantity="one">Hoek %1$d van %2$d · %3$s</item>
         <item quantity="other">Hoek %1$d van %2$d · %3$s</item>
     </plurals>
     <plurals name="rw_reviews_aggregate">
@@ -448,9 +450,11 @@
         <item quantity="other">★ %1$s van 5 · %2$d recensies</item>
     </plurals>
     <plurals name="rw_reviews_star_pick">
+        <item quantity="one">Geef %1$d van 5 sterren</item>
         <item quantity="other">Geef %1$d van 5 sterren</item>
     </plurals>
     <plurals name="rw_reviews_star_selected">
+        <item quantity="one">%1$d van 5 sterren geselecteerd</item>
         <item quantity="other">%1$d van 5 sterren geselecteerd</item>
     </plurals>
 </resources>

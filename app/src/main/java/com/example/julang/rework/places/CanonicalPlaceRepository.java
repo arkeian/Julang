@@ -10,14 +10,31 @@ public final class CanonicalPlaceRepository implements PlaceCatalogSource {
     public static final class Detail {
         public final PlaceRef ref;
         public final String description;
-        public final String source = "legacy_culture_catalog";
-        public final String openingHours = null;
-        public final String contact = null;
+        public final String source;
+        public final String openingHours;
+        public final String contact;
+        public final String address, visitorNotes, admission, accessibility, coordinateScope, sourceCheckedAt, photoRights;
+        public final List<String> sourceUrls;
         public final String license = null;
         public final boolean mediaReuseApproved = false;
-        private Detail(PlaceRef ref, String description) {
+        private Detail(PlaceRef ref, JsonObject record) {
             this.ref = ref;
-            this.description = description;
+            this.description = text(record, "description");
+            this.source = text(record, "informationStatus") == null ? "legacy_culture_catalog" : text(record, "informationStatus");
+            this.openingHours = text(record, "openingHours");
+            this.contact = text(record, "contact");
+            this.address = text(record, "address");
+            this.visitorNotes = text(record, "visitorNotes");
+            this.admission = text(record, "admission");
+            this.accessibility = text(record, "accessibility");
+            this.coordinateScope = text(record, "coordinateScope");
+            this.sourceCheckedAt = text(record, "sourceCheckedAt");
+            this.photoRights = text(record, "photoRights");
+            List<String> urls = new ArrayList<>();
+            if (record.has("sourceUrls") && record.get("sourceUrls").isJsonArray()) {
+                for (JsonElement url : record.getAsJsonArray("sourceUrls")) urls.add(url.getAsString());
+            }
+            this.sourceUrls = Collections.unmodifiableList(urls);
         }
     }
     private final Map<String, Detail> entries;
@@ -49,8 +66,8 @@ public final class CanonicalPlaceRepository implements PlaceCatalogSource {
                 // Legacy data has no verification date/license. CACHED does not assert verified facts.
                 PlaceRef ref = new PlaceRef(id, "julang_catalog", id, lat, lon, name,
                         text(o, "category") == null ? "Lainnya" : text(o, "category"),
-                        text(o, "region"), DataProvenance.PROVIDER_CACHED, null, null, null);
-                if (entries.put(id, new Detail(ref, text(o, "description"))) != null
+                        text(o, "region"), DataProvenance.PROVIDER_CACHED, null, null, text(o, "timezone"));
+                if (entries.put(id, new Detail(ref, o)) != null
                         || providers.put(key(ref.getSourceNamespace(), ref.getSourceProviderId()), ref) != null) {
                     throw new IllegalArgumentException("Duplicate place or provider ID");
                 }

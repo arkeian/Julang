@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_saved_missing">%1$s n’est plus disponible</string>
+    <string name="rw_discover_saved_missing_body">Ce lieu ne figure plus dans le catalogue actuel.</string>
+    <string name="rw_discover_saved_remove_missing">Retirer %1$s</string>
+    <string name="rw_discover_saved_error">Impossible de mettre à jour la liste enregistrée.</string>
+    <string name="rw_discover_saved_remove_named">Retirer %1$s des lieux enregistrés</string>
+    <string name="rw_discover_saved_add_named">Enregistrer %1$s</string>
+    <string name="rw_discover_saved_busy">Mise à jour de la liste…</string>
+    <string name="rw_discover_saved_version">Format de stockage non pris en charge.</string>
+    <string name="rw_discover_saved_corrupt">La liste enregistrée doit être réinitialisée.</string>
+    <string name="rw_discover_saved_guest">La liste enregistrée est stockée sur cet appareil.</string>
+    <string name="rw_discover_saved_private">La liste enregistrée est liée à votre compte.</string>
+    <string name="rw_discover_saved_retry">Réessayer</string>
+    <string name="rw_discover_saved_clear">Vider</string>
+    <string name="rw_discover_saved_added">Ajouté aux favoris.</string>
+    <string name="rw_discover_saved_removed">Retiré des lieux enregistrés.</string>
+    <string name="rw_discover_saved_open_recovery">Réinitialisez la liste enregistrée depuis l’onglet Découvrir.</string>
+    <string name="rw_discover_saved_clear_title">Vider la liste enregistrée ?</string>
+    <string name="rw_discover_saved_clear_body">Tous les lieux enregistrés sur cet appareil seront supprimés.</string>
+    <string name="rw_discover_saved_cleared">Liste enregistrée vidée.</string>
+    <string name="rw_discover_place_missing">Lieu introuvable</string>
+    <string name="rw_discover_place_missing_body">Ce lien mène à un lieu pas encore disponible. Recherchez-le dans l’onglet Découvrir.</string>
+    <string name="rw_discover_story_missing">L’histoire de ce lieu n’est pas encore disponible.</string>
+</resources>

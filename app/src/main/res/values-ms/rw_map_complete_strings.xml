@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Tambah hentian</string>
+    <string name="rw_map_places_title">Tempat</string>
+    <string name="rw_map_no_ratings">Belum ada penilaian</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d ulasan)</string>
+    <string name="rw_map_ratings_unavailable">Penilaian tidak tersedia</string>
+    <string name="rw_map_choose_origin">Pilih tempat mula · pratonton sahaja</string>
+    <string name="rw_map_route_from">Dari: %1$s</string>
+    <string name="rw_map_current_location">Lokasi semasa</string>
+    <string name="rw_map_edit_stops">Ubah hentian</string>
+    <string name="rw_map_change_origin">Ubah tempat mula</string>
+    <string name="rw_map_move_earlier">Alih lebih awal</string>
+    <string name="rw_map_move_later">Alih lebih akhir</string>
+    <string name="rw_map_remove_stop">Buang hentian</string>
+    <string name="rw_map_alternatives">Laluan alternatif</string>
+    <string name="rw_map_directions">Arah</string>
+    <string name="rw_map_fix_map">Betulkan peta</string>
+    <string name="rw_map_weather_cached">disimpan</string>
+</resources>

@@ -53,4 +53,9 @@
     <string name="rw_map_voice_on">Panduan suara aktif</string>
     <string name="rw_map_voice_off">Panduan suara dimatikan</string>
     <string name="rw_map_close_panel_cd">Tutup daftar destinasi</string>
+    <string name="rw_map_navigation_location_required">Aktifkan lokasi presisi dan tunggu sinyal GPS yang akurat untuk memulai atau melanjutkan navigasi.</string>
+    <string name="rw_map_precise_location_title">Lokasi presisi diperlukan</string>
+    <string name="rw_map_open_app_settings">Buka setelan aplikasi</string>
+    <string name="rw_map_walk_steps">%1$d langkah</string>
+    <string name="rw_map_walk_steps_unavailable">Penghitung langkah tidak tersedia</string>
 </resources>

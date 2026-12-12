@@ -36,6 +36,8 @@ public final class AuthSessionManager {
 
     private JulangPreferencesStore preferencesStore;
     private AuthSession currentSession;
+    private long sessionGeneration;
+    private long profileMutationGeneration;
 
     public AuthSessionManager(
             JulangAuthApiClient apiClient,
@@ -50,8 +52,11 @@ public final class AuthSessionManager {
         this.currentSession = restoreInitialSession();
     }
 
-    public void attachPreferencesStore(JulangPreferencesStore store) {
+    public synchronized void attachPreferencesStore(JulangPreferencesStore store) {
         this.preferencesStore = store;
+        if (store != null) {
+            store.switchAccount(currentSession.getAccountRef().getUserId());
+        }
     }
 
     private AuthSession restoreInitialSession() {
@@ -61,16 +66,19 @@ public final class AuthSessionManager {
         }
         AuthSession restored = tokenStore.loadSessionMetadata(activeId);
         TokenPair tokens = tokenStore.loadTokens(activeId);
-        if (restored == null || tokens == null) {
-            tokenStore.deleteAccountSession(activeId);
-            return AuthSession.guest();
-        }
-        if (releaseBuild && (restored.getProvenance().isFixture()
-                || restored.getProvider() == AuthSession.AuthProvider.FIXTURE_DEBUG)) {
+        if (!isUsableStoredSession(activeId, restored, tokens)) {
             tokenStore.deleteAccountSession(activeId);
             return AuthSession.guest();
         }
         return restored;
+    }
+
+    private boolean isUsableStoredSession(String userId, AuthSession session, TokenPair tokens) {
+        return session != null && tokens != null && !session.isGuest()
+                && userId.equals(session.getAccountRef().getUserId())
+                && Objects.equals(session.getAccountRef().getSessionContextId(), tokens.getSessionContextId())
+                && (!releaseBuild || !session.getProvenance().isFixture()
+                        && session.getProvider() != AuthSession.AuthProvider.FIXTURE_DEBUG);
     }
 
     public synchronized AuthSession getCurrentSession() {
@@ -107,6 +115,7 @@ public final class AuthSessionManager {
                     "consent_required",
                     false);
         }
+        long requestGeneration = currentGeneration();
         AppResult<JulangAuthApiClient.AuthPayload> res = apiClient.register(
                 username,
                 email,
@@ -114,18 +123,20 @@ public final class AuthSessionManager {
                 displayName,
                 true,
                 consent.optionalRemoteAiConsent);
-        return acceptAuthResult(res, AuthSession.AuthProvider.PASSWORD, DataProvenance.PROVIDER_LIVE);
+        return acceptAuthResult(res, AuthSession.AuthProvider.PASSWORD, DataProvenance.PROVIDER_LIVE, requestGeneration);
     }
 
     public AppResult<AuthSession> loginWithEmail(String email, String password) {
+        long requestGeneration = currentGeneration();
         AppResult<JulangAuthApiClient.AuthPayload> res = apiClient.login(email, password);
-        return acceptAuthResult(res, AuthSession.AuthProvider.PASSWORD, DataProvenance.PROVIDER_LIVE);
+        return acceptAuthResult(res, AuthSession.AuthProvider.PASSWORD, DataProvenance.PROVIDER_LIVE, requestGeneration);
     }
 
     public AppResult<AuthSession> signInWithGoogle(
             GoogleSignInBridge.GoogleSignInRequest request,
             ConsentPolicyState consent,
             DataProvenance provenance) {
+        long requestGeneration = currentGeneration();
         DataProvenance.ReleaseSafetyGuard.assertAllowed(provenance, releaseBuild);
         AppResult<GoogleSignInBridge.GoogleSignInResult> idTokenResult =
                 googleBridge.requestSignIn(request, provenance);
@@ -140,7 +151,7 @@ public final class AuthSessionManager {
                 gRes.nonce,
                 acceptedTerms,
                 remoteAi);
-        return acceptAuthResult(apiRes, AuthSession.AuthProvider.GOOGLE, provenance);
+        return acceptAuthResult(apiRes, AuthSession.AuthProvider.GOOGLE, provenance, requestGeneration);
     }
 
     /**
@@ -162,118 +173,122 @@ public final class AuthSessionManager {
                 fixtureTokens.getExpiresAtEpochMs(),
                 false);
         tokenStore.saveAccountSession(fixtureAccount.getUserId(), session, fixtureTokens);
+        sessionGeneration++;
         setSessionAndNotify(session);
         return session;
     }
 
-    public synchronized AppResult<String> ensureFreshAccessToken(long nowEpochMs) {
-        if (currentSession.isGuest()) {
-            return AppResult.unauthorized("Masuk ke akun Julang diperlukan untuk tindakan ini.");
-        }
-        String userId = currentSession.getAccountRef().getUserId();
-        TokenPair tokens = tokenStore.loadTokens(userId);
-        if (tokens == null) {
-            revertToGuestAfterRevocation(userId);
-            return AppResult.unauthorized("Sesi tidak ditemukan. Silakan masuk kembali.");
-        }
-        if (!tokens.isExpiredAt(nowEpochMs + REFRESH_SKEW_MS)) {
-            return AppResult.success(tokens.getAccessToken());
+    public AppResult<String> ensureFreshAccessToken(long nowEpochMs) {
+        final String userId;
+        final TokenPair tokens;
+        final long requestGeneration;
+        final AuthSession requestedSession;
+        synchronized (this) {
+            if (currentSession.isGuest()) {
+                return AppResult.unauthorized("Masuk ke akun Julang diperlukan untuk tindakan ini.");
+            }
+            userId = currentSession.getAccountRef().getUserId();
+            tokens = tokenStore.loadTokens(userId);
+            if (tokens == null) {
+                revertToGuestAfterRevocation(userId);
+                return AppResult.unauthorized("Sesi tidak ditemukan. Silakan masuk kembali.");
+            }
+            if (!tokens.isExpiredAt(nowEpochMs + REFRESH_SKEW_MS)) {
+                return AppResult.success(tokens.getAccessToken());
+            }
+            requestGeneration = sessionGeneration;
+            requestedSession = currentSession;
         }
 
         AppResult<JulangAuthApiClient.AuthPayload> refreshRes =
                 apiClient.refresh(tokens.getRefreshToken());
-        if (refreshRes.getState() == AppResult.State.SUCCESS) {
-            AppResult<AuthSession> updated = acceptAuthResult(
-                    refreshRes,
-                    currentSession.getProvider(),
-                    currentSession.getProvenance());
-            if (updated.getState() == AppResult.State.SUCCESS) {
-                return AppResult.success(refreshRes.getData().tokens.getAccessToken());
+        synchronized (this) {
+            if (requestGeneration != sessionGeneration) return AppResult.canceled();
+            if (refreshRes.getState() == AppResult.State.SUCCESS) {
+                if (refreshRes.getData() == null || refreshRes.getData().accountRef == null
+                        || !userId.equals(refreshRes.getData().accountRef.getUserId())) {
+                    return AppResult.unauthorized("Sesi penyegaran tidak sesuai dengan akun aktif.");
+                }
+                AppResult<AuthSession> updated = acceptAuthResult(
+                        refreshRes,
+                        requestedSession.getProvider(),
+                        requestedSession.getProvenance(), requestGeneration);
+                if (updated.getState() == AppResult.State.SUCCESS) {
+                    return AppResult.success(refreshRes.getData().tokens.getAccessToken());
+                }
+                return propagateError(updated);
             }
+            if (refreshRes.getState() == AppResult.State.UNAUTHORIZED) {
+                revertToGuestAfterRevocation(userId);
+                return AppResult.unauthorized(
+                        refreshRes.getUserRecoveryMessage() != null
+                                ? refreshRes.getUserRecoveryMessage()
+                                : "Sesi berakhir atau dicabut. Silakan masuk kembali.");
+            }
+            return propagateError(refreshRes);
         }
-        if (refreshRes.getState() == AppResult.State.UNAUTHORIZED) {
-            revertToGuestAfterRevocation(userId);
-            return AppResult.unauthorized(
-                    refreshRes.getUserRecoveryMessage() != null
-                            ? refreshRes.getUserRecoveryMessage()
-                            : "Sesi berakhir atau dicabut. Silakan masuk kembali.");
-        }
-        return propagateError(refreshRes);
     }
 
     public AppResult<AuthSession.UserProfile> refreshCurrentProfile(long nowEpochMs) {
         AppResult<String> tokenRes = ensureFreshAccessToken(nowEpochMs);
-        if (tokenRes.getState() != AppResult.State.SUCCESS) {
-            return propagateError(tokenRes);
+        if (tokenRes.getState() != AppResult.State.SUCCESS) return propagateError(tokenRes);
+        final AccountRef requestedAccount;
+        final long requestGeneration;
+        final long mutationGeneration;
+        synchronized (this) {
+            requestedAccount = currentSession.getAccountRef();
+            requestGeneration = sessionGeneration;
+            mutationGeneration = profileMutationGeneration;
         }
-        AppResult<AuthSession.UserProfile> profileRes = apiClient.getSelf(tokenRes.getData());
-        if (profileRes.getState() == AppResult.State.UNAUTHORIZED) {
-            revertToGuestAfterRevocation(getCurrentAccountRef().getUserId());
-            return profileRes;
-        }
-        if (profileRes.getState() == AppResult.State.SUCCESS) {
-            synchronized (this) {
-                TokenPair tokens = tokenStore.loadTokens(currentSession.getAccountRef().getUserId());
-                if (tokens != null) {
-                    AuthSession.UserProfile p = profileRes.getData();
-                    AccountRef updatedRef = AccountRef.authenticated(
-                            currentSession.getAccountRef().getUserId(),
-                            currentSession.getAccountRef().getRole(),
-                            currentSession.getAccountRef().getSessionContextId(),
-                            p.displayName);
-                    AuthSession updated = AuthSession.authenticated(
-                            updatedRef,
-                            currentSession.getProvider(),
-                            currentSession.getProvenance(),
-                            p,
-                            tokens.getExpiresAtEpochMs(),
-                            releaseBuild);
-                    tokenStore.saveAccountSession(updatedRef.getUserId(), updated, tokens);
-                    setSessionAndNotify(updated);
-                }
-            }
-        }
-        return profileRes;
+        return applyProfileResult(apiClient.getSelf(tokenRes.getData()), requestedAccount, requestGeneration, mutationGeneration, null);
     }
 
     public AppResult<AuthSession.UserProfile> updateProfile(
-            long nowEpochMs,
-            JulangAuthApiClient.ProfilePatch patch) {
+            long nowEpochMs, JulangAuthApiClient.ProfilePatch patch) {
         AppResult<String> tokenRes = ensureFreshAccessToken(nowEpochMs);
-        if (tokenRes.getState() != AppResult.State.SUCCESS) {
-            return propagateError(tokenRes);
+        if (tokenRes.getState() != AppResult.State.SUCCESS) return propagateError(tokenRes);
+        final AccountRef requestedAccount;
+        final long requestGeneration;
+        final long mutationGeneration;
+        synchronized (this) {
+            requestedAccount = currentSession.getAccountRef();
+            requestGeneration = sessionGeneration;
+            mutationGeneration = ++profileMutationGeneration;
         }
-        AppResult<AuthSession.UserProfile> res = apiClient.updateProfile(tokenRes.getData(), patch);
-        if (res.getState() == AppResult.State.UNAUTHORIZED) {
-            revertToGuestAfterRevocation(getCurrentAccountRef().getUserId());
-            return res;
+        AppResult<AuthSession.UserProfile> result = apiClient.updateProfile(tokenRes.getData(), patch);
+        return applyProfileResult(result, requestedAccount, requestGeneration, mutationGeneration,
+                patch == null ? null : patch.remoteAiConsent);
+    }
+
+    private synchronized AppResult<AuthSession.UserProfile> applyProfileResult(
+            AppResult<AuthSession.UserProfile> result, AccountRef requestedAccount,
+            long requestGeneration, long mutationGeneration, Boolean remoteAiConsentPatch) {
+        if (requestGeneration != sessionGeneration || mutationGeneration != profileMutationGeneration) return AppResult.canceled();
+        if (result.getState() == AppResult.State.UNAUTHORIZED) {
+            revertToGuestAfterRevocation(requestedAccount.getUserId());
+            return result;
         }
-        if (res.getState() == AppResult.State.SUCCESS) {
-            synchronized (this) {
-                AuthSession.UserProfile p = res.getData();
-                TokenPair tokens = tokenStore.loadTokens(currentSession.getAccountRef().getUserId());
-                if (tokens != null) {
-                    AccountRef updatedRef = AccountRef.authenticated(
-                            currentSession.getAccountRef().getUserId(),
-                            currentSession.getAccountRef().getRole(),
-                            currentSession.getAccountRef().getSessionContextId(),
-                            p.displayName);
-                    AuthSession updated = AuthSession.authenticated(
-                            updatedRef,
-                            currentSession.getProvider(),
-                            currentSession.getProvenance(),
-                            p,
-                            tokens.getExpiresAtEpochMs(),
-                            releaseBuild);
-                    tokenStore.saveAccountSession(updatedRef.getUserId(), updated, tokens);
-                    setSessionAndNotify(updated);
-                    if (preferencesStore != null) {
-                        preferencesStore.setRemoteAiConsent(p.remoteAiConsent);
-                    }
-                }
-            }
+        if (result.getState() != AppResult.State.SUCCESS) return result;
+        AuthSession.UserProfile profile = result.getData();
+        if (profile == null || !requestedAccount.getUserId().equals(profile.userId)) {
+            return AppResult.error("Profil tidak sesuai dengan akun aktif.", "profile_account_mismatch", false);
         }
-        return res;
+        TokenPair tokens = tokenStore.loadTokens(requestedAccount.getUserId());
+        if (tokens == null) return AppResult.canceled();
+        AccountRef updatedRef = AccountRef.authenticated(requestedAccount.getUserId(), requestedAccount.getRole(),
+                requestedAccount.getSessionContextId(), profile.displayName);
+        AuthSession updated = AuthSession.authenticated(updatedRef, currentSession.getProvider(),
+                currentSession.getProvenance(), profile, tokens.getExpiresAtEpochMs(), releaseBuild);
+        try {
+            tokenStore.saveAccountSession(updatedRef.getUserId(), updated, tokens);
+        } catch (RuntimeException ex) {
+            return AppResult.error("Gagal menyimpan perubahan profil secara aman.", "token_store_error", true);
+        }
+        if (preferencesStore != null && remoteAiConsentPatch != null) {
+            preferencesStore.setRemoteAiConsent(remoteAiConsentPatch && profile.remoteAiConsent);
+        }
+        setSessionAndNotify(updated);
+        return result;
     }
 
     public AppResult<String> requestRecovery(String email) {
@@ -310,72 +325,84 @@ public final class AuthSessionManager {
         }
         AuthSession target = tokenStore.loadSessionMetadata(targetUserId);
         TokenPair tokens = tokenStore.loadTokens(targetUserId);
-        if (target == null || tokens == null) {
+        if (!isUsableStoredSession(targetUserId, target, tokens)) {
             return AppResult.unauthorized("Sesi akun tujuan tidak ditemukan. Silakan masuk ulang.");
         }
         tokenStore.setActiveUserId(targetUserId);
+        sessionGeneration++;
         setSessionAndNotify(target);
         return AppResult.success(target);
     }
 
     public synchronized void continueAsGuest() {
+        sessionGeneration++;
         tokenStore.setActiveUserId(null);
         setSessionAndNotify(AuthSession.guest());
     }
 
-    public synchronized AppResult<Boolean> logout() {
-        if (currentSession.isGuest()) {
-            return AppResult.success(Boolean.TRUE);
+    public AppResult<Boolean> logout() {
+        final TokenPair tokens;
+        synchronized (this) {
+            sessionGeneration++;
+            if (currentSession.isGuest()) return AppResult.success(Boolean.TRUE);
+            String userId = currentSession.getAccountRef().getUserId();
+            tokens = tokenStore.loadTokens(userId);
+            tokenStore.deleteAccountSession(userId);
+            tokenStore.setActiveUserId(null);
+            setSessionAndNotify(AuthSession.guest());
         }
-        String userId = currentSession.getAccountRef().getUserId();
-        TokenPair tokens = tokenStore.loadTokens(userId);
         if (tokens != null) {
             // Best-effort remote revocation; local credential wipe is mandatory even when offline.
-            apiClient.logout(tokens.getAccessToken(), tokens.getRefreshToken());
+            try {
+                apiClient.logout(tokens.getAccessToken(), tokens.getRefreshToken());
+            } catch (RuntimeException ignored) {
+                // Local credentials have already been erased.
+            }
         }
-        tokenStore.deleteAccountSession(userId);
-        tokenStore.setActiveUserId(null);
-        setSessionAndNotify(AuthSession.guest());
         return AppResult.success(Boolean.TRUE);
     }
 
     public AppResult<Boolean> deleteAccount(
-            long nowEpochMs,
-            String password,
-            String confirmDeletePhrase) {
-        if (getCurrentSession().isGuest()) {
-            return AppResult.unauthorized("Tidak ada akun aktif untuk dihapus.");
-        }
+            long nowEpochMs, String password, String confirmDeletePhrase) {
         AppResult<String> tokenRes = ensureFreshAccessToken(nowEpochMs);
-        if (tokenRes.getState() != AppResult.State.SUCCESS) {
-            return propagateError(tokenRes);
+        if (tokenRes.getState() != AppResult.State.SUCCESS) return propagateError(tokenRes);
+        final String userId;
+        final long requestGeneration;
+        synchronized (this) {
+            userId = currentSession.getAccountRef().getUserId();
+            requestGeneration = sessionGeneration;
         }
-        String userId = getCurrentAccountRef().getUserId();
-        AppResult<Boolean> res = apiClient.deleteSelf(
-                tokenRes.getData(),
-                password,
-                confirmDeletePhrase);
-        if (res.getState() == AppResult.State.SUCCESS) {
-            synchronized (this) {
+        AppResult<Boolean> result = apiClient.deleteSelf(tokenRes.getData(), password, confirmDeletePhrase);
+        synchronized (this) {
+            if (result.getState() == AppResult.State.SUCCESS) {
                 tokenStore.deleteAccountSession(userId);
+                if (preferencesStore != null) preferencesStore.clearAccountPreferences(userId);
+                if (!userId.equals(currentSession.getAccountRef().getUserId())) return AppResult.canceled();
                 tokenStore.setActiveUserId(null);
-                if (preferencesStore != null) {
-                    preferencesStore.setRemoteAiConsent(false);
-                }
                 setSessionAndNotify(AuthSession.guest());
+                return result;
             }
+            return requestGeneration == sessionGeneration ? result : AppResult.canceled();
         }
-        return res;
     }
+
+    private synchronized long currentGeneration() { return sessionGeneration; }
 
     private synchronized AppResult<AuthSession> acceptAuthResult(
             AppResult<JulangAuthApiClient.AuthPayload> apiRes,
             AuthSession.AuthProvider provider,
-            DataProvenance provenance) {
+            DataProvenance provenance, long requestGeneration) {
+        if (requestGeneration != sessionGeneration) return AppResult.canceled();
         if (apiRes.getState() != AppResult.State.SUCCESS) {
             return propagateError(apiRes);
         }
         JulangAuthApiClient.AuthPayload payload = apiRes.getData();
+        if (payload == null || payload.accountRef == null || payload.tokens == null
+                || payload.profile != null && !payload.accountRef.getUserId().equals(payload.profile.userId)
+                || payload.accountRef != null && payload.tokens != null
+                        && !Objects.equals(payload.accountRef.getSessionContextId(), payload.tokens.getSessionContextId())) {
+            return AppResult.error("Respons sesi tidak valid.", "auth_payload_mismatch", false);
+        }
         AuthSession session = AuthSession.authenticated(
                 payload.accountRef,
                 provider,
@@ -383,11 +410,19 @@ public final class AuthSessionManager {
                 payload.profile,
                 payload.tokens.getExpiresAtEpochMs(),
                 releaseBuild);
-        tokenStore.saveAccountSession(payload.accountRef.getUserId(), session, payload.tokens);
-        setSessionAndNotify(session);
-        if (preferencesStore != null && payload.profile != null) {
-            preferencesStore.setRemoteAiConsent(payload.profile.remoteAiConsent);
+        try {
+            tokenStore.saveAccountSession(payload.accountRef.getUserId(), session, payload.tokens);
+        } catch (RuntimeException ex) {
+            return AppResult.error("Gagal menyimpan sesi secara aman di perangkat ini.", "token_store_error", true);
         }
+        this.currentSession = session;
+        if (preferencesStore != null) {
+            preferencesStore.switchAccount(session.getAccountRef().getUserId());
+            if (payload.profile != null) preferencesStore.initializeRemoteAiConsent(payload.profile.remoteAiConsent);
+        }
+        // Authentication creates a new operation boundary even when the account ID is unchanged.
+        sessionGeneration++;
+        for (SessionObserver observer : observers) observer.onSessionChanged(session);
         return AppResult.success(session);
     }
 
@@ -400,7 +435,12 @@ public final class AuthSessionManager {
     }
 
     private void setSessionAndNotify(AuthSession next) {
+        if (!Objects.equals(currentSession.getAccountRef().getUserId(), next.getAccountRef().getUserId())
+                || !Objects.equals(currentSession.getAccountRef().getSessionContextId(), next.getAccountRef().getSessionContextId())) {
+            sessionGeneration++;
+        }
         this.currentSession = next;
+        if (preferencesStore != null) preferencesStore.switchAccount(next.getAccountRef().getUserId());
         for (SessionObserver observer : observers) {
             observer.onSessionChanged(next);
         }

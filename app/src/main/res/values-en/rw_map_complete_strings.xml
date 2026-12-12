@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Add stop</string>
+    <string name="rw_map_places_title">Places</string>
+    <string name="rw_map_no_ratings">No ratings yet</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d reviews)</string>
+    <string name="rw_map_ratings_unavailable">Ratings unavailable</string>
+    <string name="rw_map_choose_origin">Choose a starting place · preview only</string>
+    <string name="rw_map_route_from">From: %1$s</string>
+    <string name="rw_map_current_location">Current location</string>
+    <string name="rw_map_edit_stops">Edit stops</string>
+    <string name="rw_map_change_origin">Change start</string>
+    <string name="rw_map_move_earlier">Move earlier</string>
+    <string name="rw_map_move_later">Move later</string>
+    <string name="rw_map_remove_stop">Remove stop</string>
+    <string name="rw_map_alternatives">Route alternatives</string>
+    <string name="rw_map_directions">Directions</string>
+    <string name="rw_map_fix_map">Fix the map</string>
+    <string name="rw_map_weather_cached">cached</string>
+</resources>

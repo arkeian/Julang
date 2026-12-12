@@ -31,6 +31,7 @@ async function withAuthServer(
   options: {
     configOverrides?: Record<string, string>;
     googleVerifier?: GoogleIdTokenVerifier;
+    onAccountDeleted?: (userId: string) => Promise<void> | void;
   },
   fn: (baseUrl: string, recoveryTokens: Map<string, string>) => Promise<void>
 ): Promise<void> {
@@ -40,6 +41,7 @@ async function withAuthServer(
     config: makeConfig(options.configOverrides),
     googleVerifier: options.googleVerifier,
     logger,
+    onAccountDeleted: options.onAccountDeleted,
     onRecoveryTokenIssued: (email, token) => {
       recoveryTokens.set(email, token);
     },
@@ -73,6 +75,23 @@ async function postJson(baseUrl: string, path: string, body: unknown, token?: st
 }
 
 describe("auth & account lifecycle API", () => {
+  it("keeps account deletion retryable when domain cleanup temporarily fails", async () => {
+    let attempts = 0;
+    await withAuthServer({ onAccountDeleted() { if (++attempts === 1) throw new Error("synthetic cleanup outage"); } }, async baseUrl => {
+      const input = { username: "delete_retry", email: "delete_retry@example.invalid", password: "DeleteRetryPassword123", acceptedTerms: true };
+      const created = await postJson(baseUrl, "/api/v1/auth/register", input);
+      assert.equal(created.status, 201);
+      const remove = (token: string) => fetch(`${baseUrl}/api/v1/users/me`, { method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ password: input.password }) });
+      assert.equal((await remove(created.json.data.tokens.accessToken)).status, 500);
+      const retry = await postJson(baseUrl, "/api/v1/auth/login", { email: input.email, password: input.password });
+      assert.equal(retry.status, 200, "cleanup failure must not permanently remove the identity needed to retry");
+      assert.equal((await postJson(baseUrl, "/api/v1/auth/refresh", { refreshToken: created.json.data.tokens.refreshToken })).status, 401);
+      assert.equal((await remove(retry.json.data.tokens.accessToken)).status, 200);
+      assert.equal(attempts, 2);
+      assert.equal((await postJson(baseUrl, "/api/v1/auth/login", { email: input.email, password: input.password })).status, 401);
+    });
+  });
   it("registers, logs in, protects profile projection, and prevents user enumeration", async () => {
     await withAuthServer({}, async (baseUrl) => {
       const reg = await postJson(baseUrl, "/api/v1/auth/register", {

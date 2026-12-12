@@ -22,7 +22,8 @@ public final class RouteRef {
         public final double longitude;
 
         public LatLngPoint(double latitude, double longitude) {
-            if (latitude < -90.0 || latitude > 90.0 || longitude < -180.0 || longitude > 180.0) {
+            if (!Double.isFinite(latitude) || !Double.isFinite(longitude)
+                    || latitude < -90.0 || latitude > 90.0 || longitude < -180.0 || longitude > 180.0) {
                 throw new IllegalArgumentException("Invalid LatLngPoint coordinates");
             }
             this.latitude = latitude;
@@ -42,7 +43,7 @@ public final class RouteRef {
             this.instructionId = ContractIds.requireNonBlank("instructionId", instructionId);
             this.instructionText = ContractIds.requireNonBlank("instructionText", instructionText);
             this.roadName = roadName == null ? "" : roadName.trim();
-            if (distanceMeters < 0) {
+            if (!Double.isFinite(distanceMeters) || distanceMeters < 0) {
                 throw new IllegalArgumentException("distanceMeters must be >= 0");
             }
             this.distanceMeters = distanceMeters;
@@ -75,11 +76,15 @@ public final class RouteRef {
         if (geometry == null || geometry.size() < 2) {
             throw new IllegalArgumentException("Route geometry requires at least 2 points");
         }
+        if (geometry.contains(null) || (maneuvers != null && maneuvers.contains(null))) {
+            throw new IllegalArgumentException("Route points and maneuvers must not be null");
+        }
         this.geometry = Collections.unmodifiableList(new ArrayList<>(geometry));
         this.maneuvers = maneuvers == null
                 ? Collections.emptyList()
                 : Collections.unmodifiableList(new ArrayList<>(maneuvers));
-        if (distanceMeters < 0 || etaSeconds < 0) {
+        if (!Double.isFinite(distanceMeters) || !Double.isFinite(etaSeconds)
+                || distanceMeters < 0 || etaSeconds < 0) {
             throw new IllegalArgumentException("distanceMeters and etaSeconds must be >= 0");
         }
         this.distanceMeters = distanceMeters;

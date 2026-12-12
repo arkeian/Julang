@@ -15,19 +15,24 @@ public class CanonicalPlaceRepositoryTest {
     }
     @Test public void preservesAllIdsAndExcludesUnsupportedFacts() throws Exception {
         CanonicalPlaceRepository r = catalog();
-        assertEquals(16, r.listAll().size());
+        assertEquals(32, r.listAll().size());
         for (PlaceRef p : r.listAll()) {
             assertSame(p, r.findById(p.getPlaceId()));
             assertSame(p, r.findByProvider("julang_catalog", p.getSourceProviderId()));
             assertNull(p.getVerifiedAtEpochMs());
-            assertNull(p.getIanaTimezone());
-            assertNull(r.detail(p.getPlaceId()).openingHours);
+            assertNotNull(p.getIanaTimezone());
+            assertNotNull(r.detail(p.getPlaceId()).openingHours);
+            assertEquals(DataProvenance.PROVIDER_CACHED, p.getProvenance());
+            assertFalse(r.detail(p.getPlaceId()).sourceUrls.isEmpty());
             assertFalse(r.detail(p.getPlaceId()).mediaReuseApproved);
             for (ReworkTab tab : ReworkTab.values()) {
                 assertEquals(p.getPlaceId(), ReworkDeepLink.parse(
                     ReworkDeepLink.toPlace(tab, p.getPlaceId()).toUriString()).getPlaceId());
             }
         }
+        assertEquals("Asia/Makassar", r.findById("museum_lambung_mangkurat").getIanaTimezone());
+        assertEquals("Asia/Jayapura", r.findById("museum_loka_budaya").getIanaTimezone());
+        assertThrows(UnsupportedOperationException.class, () -> r.detail("borobudur").sourceUrls.clear());
     }
     @Test public void searchesAndCombinesCategoryWithoutInventingEntries() throws Exception {
         CanonicalPlaceRepository r = catalog();

@@ -75,6 +75,7 @@ public class AccountProfileFragment extends Fragment
     private ExecutorService executor;
 
     private AuthSessionManager sessionManager;
+    @Nullable private String renderedAccountId;
     private JulangPreferencesStore preferencesStore;
     private HostListener hostListener;
 
@@ -106,6 +107,7 @@ public class AccountProfileFragment extends Fragment
     private JulangTactileButton deleteBtn;
 
     private String pendingAvatarUrl;
+    @Nullable private AccountRef pendingAvatarRequester;
     private BackendEndpointConfig endpointConfig;
     private ActivityResultLauncher<PickVisualMediaRequest> pickAvatarLauncher;
     private ActivityResultLauncher<Void> takeAvatarPhotoLauncher;
@@ -124,12 +126,19 @@ public class AccountProfileFragment extends Fragment
         pickAvatarLauncher = registerForActivityResult(
                 new ActivityResultContracts.PickVisualMedia(),
                 uri -> {
-                    if (uri != null) uploadAvatarUri(uri);
+                    AccountRef requester = pendingAvatarRequester;
+                    pendingAvatarRequester = null;
+                    if (uri != null && isCurrentAvatarAccount(requester)) uploadAvatarUri(uri, requester);
                 });
         takeAvatarPhotoLauncher = registerForActivityResult(
                 new ActivityResultContracts.TakePicturePreview(),
                 bitmap -> {
-                    if (bitmap != null) uploadAvatarBitmap(bitmap);
+                    AccountRef requester = pendingAvatarRequester;
+                    pendingAvatarRequester = null;
+                    if (bitmap != null) {
+                        if (isCurrentAvatarAccount(requester)) uploadAvatarBitmap(bitmap, requester);
+                        else bitmap.recycle();
+                    }
                 });
     }
 
@@ -246,6 +255,7 @@ public class AccountProfileFragment extends Fragment
 
     @Override
     public void onDestroyView() {
+        pendingAvatarRequester = null;
         if (executor != null) {
             executor.shutdownNow();
         }
@@ -278,6 +288,13 @@ public class AccountProfileFragment extends Fragment
 
     private void renderSession(AuthSession session) {
         boolean isGuest = session == null || session.isGuest();
+        String accountId = isGuest ? null : session.getAccountRef().getUserId();
+        if (!java.util.Objects.equals(renderedAccountId, accountId)) {
+            pendingAvatarRequester = null;
+            pendingAvatarUrl = null;
+            bindAvatarPreview(null);
+            renderedAccountId = accountId;
+        }
         guestCard.setVisibility(isGuest ? View.VISIBLE : View.GONE);
         memberCard.setVisibility(isGuest ? View.GONE : View.VISIBLE);
         logoutBtn.setVisibility(isGuest ? View.GONE : View.VISIBLE);
@@ -318,13 +335,20 @@ public class AccountProfileFragment extends Fragment
             }
         } else {
             pendingAvatarUrl = null;
+            bindAvatarPreview(null);
         }
     }
 
     private void bindAvatarPreview(@Nullable String avatarUrl) {
         if (avatarImg == null) return;
         HttpCommunityApi api = new HttpCommunityApi(endpointConfig, sessionManager);
-        CommunityMediaHelper.bindImageWithFetcher(avatarImg, avatarUrl, api::downloadRelativeImage, executor);
+        AccountRef expected = sessionManager.getCurrentAccountRef();
+        CommunityMediaHelper.bindImageWithFetcher(avatarImg, avatarUrl,
+                api::downloadRelativeImage, executor, () -> {
+                    AccountRef current = sessionManager.getCurrentAccountRef();
+                    return expected.getUserId().equals(current.getUserId())
+                            && java.util.Objects.equals(expected.getSessionContextId(), current.getSessionContextId());
+                });
     }
 
     private void promptAvatarSource() {
@@ -335,6 +359,8 @@ public class AccountProfileFragment extends Fragment
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.rw_auth_profile_change_photo)
                 .setItems(choices, (d, which) -> {
+                    pendingAvatarRequester = sessionManager.getCurrentAccountRef();
+                    if (pendingAvatarRequester.isGuest()) return;
                     if (which == 0) {
                         takeAvatarPhotoLauncher.launch(null);
                     } else {
@@ -347,34 +373,44 @@ public class AccountProfileFragment extends Fragment
                 .show();
     }
 
-    private void uploadAvatarUri(Uri uri) {
+    private boolean isCurrentAvatarAccount(@Nullable AccountRef expected) {
+        if (expected == null || expected.isGuest() || sessionManager == null) return false;
+        AccountRef current = sessionManager.getCurrentAccountRef();
+        return expected.getUserId().equals(current.getUserId())
+                && java.util.Objects.equals(expected.getSessionContextId(), current.getSessionContextId());
+    }
+
+    private void uploadAvatarUri(Uri uri, AccountRef requester) {
         JulangFeedback.showShort(this, getString(R.string.rw_auth_profile_avatar_uploading));
+        android.content.Context context = requireContext().getApplicationContext();
         executor.execute(() -> {
-            byte[] jpeg = CommunityMediaHelper.compressToSanitizedJpeg(requireContext(), uri);
-            finishAvatarUpload(jpeg);
+            if (!isCurrentAvatarAccount(requester)) return;
+            byte[] jpeg = CommunityMediaHelper.compressToSanitizedJpeg(context, uri);
+            finishAvatarUpload(jpeg, requester);
         });
     }
 
-    private void uploadAvatarBitmap(Bitmap bitmap) {
+    private void uploadAvatarBitmap(Bitmap bitmap, AccountRef requester) {
         JulangFeedback.showShort(this, getString(R.string.rw_auth_profile_avatar_uploading));
         executor.execute(() -> {
             byte[] jpeg = CommunityMediaHelper.compressBitmapToJpeg(bitmap);
-            finishAvatarUpload(jpeg);
+            finishAvatarUpload(jpeg, requester);
         });
     }
 
-    private void finishAvatarUpload(@Nullable byte[] jpeg) {
-        AuthSession current = sessionManager.getCurrentSession();
-        if (jpeg == null || current == null || current.isGuest()) {
+    private void finishAvatarUpload(@Nullable byte[] jpeg, AccountRef requester) {
+        if (!isCurrentAvatarAccount(requester)) return;
+        if (jpeg == null) {
             mainHandler.post(() -> {
-                if (isAdded()) JulangFeedback.showError(this, getString(R.string.rw_auth_profile_avatar_failed));
+                if (isAdded() && getView() != null && isCurrentAvatarAccount(requester)) {
+                    JulangFeedback.showError(this, getString(R.string.rw_auth_profile_avatar_failed));
+                }
             });
             return;
         }
         HttpCommunityApi api = new HttpCommunityApi(endpointConfig, sessionManager);
         CommunityApi.Response res = api.uploadMedia(
-                sessionManager.getCurrentAccountRef().getUserId(),
-                sessionManager.getCurrentAccountRef().getSessionContextId(),
+                requester.getUserId(), requester.getSessionContextId(),
                 "image/jpeg",
                 jpeg);
         String uploadedUrl = null;
@@ -391,7 +427,7 @@ public class AccountProfileFragment extends Fragment
         }
         final String finalUrl = uploadedUrl;
         mainHandler.post(() -> {
-            if (!isAdded()) return;
+            if (!isAdded() || getView() == null || !isCurrentAvatarAccount(requester)) return;
             if (finalUrl != null) {
                 pendingAvatarUrl = finalUrl;
                 bindAvatarPreview(finalUrl);

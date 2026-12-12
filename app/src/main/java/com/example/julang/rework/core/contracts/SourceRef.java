@@ -10,6 +10,7 @@ public final class SourceRef {
     public enum SourceType {
         PLACE_CATALOG,
         THREAD,
+        COMMENT,
         REVIEW,
         WEATHER,
         ASSET

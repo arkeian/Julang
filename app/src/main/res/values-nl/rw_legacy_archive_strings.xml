@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_legacy_archive_title">Archief van eerdere gesprekken</string>
+    <string name="rw_legacy_archive_notice">Eerdere gesprekken staan alleen op dit apparaat en worden niet gepubliceerd. Afzendernamen zijn oude labels, geen geverifieerde accounts.</string>
+    <string name="rw_legacy_archive_retry">Opnieuw proberen</string>
+    <string name="rw_legacy_archive_loading">Archief openen…</string>
+    <string name="rw_legacy_archive_room">Eerdere ruimte: %1$s</string>
+    <string name="rw_legacy_archive_previous">Vorige</string>
+    <string name="rw_legacy_archive_next">Volgende</string>
+    <string name="rw_legacy_archive_error">Het archief kon niet worden gelezen. De oorspronkelijke gegevens blijven bewaard. Probeer opnieuw.</string>
+    <string name="rw_legacy_archive_empty">Hier zijn geen eerdere gesprekken.</string>
+    <string name="rw_legacy_archive_sender">Oorspronkelijke naam: %1$s</string>
+    <string name="rw_legacy_archive_count">%1$d berichten</string>
+</resources>

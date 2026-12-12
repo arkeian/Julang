@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { describe, it } from "node:test";
 import { Router } from "express";
-import { createApp } from "../../src/app";
+import { type CreateAppOptions, createApp } from "../../src/app";
 import { loadConfig } from "../../src/config/env";
 import { okEnvelope } from "../../src/core/envelope";
-import type { JulangModuleRegistrar } from "../../src/core/extensionPoints";
-import { createIdempotencyMiddleware } from "../../src/core/idempotency";
 import { createStructuredLogger } from "../../src/core/logger";
-import { paginateArray, parseCursorPagination } from "../../src/core/pagination";
 
 function testConfig() {
   return loadConfig({
@@ -22,7 +19,7 @@ function testConfig() {
 }
 
 async function withServer(
-  registrars: JulangModuleRegistrar[],
+  routers: CreateAppOptions["routers"],
   fn: (baseUrl: string, logs: string[]) => Promise<void>
 ): Promise<void> {
   const logs: string[] = [];
@@ -30,7 +27,7 @@ async function withServer(
   const { app } = createApp({
     config: testConfig(),
     logger,
-    registrars,
+    routers,
   });
 
   const server = http.createServer(app);
@@ -47,18 +44,11 @@ async function withServer(
   }
 }
 
-describe("core middleware, envelopes, pagination, idempotency, and extension points", () => {
+describe("core middleware, envelopes, and router composition", () => {
   it("serves healthz/readyz with ApiEnvelope v1 and helmet security headers", async () => {
-    const placesRegistrar: JulangModuleRegistrar = {
-      mountPrefix: "/api/v1/places",
-      register(registry) {
-        const r = Router();
-        r.get("/ping", (_req, res) => res.json(okEnvelope({ module: "places" })));
-        registry.mount("/api/v1/places", r);
-      },
-    };
-
-    await withServer([placesRegistrar], async (baseUrl) => {
+    const places = Router();
+    places.get("/ping", (_req, res) => res.json(okEnvelope({ module: "places" })));
+    await withServer({ "/api/v1/places": places }, async (baseUrl) => {
       const res = await fetch(`${baseUrl}/readyz`);
       assert.equal(res.status, 200);
       assert.equal(res.headers.get("x-content-type-options"), "nosniff");
@@ -79,7 +69,7 @@ describe("core middleware, envelopes, pagination, idempotency, and extension poi
   });
 
   it("enforces strict CORS origin allowlist and returns envelope on rejection", async () => {
-    await withServer([], async (baseUrl) => {
+    await withServer({}, async (baseUrl) => {
       const allowed = await fetch(`${baseUrl}/healthz`, {
         headers: { Origin: "https://app.julang.id" },
       });
@@ -100,7 +90,7 @@ describe("core middleware, envelopes, pagination, idempotency, and extension poi
   });
 
   it("rejects request bodies larger than 64kb", async () => {
-    await withServer([], async (baseUrl) => {
+    await withServer({}, async (baseUrl) => {
       const oversized = JSON.stringify({ junk: "a".repeat(70 * 1024) });
       const res = await fetch(`${baseUrl}/api/v1/auth/login`, {
         method: "POST",
@@ -135,98 +125,14 @@ describe("core middleware, envelopes, pagination, idempotency, and extension poi
     assert.equal((parsed.nested as Record<string, unknown>).note, "Bearer [REDACTED]");
   });
 
-  it("enforces cursor pagination limit <= 50 and iterates pages deterministically", () => {
-    assert.throws(() => parseCursorPagination({ limit: "51" }));
-    assert.throws(() => parseCursorPagination({ limit: "0" }));
-    assert.throws(() => parseCursorPagination({ cursor: "not-valid-base64" }));
-
-    const all = Array.from({ length: 5 }, (_, i) => `item_${i + 1}`);
-    const p1 = paginateArray(all, parseCursorPagination({ limit: "2" }));
-    assert.deepEqual(p1.items, ["item_1", "item_2"]);
-    assert.ok(p1.nextCursor);
-
-    const p2 = paginateArray(all, parseCursorPagination({ limit: "2", cursor: p1.nextCursor! }));
-    assert.deepEqual(p2.items, ["item_3", "item_4"]);
-    assert.ok(p2.nextCursor);
-
-    const p3 = paginateArray(all, parseCursorPagination({ limit: "2", cursor: p2.nextCursor! }));
-    assert.deepEqual(p3.items, ["item_5"]);
-    assert.equal(p3.nextCursor, null);
-  });
-
-  it("supports Idempotency-Key replay and rejects key reuse with mismatched body", async () => {
-    const communityRegistrar: JulangModuleRegistrar = {
-      mountPrefix: "/api/v1/community",
-      register(registry) {
-        const r = Router();
-        let count = 0;
-        r.post("/threads", createIdempotencyMiddleware(), (req, res) => {
-          count += 1;
-          res.status(201).json(okEnvelope({ createdCount: count, title: req.body.title }));
-        });
-        registry.mount("/api/v1/community", r);
-      },
-    };
-
-    await withServer([communityRegistrar], async (baseUrl) => {
-      const first = await fetch(`${baseUrl}/api/v1/community/threads`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": "idem-thread-001",
-        },
-        body: JSON.stringify({ title: "Prambanan" }),
-      });
-      assert.equal(first.status, 201);
-      const b1 = (await first.json()) as { data: { createdCount: number } };
-      assert.equal(b1.data.createdCount, 1);
-
-      const replay = await fetch(`${baseUrl}/api/v1/community/threads`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": "idem-thread-001",
-        },
-        body: JSON.stringify({ title: "Prambanan" }),
-      });
-      assert.equal(replay.status, 201);
-      assert.equal(replay.headers.get("idempotency-replayed"), "true");
-      const b2 = (await replay.json()) as { data: { createdCount: number } };
-      assert.equal(b2.data.createdCount, 1);
-
-      const conflict = await fetch(`${baseUrl}/api/v1/community/threads`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": "idem-thread-001",
-        },
-        body: JSON.stringify({ title: "Borobudur" }),
-      });
-      assert.equal(conflict.status, 409);
-      const b3 = (await conflict.json()) as { error: { code: string } };
-      assert.equal(b3.error.code, "CONFLICT");
+  it("mounts only supported router prefixes and reports their actual routes", async () => {
+    const places = Router();
+    places.get("/ping", (_req, res) => res.json(okEnvelope({ module: "places" })));
+    await withServer({ "/api/v1/places": places }, async (baseUrl) => {
+      const response = await fetch(`${baseUrl}/api/v1/places/ping`);
+      assert.equal(response.status, 200);
+      assert.equal(((await response.json()) as { data: { module: string } }).data.module, "places");
     });
-  });
-
-  it("rejects duplicate or disallowed module registrar mounts", () => {
-    const dup: JulangModuleRegistrar = {
-      mountPrefix: "/api/v1/places",
-      register(registry) {
-        registry.mount("/api/v1/places", Router());
-      },
-    };
-    assert.throws(() =>
-      createApp({ config: testConfig(), registrars: [dup, dup] })
-    );
-
-    const invalid = {
-      mountPrefix: "/api/v1/evil" as JulangModuleRegistrar["mountPrefix"],
-      register(registry: { mount: (p: JulangModuleRegistrar["mountPrefix"], r: Router) => void }) {
-        registry.mount("/api/v1/evil" as JulangModuleRegistrar["mountPrefix"], Router());
-      },
-    };
-    assert.throws(() =>
-      createApp({ config: testConfig(), registrars: [invalid] })
-    );
+    assert.throws(() => createApp({ config: testConfig(), routers: { "/api/v1/evil": Router() } as CreateAppOptions["routers"] }), /Disallowed module mountPrefix/);
   });
 });

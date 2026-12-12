@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_add_stop">Añadir parada</string>
+    <string name="rw_map_places_title">Lugares</string>
+    <string name="rw_map_no_ratings">Sin valoraciones</string>
+    <string name="rw_map_rating">%1$.1f★ (%2$d reseñas)</string>
+    <string name="rw_map_ratings_unavailable">Valoraciones no disponibles</string>
+    <string name="rw_map_choose_origin">Elige el origen · solo vista previa</string>
+    <string name="rw_map_route_from">Desde: %1$s</string>
+    <string name="rw_map_current_location">Ubicación actual</string>
+    <string name="rw_map_edit_stops">Editar paradas</string>
+    <string name="rw_map_change_origin">Cambiar origen</string>
+    <string name="rw_map_move_earlier">Mover antes</string>
+    <string name="rw_map_move_later">Mover después</string>
+    <string name="rw_map_remove_stop">Eliminar parada</string>
+    <string name="rw_map_alternatives">Rutas alternativas</string>
+    <string name="rw_map_directions">Indicaciones</string>
+    <string name="rw_map_fix_map">Corregir el mapa</string>
+    <string name="rw_map_weather_cached">guardado</string>
+</resources>

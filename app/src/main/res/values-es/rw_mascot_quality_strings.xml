@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_mascot_companion_cd">Acceso directo a Julang AI. Toca dos veces para abrir el asistente cultural; mantén pulsado para ver las opciones de diseño y silencio.</string>
+    <string name="rw_mascot_snippet_close_cd">Cerrar mensaje breve de Julang</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_navigation_location_required">Aktifkan lokasi tepat dan tunggu isyarat GPS yang tepat untuk memulakan atau menyambung navigasi.</string>
+    <string name="rw_map_precise_location_title">Lokasi tepat diperlukan</string>
+    <string name="rw_map_open_app_settings">Buka tetapan aplikasi</string>
+    <string name="rw_map_walk_steps">%1$d langkah</string>
+    <string name="rw_map_walk_steps_unavailable">Kiraan langkah tidak tersedia</string>
+</resources>

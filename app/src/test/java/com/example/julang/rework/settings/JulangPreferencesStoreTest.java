@@ -82,16 +82,32 @@ public class JulangPreferencesStoreTest {
     }
 
     @Test
-    public void remoteAiConsentDefaultsOnWhenConfiguredAndHonorsExplicitOptOut() {
+    public void remoteAiConsentRequiresOptInEvenWhenKeyConfigured() {
         JulangPreferencesStore store = new JulangPreferencesStore(
                 new InMemoryBackend(), new InMemoryBackend(), true);
 
+        assertFalse(store.snapshot().remoteAiConsent);
+        store.setRemoteAiConsent(true);
         assertTrue(store.snapshot().remoteAiConsent);
 
         store.setRemoteAiConsent(false);
         assertFalse(store.snapshot().remoteAiConsent);
 
         store.resetToSystemDefaults();
-        assertTrue(store.snapshot().remoteAiConsent);
+        assertFalse(store.snapshot().remoteAiConsent);
+    }
+
+    @Test
+    public void consentMigrationPreservesChoicesWithoutExplicitMarker() {
+        for (boolean previousChoice : new boolean[] {false, true}) {
+            InMemoryBackend account = new InMemoryBackend();
+            account.putBoolean("rw_remote_ai_consent", previousChoice);
+            JulangPreferencesStore store = new JulangPreferencesStore(new InMemoryBackend(), account, true);
+            assertEquals(previousChoice, store.snapshot().remoteAiConsent);
+            store.switchAccountBackend(new InMemoryBackend());
+            assertFalse(store.snapshot().remoteAiConsent);
+            store.switchAccountBackend(account);
+            assertEquals(previousChoice, store.snapshot().remoteAiConsent);
+        }
     }
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_legacy_archive_title">Arsip Diskusi Lama</string>
+    <string name="rw_legacy_archive_notice">Percakapan lama hanya tersimpan di perangkat ini dan tidak dipublikasikan. Nama pengirim adalah label lama, bukan akun yang diverifikasi.</string>
+    <string name="rw_legacy_archive_retry">Coba lagi</string>
+    <string name="rw_legacy_archive_loading">Membuka arsip…</string>
+    <string name="rw_legacy_archive_room">Ruang lama: %1$s</string>
+    <string name="rw_legacy_archive_previous">Sebelumnya</string>
+    <string name="rw_legacy_archive_next">Berikutnya</string>
+    <string name="rw_legacy_archive_error">Arsip belum dapat dibaca. Data asli tetap disimpan. Coba lagi.</string>
+    <string name="rw_legacy_archive_empty">Tidak ada percakapan lama di sini.</string>
+    <string name="rw_legacy_archive_sender">Nama lama: %1$s</string>
+    <string name="rw_legacy_archive_count">%1$d pesan</string>
+</resources>

@@ -73,7 +73,7 @@ public final class WeatherDailyAdapter extends RecyclerView.Adapter<WeatherDaily
         holder.root.setBackground(bg);
 
         WmoWeatherCatalog.Entry entry = WmoWeatherCatalog.lookup(d.weatherCode);
-        holder.dateTv.setText(d.dateIso);
+        holder.dateTv.setText(friendlyDate(d.dateIso));
         holder.dateTv.setTextColor(tokens.ink);
         holder.dateTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f * profile.fontScaleMultiplier);
 
@@ -112,6 +112,18 @@ public final class WeatherDailyAdapter extends RecyclerView.Adapter<WeatherDaily
             dateTv = itemView.findViewById(R.id.rw_weather_daily_date_tv);
             labelTv = itemView.findViewById(R.id.rw_weather_daily_label_tv);
             tempTv = itemView.findViewById(R.id.rw_weather_daily_temp_tv);
+        }
+    }
+
+    /** "2026-12-12" becomes "Sabtu, 12 Des"; falls back to the raw value if it cannot be parsed. */
+    static String friendlyDate(String iso) {
+        try {
+            java.text.SimpleDateFormat in = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            in.setLenient(false);
+            java.util.Date date = in.parse(iso);
+            return new java.text.SimpleDateFormat("EEEE, d MMM", Locale.getDefault()).format(date);
+        } catch (Exception e) {
+            return iso;
         }
     }
 }

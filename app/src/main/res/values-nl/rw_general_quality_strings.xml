@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Julang</string>
+    <string name="app_tagline">Cultuur vieren, de archipel verkennen</string>
+    <string name="team_name">Groep 12</string>
+    <string name="ok">Begrepen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="close">Sluiten</string>
+    <string name="save">Opslaan</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="loading">Laden…</string>
+    <string name="back">Terug</string>
+    <string name="share">Delen</string>
+    <string name="delete">Verwijderen</string>
+    <string name="settings">Instellingen</string>
+    <string name="unknown">Onbekend</string>
+    <string name="offline">Offline</string>
+    <string name="online">Online</string>
+    <string name="optional">Optioneel</string>
+    <string name="splash_loading">Cultuurkaart voorbereiden…</string>
+</resources>

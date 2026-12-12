@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_recognize_context">Kenal pasti foto di tempat ini</string>
+    <string name="rw_discover_navigation_missing">Paparan pengecaman tidak dapat dibuka dari halaman ini.</string>
+    <string name="rw_discover_info_source_btn">Maklumat sumber</string>
+    <string name="rw_discover_info_source_title">Tentang maklumat tempat</string>
+    <string name="rw_discover_source_unknown">Data berasal daripada katalog asas Julang. Waktu buka, maklumat hubungan rasmi dan tarikh pengesahan lapangan belum tersedia—sahkan dengan pengurus sebelum berkunjung.</string>
+    <string name="rw_discover_camera_denied">Kebenaran kamera belum diberikan. Anda masih boleh memilih foto dari galeri atau membenarkannya dalam Tetapan.</string>
+    <string name="rw_discover_picker_only">Pilih foto menggunakan pemilih imej peranti.</string>
+    <string name="rw_discover_privacy_info_title">Privasi pengecaman foto</string>
+    <string name="rw_discover_privacy_intro">Semua analisis visual dilakukan pada peranti tanpa memuat naik foto atau lokasi anda. Label visual ialah anggaran awal dan tidak mengesahkan identiti rasmi sesuatu tempat.</string>
+    <string name="rw_discover_photo_choose">Ambil atau pilih foto untuk mula mengenal pasti objek budaya.</string>
+    <string name="rw_discover_photo_alt">Pratonton foto untuk pengecaman pada peranti</string>
+    <string name="rw_discover_camera_consent_title">Benarkan akses kamera?</string>
+    <string name="rw_discover_camera_consent_body">Foto dianalisis pada peranti anda sahaja dan tidak dimuat naik secara automatik. Elakkan mengambil gambar wajah, dokumen peribadi atau maklumat sensitif.</string>
+    <string name="rw_discover_demo">Lihat contoh</string>
+    <string name="rw_discover_upload_action">Kongsi foto ke tempat ini</string>
+    <string name="rw_discover_account_reset">Akaun bertukar. Pilih semula foto untuk melindungi privasi anda.</string>
+    <string name="rw_discover_camera_missing">Kamera belakang tidak tersedia. Gunakan galeri atau contoh ilustrasi.</string>
+    <string name="rw_discover_camera_active">Kamera sedia. Halakan ke objek dan ketik Ambil gambar sekarang.</string>
+    <string name="rw_discover_camera_canceled">Pengambilan gambar dibatalkan.</string>
+    <string name="rw_discover_camera_error">Kamera tidak dapat dibuka. Cuba lagi atau pilih dari galeri.</string>
+    <string name="rw_discover_camera_first">Buka kamera dahulu sebelum mengambil foto.</string>
+    <string name="rw_discover_capture_error">Gagal menyimpan imej. Sila cuba lagi.</string>
+    <string name="rw_discover_storage_error">Storan sementara penuh atau tidak tersedia. Pilih imej dari galeri.</string>
+    <string name="rw_discover_busy">Tunggu sehingga analisis selesai…</string>
+    <string name="rw_discover_preparing">Menyediakan foto…</string>
+    <string name="rw_discover_image_error">Imej tidak dapat dibaca atau terlalu besar (maksimum 12 MB / 24 MP).</string>
+    <string name="rw_discover_analyzing">Mengenal pasti bentuk dan ciri visual…</string>
+    <string name="rw_discover_model_error">Pengecaman pada peranti belum sedia. Cuba lagi nanti.</string>
+</resources>

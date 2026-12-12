@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rw_downloads_intro">Muat turun adegan 3D prarender untuk dinikmati di luar talian.</string>
+    <string name="rw_downloads_wifi_only">Muat turun melalui Wi-Fi sahaja</string>
+    <string name="rw_downloads_empty">Tiada pakej tambahan tersedia lagi.</string>
+    <string name="rw_downloads_state_available">Sedia dimuat turun</string>
+    <string name="rw_downloads_state_waiting_wifi">Menunggu Wi-Fi</string>
+    <string name="rw_downloads_state_downloading">Memuat turun · %1$d%%</string>
+    <string name="rw_downloads_state_paused">Dijeda</string>
+    <string name="rw_downloads_state_verifying">Menyemak integriti SHA-256…</string>
+    <string name="rw_downloads_state_installed">Dipasang &amp; disahkan</string>
+    <string name="rw_downloads_state_failed">Gagal · ketik Cuba lagi</string>
+    <string name="rw_downloads_state_storage">Storan peranti penuh</string>
+    <string name="rw_downloads_action_download">Muat turun pakej</string>
+    <string name="rw_downloads_action_pause">Jeda</string>
+    <string name="rw_downloads_action_resume">Sambung</string>
+    <string name="rw_downloads_action_cancel">Batal</string>
+    <string name="rw_downloads_action_retry">Cuba lagi</string>
+    <string name="rw_downloads_action_delete">Padam pakej</string>
+    <string name="rw_downloads_meta_line">Versi %1$s · %2$s · Lesen %3$s · Dikemas kini %4$s</string>
+    <string name="rw_downloads_confirm_title">Muat turun pakej adegan?</string>
+    <string name="rw_downloads_confirm_body">Pakej \"%1$s\" bersaiz %2$s akan disimpan pada peranti dan disahkan dengan SHA-256.</string>
+    <string name="rw_downloads_confirm_yes">Mula muat turun</string>
+    <string name="rw_downloads_confirm_no">Batal</string>
+    <string name="rw_downloads_delete_title">Padam pakej luar talian?</string>
+    <string name="rw_downloads_delete_body">Pakej \"%1$s\" akan dipadam untuk mengosongkan ruang storan.</string>
+    <string name="rw_downloads_delete_yes">Padam</string>
+    <string name="rw_landmarks_zoom_toggle">Zum sudut pandang</string>
+    <string name="rw_landmarks_hotspots_heading">Titik cerita (alternatif teks)</string>
+    <string name="rw_landmarks_hotspot_select">Ketik titik pada gambar atau pilih daripada senarai untuk membaca kisahnya.</string>
+    <string name="rw_landmarks_missing_title">Adegan 3D belum tersedia</string>
+    <string name="rw_landmarks_missing_body">Tempat ini belum mempunyai pakej adegan 3D. Gunakan peta atau butiran 2D untuk menerokainya.</string>
+    <string name="rw_landmarks_low_ram_notice">Mod jimat memori aktif: resolusi rendah memastikan peranti lancar.</string>
+    <string name="rw_landmarks_fallback_2d">Pratonton 2D disyorkan: memori grafik peranti terhad untuk adegan 3D.</string>
+    <string name="rw_landmarks_image_desc">%1$s, pembinaan semula ilustratif dari sudut %2$s</string>
+</resources>

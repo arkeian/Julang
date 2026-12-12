@@ -13,6 +13,9 @@ import com.example.julang.rework.core.contracts.PreferencesContract.RouteAudioMo
 import com.example.julang.rework.core.contracts.PreferencesContract.ThemeMode;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -75,7 +78,8 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
 
     private final KeyValueBackend deviceBackend;
     private KeyValueBackend accountBackend;
-    private final boolean remoteAiConsentDefault;
+    private final Function<String, KeyValueBackend> accountBackendFactory;
+    private String accountUserId = "guest_local";
     private final List<PreferenceObserver> observers = new CopyOnWriteArrayList<>();
 
     public static JulangPreferencesStore create(Context context, String accountUserId) {
@@ -91,8 +95,8 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
                 ? "guest_local" : accountUserId.trim().replaceAll("[^a-zA-Z0-9_-]", "_");
         return new JulangPreferencesStore(
                 new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_device", Context.MODE_PRIVATE)),
-                new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_account_" + safeAccount, Context.MODE_PRIVATE)),
-                remoteAiConsentDefault);
+                id -> new SharedPreferencesBackend(app.getSharedPreferences("rw_settings_account_" + id, Context.MODE_PRIVATE)),
+                safeAccount);
     }
 
     public JulangPreferencesStore(KeyValueBackend deviceBackend, KeyValueBackend accountBackend) {
@@ -105,8 +109,49 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
             boolean remoteAiConsentDefault) {
         this.deviceBackend = deviceBackend;
         this.accountBackend = accountBackend;
-        this.remoteAiConsentDefault = remoteAiConsentDefault;
+        Map<String, KeyValueBackend> accounts = new HashMap<>();
+        accounts.put(accountUserId, accountBackend);
+        this.accountBackendFactory = id -> accounts.computeIfAbsent(id, ignored -> new MemoryBackend());
         migrateIfNeeded();
+    }
+
+    public JulangPreferencesStore(KeyValueBackend deviceBackend,
+            Function<String, KeyValueBackend> accountBackendFactory, String accountUserId) {
+        this.deviceBackend = deviceBackend;
+        this.accountBackendFactory = accountBackendFactory;
+        this.accountUserId = accountUserId;
+        this.accountBackend = accountBackendFactory.apply(accountUserId);
+        migrateIfNeeded();
+    }
+
+    private static final class MemoryBackend implements KeyValueBackend {
+        private final Map<String, Object> values = new HashMap<>();
+        @Override public String getString(String key, String fallback) { return (String) values.getOrDefault(key, fallback); }
+        @Override public int getInt(String key, int fallback) { return (Integer) values.getOrDefault(key, fallback); }
+        @Override public boolean getBoolean(String key, boolean fallback) { return (Boolean) values.getOrDefault(key, fallback); }
+        @Override public void putString(String key, String value) { values.put(key, value); }
+        @Override public void putInt(String key, int value) { values.put(key, value); }
+        @Override public void putBoolean(String key, boolean value) { values.put(key, value); }
+        @Override public void clearAll() { values.clear(); }
+    }
+
+    public synchronized void switchAccount(String userId) {
+        String resolved = userId == null ? "guest_local" : userId;
+        if (resolved.equals(accountUserId)) return;
+        accountBackend = accountBackendFactory.apply(resolved);
+        accountUserId = resolved;
+        notifyObservers();
+    }
+
+    public synchronized void clearAccountPreferences(String userId) {
+        accountBackendFactory.apply(userId).clearAll();
+        if (userId.equals(accountUserId)) notifyObservers();
+    }
+
+    public synchronized void initializeRemoteAiConsent(boolean consented) {
+        boolean storedWithTrueDefault = accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, true);
+        boolean storedWithFalseDefault = accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, false);
+        if (storedWithTrueDefault != storedWithFalseDefault) setRemoteAiConsent(consented);
     }
 
     private void migrateIfNeeded() {
@@ -145,14 +190,12 @@ public final class JulangPreferencesStore implements PreferencesContract.Prefere
                 deviceBackend.getBoolean(KEY_SIMPLIFIED_MAP, def.simplifiedMapStyle),
                 parseEnum(Density.class, deviceBackend.getString(KEY_DENSITY, def.density.name()), def.density),
                 deviceBackend.getBoolean(KEY_WIFI_ONLY, def.wifiOnlyDownloads),
-                resolvedRemoteAiConsent(def.remoteAiConsent));
+                resolvedRemoteAiConsent());
     }
 
-    private boolean resolvedRemoteAiConsent(boolean systemDefault) {
-        if (accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT_EXPLICIT, false)) {
-            return accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, systemDefault);
-        }
-        return remoteAiConsentDefault || systemDefault;
+    private boolean resolvedRemoteAiConsent() {
+        // Key configuration is not consent; preserve choices stored before the explicit marker existed.
+        return accountBackend.getBoolean(KEY_REMOTE_AI_CONSENT, false);
     }
 
     public synchronized void setThemeMode(ThemeMode mode) {

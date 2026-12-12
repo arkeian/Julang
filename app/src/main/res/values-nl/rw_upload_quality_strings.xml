@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_place_first">Kies eerst een plek via Ontdekken als je een foto wilt delen.</string>
+    <string name="rw_discover_own_photo_first">Maak of kies een eigen foto om te delen; de voorbeeldafbeelding kan niet worden geüpload.</string>
+    <string name="rw_discover_upload_signin">Log in op je Julang-account voordat je een foto deelt.</string>
+    <string name="rw_discover_upload_description">Beschrijf deze foto (max. 200 tekens)</string>
+    <string name="rw_discover_upload_rights">Ik ben eigenaar van deze foto, de foto bevat geen persoonsgegevens van anderen en ik stem ermee in deze onder de CC BY 4.0-licentie op naam van mijn account te delen.</string>
+    <string name="rw_discover_upload_title">Een foto delen bij deze plek?</string>
+    <string name="rw_discover_upload_body">Locatiemetadata worden vóór verzending verwijderd. Een moderator beoordeelt de foto voordat deze openbaar wordt en je kunt de foto altijd verwijderen.</string>
+    <string name="rw_discover_upload_send">Foto verzenden</string>
+    <string name="rw_discover_upload_invalid">Vul een beschrijving in en vink de rechtenverklaring aan.</string>
+    <string name="rw_discover_uploading">Foto verzenden…</string>
+    <string name="rw_discover_encoded_large">De foto is na verwerking nog steeds te groot. Kies een andere foto.</string>
+    <string name="rw_discover_upload_received">Foto ontvangen en wacht op beoordeling door een moderator.</string>
+    <string name="rw_discover_upload_account_changed">Het account is gewijzigd voordat het verzenden was voltooid.</string>
+    <string name="rw_discover_region_unknown">Indonesië</string>
+    <string name="rw_discover_filter_selected">Actieve categorie: %1$s</string>
+    <string name="rw_discover_explore_place">Details van %1$s openen</string>
+    <string name="rw_discover_unavailable_action">%1$s · binnenkort</string>
+    <string name="rw_discover_labels_heading">Visuele resultaten op het apparaat</string>
+    <string name="rw_discover_labels_demo_tag">Voorbeeldillustratie van een tempel in de archipel</string>
+    <string name="rw_discover_labels_empty">Geen opvallende visuele kenmerken gevonden. Probeer een lichtere en duidelijkere foto.</string>
+    <string name="rw_discover_labels_warning">Voorlopige aanwijzing op het apparaat: vergelijk deze met informatieborden ter plaatse.</string>
+    <string name="rw_discover_image_reselect">Kies de foto opnieuw om de analyse voort te zetten en je privacy te beschermen.</string>
+    <string name="rw_discover_illustration_alt">Illustratie van een culturele vallei in de archipel met een tempel, meru-heiligdom, kokospalmen en stenen pad</string>
+</resources>

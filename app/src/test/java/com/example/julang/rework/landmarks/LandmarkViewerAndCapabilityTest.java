@@ -65,6 +65,35 @@ public class LandmarkViewerAndCapabilityTest {
     }
 
     @Test
+    public void rejectsTraversalDimensionsAndInvalidHotspots() throws Exception {
+        LandmarkSceneModel model;
+        try (FileInputStream in = new FileInputStream(resolveAsset(
+                "src/main/assets/rework/landmarks/landmark_catalog_v1.json"))) {
+            model = LandmarkSceneModel.fromStream(in);
+        }
+        LandmarkSceneModel.Viewpoint view = model.viewpoints.get(0);
+        String name = view.fileName;
+        view.fileName = "../private.png";
+        assertInvalid(model);
+        view.fileName = name;
+        int width = view.width;
+        view.width = 100000;
+        assertInvalid(model);
+        view.width = width;
+        view.hotspots.get(0).xRatio = Float.NaN;
+        assertInvalid(model);
+    }
+
+    private static void assertInvalid(LandmarkSceneModel model) {
+        try {
+            model.validate();
+            org.junit.Assert.fail("Invalid scene accepted");
+        } catch (IllegalArgumentException expected) {
+            // Rejected at the scene trust boundary.
+        }
+    }
+
+    @Test
     public void capabilityCheckerDowngradesLowHeapAndMissingPackSafely() {
         assertEquals(
                 LandmarkCapabilityChecker.Tier.FALLBACK_2D,

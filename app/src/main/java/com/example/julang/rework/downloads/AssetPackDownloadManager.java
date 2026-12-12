@@ -3,6 +3,7 @@ package com.example.julang.rework.downloads;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.io.RandomAccessFile;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,6 +69,7 @@ public final class AssetPackDownloadManager {
         void onStateChanged(PackState nextState);
     }
 
+    private final Object activationLock = PackArchiveVerifier.ACTIVATION_LOCK;
     private final File packsRootDir;
     private final Transport transport;
     private final Map<String, PackState> states = new ConcurrentHashMap<>();
@@ -79,12 +81,27 @@ public final class AssetPackDownloadManager {
         this.transport = transport;
     }
 
+    private static void validateManifest(AssetPackManifest manifest) {
+        if (manifest == null || manifest.packId == null
+                || !manifest.packId.matches("[a-zA-Z0-9_-]{1,64}") || manifest.byteSize <= 0) {
+            throw new IllegalArgumentException("Invalid asset pack manifest");
+        }
+    }
+
     public PackState inspectInitialState(AssetPackManifest manifest) {
+        validateManifest(manifest);
         File installedDir = new File(packsRootDir, manifest.packId);
         File partialFile = new File(packsRootDir, manifest.packId + ".part");
         Status initial = Status.AVAILABLE;
         long bytes = 0L;
-        if (installedDir.isDirectory() && new File(installedDir, "scene.json").isFile()) {
+        synchronized (activationLock) {
+            try {
+                PackArchiveVerifier.recoverBackup(installedDir);
+            } catch (IOException ignored) {
+                return update(manifest, Status.FAILED, 0L, "RECOVERY_ERROR", null);
+            }
+        }
+        if (isVerifiedInstall(installedDir, manifest)) {
             initial = Status.INSTALLED;
             bytes = manifest.byteSize;
         } else if (partialFile.isFile()) {
@@ -94,6 +111,19 @@ public final class AssetPackDownloadManager {
         PackState s = new PackState(manifest, initial, bytes, null);
         states.put(manifest.packId, s);
         return s;
+    }
+
+    private boolean isVerifiedInstall(File directory, AssetPackManifest manifest) {
+        File marker = new File(directory, ".verified-sha256");
+        if (!new File(directory, "scene.json").isFile() || manifest.sha256 == null) return false;
+        try (InputStream in = new java.io.FileInputStream(marker)) {
+            byte[] data = new byte[65];
+            int count = in.read(data);
+            return count == 64 && in.read() == -1
+                    && manifest.sha256.equalsIgnoreCase(new String(data, 0, count, StandardCharsets.US_ASCII));
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 
     public PackState getState(String packId) {
@@ -106,6 +136,7 @@ public final class AssetPackDownloadManager {
             boolean isOnUnmeteredNetwork,
             long usableStorageBytes,
             Observer observer) {
+        validateManifest(manifest);
         if (wifiOnly && !isOnUnmeteredNetwork) {
             return update(manifest, Status.WAITING_WIFI, partialLength(manifest), null, observer);
         }
@@ -139,6 +170,9 @@ public final class AssetPackDownloadManager {
                     manifest,
                     existingBytes,
                     (data, len) -> {
+                        if (len < 0 || len > data.length || len > manifest.byteSize - offset[0]) {
+                            throw new IOException("Download exceeds declared size");
+                        }
                         raf.write(data, 0, len);
                         offset[0] += len;
                         update(manifest, Status.DOWNLOADING, offset[0], null, observer);
@@ -168,24 +202,48 @@ public final class AssetPackDownloadManager {
         update(manifest, Status.VERIFYING, offset[0], null, observer);
         File targetDir = new File(packsRootDir, manifest.packId);
         try {
-            PackArchiveVerifier.verifyAndExtract(partFile, targetDir, manifest.sha256, manifest.byteSize);
-            partFile.delete();
-            return update(manifest, Status.INSTALLED, manifest.byteSize, null, observer);
+            PackArchiveVerifier.verifyAndExtract(partFile, targetDir, manifest.sha256, manifest.byteSize,
+                    () -> Boolean.TRUE.equals(cancelFlags.get(manifest.packId))
+                            || Boolean.TRUE.equals(pauseFlags.get(manifest.packId)), activationLock);
+            synchronized (activationLock) {
+                partFile.delete();
+                if (Boolean.TRUE.equals(cancelFlags.get(manifest.packId))) {
+                    return update(manifest, Status.AVAILABLE, 0L, null, observer);
+                }
+                return update(manifest, Status.INSTALLED, manifest.byteSize, null, observer);
+            }
         } catch (PackArchiveVerifier.VerificationException ex) {
+            if (Boolean.TRUE.equals(cancelFlags.get(manifest.packId))) {
+                partFile.delete();
+                return update(manifest, Status.AVAILABLE, 0L, null, observer);
+            }
+            if ("CANCELED".equals(ex.code)) {
+                if (Boolean.TRUE.equals(cancelFlags.get(manifest.packId))) {
+                    partFile.delete();
+                    return update(manifest, Status.AVAILABLE, 0L, null, observer);
+                }
+                return update(manifest, Status.PAUSED, partialLength(manifest), null, observer);
+            }
             partFile.delete();
             return update(manifest, Status.FAILED, 0L, ex.code, observer);
         } catch (IOException ex) {
+            if (Boolean.TRUE.equals(cancelFlags.get(manifest.packId))) {
+                partFile.delete();
+                return update(manifest, Status.AVAILABLE, 0L, null, observer);
+            }
             partFile.delete();
             return update(manifest, Status.FAILED, 0L, "EXTRACT_ERROR", observer);
         }
     }
 
     public PackState pause(AssetPackManifest manifest, Observer observer) {
+        validateManifest(manifest);
         pauseFlags.put(manifest.packId, Boolean.TRUE);
         return update(manifest, Status.PAUSED, partialLength(manifest), null, observer);
     }
 
     public PackState cancel(AssetPackManifest manifest, Observer observer) {
+        validateManifest(manifest);
         cancelFlags.put(manifest.packId, Boolean.TRUE);
         File partFile = new File(packsRootDir, manifest.packId + ".part");
         partFile.delete();
@@ -193,10 +251,15 @@ public final class AssetPackDownloadManager {
     }
 
     public PackState deleteInstalled(AssetPackManifest manifest, Observer observer) {
-        cancelFlags.put(manifest.packId, Boolean.TRUE);
-        new File(packsRootDir, manifest.packId + ".part").delete();
-        PackArchiveVerifier.deleteRecursively(new File(packsRootDir, manifest.packId));
-        return update(manifest, Status.AVAILABLE, 0L, null, observer);
+        validateManifest(manifest);
+        synchronized (activationLock) {
+            cancelFlags.put(manifest.packId, Boolean.TRUE);
+            new File(packsRootDir, manifest.packId + ".part").delete();
+            File target = new File(packsRootDir, manifest.packId);
+            PackArchiveVerifier.deleteRecursively(target);
+            PackArchiveVerifier.deleteRecursively(PackArchiveVerifier.backupDir(target));
+            return update(manifest, Status.AVAILABLE, 0L, null, observer);
+        }
     }
 
     private long partialLength(AssetPackManifest manifest) {

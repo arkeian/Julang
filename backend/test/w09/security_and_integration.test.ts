@@ -8,16 +8,16 @@ import path from "node:path";
 import { Duplex } from "node:stream";
 import { test } from "node:test";
 import type { Express } from "express";
-import { aiRegistrar } from "../../src/ai/routes";
+import { createAiRouter } from "../../src/ai/routes";
 import { createApp } from "../../src/app";
-import { assetsRegistrar, resolveDefaultPacksDir } from "../../src/assets/routes";
+import { createAssetsRouter, resolveDefaultPacksDir } from "../../src/assets/routes";
 import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import { createCommunityRetrieval } from "../../src/community/retrieval";
-import { createCommunityModule } from "../../src/community/routes";
+import { createCommunityRouter } from "../../src/community/routes";
 import { CommunityStore } from "../../src/community/store";
 import { loadConfig } from "../../src/config/env";
 import { createStructuredLogger } from "../../src/core/logger";
-import { placesRegistrar } from "../../src/places/routes";
+import { createPlacesRouter } from "../../src/places/routes";
 import { loadLegacyCatalog, PlacesService } from "../../src/places/service";
 
 async function dispatch(
@@ -121,12 +121,7 @@ function createBundle(dir: string, jwtSecret: string) {
   const { app } = createApp({
     config,
     authStore,
-    registrars: [
-      placesRegistrar({ config, authStore, service: placesService }),
-      createCommunityModule({ config, authStore, store: communityStore }),
-      aiRegistrar({ config, authStore, retrieval, placesService }),
-      assetsRegistrar({ config, packsDir: resolveDefaultPacksDir() }),
-    ],
+    routers: { "/api/v1/places": createPlacesRouter({ config, authStore, service: placesService }), "/api/v1/community": createCommunityRouter({ config, authStore, store: communityStore }), "/api/v1/ai": createAiRouter({ config, authStore, retrieval, placesService }), "/api/v1/assets": createAssetsRouter({ config, packsDir: resolveDefaultPacksDir() }) },
     onAccountDeleted(userId) {
       placesService.purgeAccount(userId);
       communityStore.eraseAccount(userId);

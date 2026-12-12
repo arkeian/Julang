@@ -2,13 +2,10 @@ package com.example.julang.rework.discover;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,7 +19,6 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.view.ViewCompat;
@@ -32,7 +28,9 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
+import com.example.julang.data.CulturePlace;
 import com.example.julang.rework.core.contracts.ContractIds;
 import com.example.julang.rework.core.contracts.MascotEvent;
 import com.example.julang.rework.core.contracts.PlaceRef;
@@ -44,10 +42,11 @@ import com.example.julang.rework.places.AndroidPlaceDirectory;
 import com.example.julang.rework.places.AndroidSavedPlacesStore;
 import com.example.julang.rework.places.CanonicalPlaceRepository;
 import com.example.julang.rework.places.SavedPlacesStore;
-import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.example.julang.rework.reviews.AndroidReviewsView;
+import com.example.julang.rework.sensors.JulangVoiceSearchHelper;
 import com.example.julang.rework.settings.JulangPreferencesStore;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -58,51 +57,30 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Consumer-grade Discover directory built on XML layouts, RecyclerView + DiscoverPlaceAdapter,
- * Nusantara Canopy Craft tactile depth, live JulangMascotView empty state, and progressive disclosure.
- */
+/** Consumer Discover directory with account-isolated saved places, detail view, and reviews. */
 public final class ReworkDiscoveryFragment extends Fragment implements DiscoverPlaceAdapter.Listener {
     private ExecutorService io;
     private AndroidDiscoveryUi ui;
     private CanonicalPlaceRepository directory;
     private DiscoverPlaceAdapter adapter;
 
-    private NestedScrollView browseScroll;
-    private NestedScrollView detailScroll;
-    private LinearLayout detailHost;
-    private LinearLayout modesRow;
-    private LinearLayout categoryRow;
-    private LinearLayout savedPanel;
-    private LinearLayout emptyCard;
+    private NestedScrollView browseScroll, detailScroll;
+    private LinearLayout detailHost, modesRow, categoryRow, savedPanel, emptyCard, missingSavedContainer, detailSavePanel, skeletonContainer;
     private JulangMascotView emptyMascot;
-    private TextView emptyBody;
-    private TextView resultHeading;
+    private TextView emptyBody, resultHeading;
     private RecyclerView recyclerView;
-    private LinearLayout missingSavedContainer;
-    private LinearLayout detailSavePanel;
-    private LinearLayout skeletonContainer;
-    private ImageButton searchMicBtn;
+    private ImageButton searchMicBtn, detailBookmarkBtn;
     private EditText searchInput;
 
-    private String query = "";
-    private String category = "";
-    private String selected;
+    private String query = "", category = "", selected, savedAccount, saveFeedback;
     private AndroidReviewsView reviews;
     private Bundle restored;
-    private int generation;
-    private boolean initialized;
-    private boolean rendered;
+    private int generation, savesEpoch;
+    private boolean initialized, rendered, savedOnly, savesBusy;
     private SavedPlacesStore.Session savedSession;
     private SavedPlacesStore.Selection saved;
-    private String savedAccount;
-    private String saveFeedback;
-    private boolean savedOnly;
-    private boolean savesBusy;
-    private int savesEpoch;
     private Runnable unsubscribeSaves;
-    private AlertDialog clearDialog;
-    private AlertDialog sourceDialog;
+    private AlertDialog clearDialog, sourceDialog;
     private JulangVoiceSearchHelper voiceHelper;
 
     public static ReworkDiscoveryFragment place(String id) {
@@ -134,8 +112,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         initialized = true;
 
         Context appCtx = requireContext().getApplicationContext();
-        JulangPreferencesStore store = appCtx instanceof com.example.julang.JulangApplication
-                ? ((com.example.julang.JulangApplication) appCtx).getPreferencesStore()
+        JulangPreferencesStore store = appCtx instanceof JulangApplication
+                ? ((JulangApplication) appCtx).getPreferencesStore()
                 : JulangPreferencesStore.create(appCtx, "guest_local");
         ui = new AndroidDiscoveryUi(requireContext(), store.snapshot());
         View root = inflater.inflate(R.layout.rw_discover_fragment, parent, false);
@@ -144,7 +122,6 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         browseScroll = root.findViewById(R.id.rw_discover_browse_scroll);
         detailScroll = root.findViewById(R.id.rw_discover_detail_scroll);
         detailHost = root.findViewById(R.id.rw_discover_detail_host);
-        LinearLayout browseBody = root.findViewById(R.id.rw_discover_browse_body);
         modesRow = root.findViewById(R.id.rw_discover_modes_row);
         categoryRow = root.findViewById(R.id.rw_discover_category_row);
         savedPanel = root.findViewById(R.id.rw_discover_saved_panel);
@@ -157,69 +134,18 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         skeletonContainer = root.findViewById(R.id.rw_discover_skeleton);
         searchMicBtn = root.findViewById(R.id.rw_discover_search_mic_btn);
         searchInput = root.findViewById(R.id.rw_discover_search_input);
-        if (searchMicBtn != null) {
-            searchMicBtn.setOnClickListener(v -> {
-                if (voiceHelper != null) {
-                    voiceHelper.startVoiceInput(text -> {
-                        if (searchInput != null) {
-                            searchInput.setText(text);
-                            searchInput.setSelection(text.length());
-                        }
-                    });
-                }
-            });
-        }
 
-        applyInsets(browseBody);
+        applyInsets(root.findViewById(R.id.rw_discover_browse_body));
         applyInsets(detailHost);
-        bindBrowseStaticTheme(root);
-
+        bindStaticChrome(root);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-
-        View heroCard = root.findViewById(R.id.rw_discover_hero_card);
-        heroCard.setBackground(ui.tactileCardBg());
-        View heroArt = root.findViewById(R.id.rw_discover_hero_art);
-        heroArt.setClipToOutline(true);
-        LinearLayout heroCta = root.findViewById(R.id.rw_discover_hero_cta);
-        GradientDrawable ctaBg = new GradientDrawable();
-        ctaBg.setColor(ui.tokens.primary);
-        ctaBg.setCornerRadius(ui.dp(24));
-        ctaBg.setStroke(ui.dp(1), ui.tokens.primaryLip);
-        heroCta.setBackground(ctaBg);
-        ImageView camIv = root.findViewById(R.id.rw_discover_hero_cta_icon);
-        if (camIv.getDrawable() != null) {
-            DrawableCompat.setTint(DrawableCompat.wrap(camIv.getDrawable().mutate()), ui.tokens.onPrimary);
-        }
-        TextView camTv = root.findViewById(R.id.rw_discover_hero_cta_text);
-        camTv.setTextColor(ui.tokens.onPrimary);
-        ui.applyTactilePress(heroCta);
-        heroCta.setOnClickListener(v -> recognize());
-
-        View searchContainer = root.findViewById(R.id.rw_discover_search_container);
-        GradientDrawable searchBg = ui.surface(ui.tokens.surface);
-        searchBg.setCornerRadius(ui.dp(24));
-        searchContainer.setBackground(searchBg);
-        searchInput.setText(query);
-        searchInput.setTextColor(ui.tokens.ink);
-        searchInput.setHintTextColor(ui.tokens.inkMuted);
-        searchInput.setOnFocusChangeListener((v, hasFocus) ->
-                searchBg.setStroke(ui.dp(hasFocus ? 2 : ui.tokens.outlineStrokeDp), hasFocus ? ui.tokens.focusRing : ui.tokens.outline));
-        searchInput.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int a, int c, int n) {}
-            public void onTextChanged(CharSequence s, int a, int b, int c) {
-                query = s.toString();
-                renderList();
-            }
-            public void afterTextChanged(Editable e) {}
-        });
 
         resultHeading.setText(ui.s(R.string.rw_discover_loading));
         io = Executors.newSingleThreadExecutor();
         final int g = ++generation;
-        android.content.Context app = requireContext().getApplicationContext();
         io.execute(() -> {
             try {
-                CanonicalPlaceRepository r = AndroidPlaceDirectory.load(app);
+                CanonicalPlaceRepository r = AndroidPlaceDirectory.load(appCtx);
                 root.post(() -> {
                     if (g == generation && getView() != null) {
                         directory = r;
@@ -228,9 +154,10 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
                         render();
                     }
                 });
-            } catch (java.io.IOException | IllegalArgumentException e) {
+            } catch (IOException | IllegalArgumentException e) {
                 root.post(() -> {
                     if (g == generation && getView() != null) {
+                        if (skeletonContainer != null) skeletonContainer.setVisibility(View.GONE);
                         resultHeading.setText(ui.s(R.string.rw_discover_catalog_error));
                     }
                 });
@@ -247,7 +174,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         });
     }
 
-    private void bindBrowseStaticTheme(View root) {
+    private void bindStaticChrome(View root) {
         ((TextView) root.findViewById(R.id.rw_discover_title)).setTextColor(ui.tokens.ink);
         ((TextView) root.findViewById(R.id.rw_discover_subtitle)).setTextColor(ui.tokens.inkMuted);
         resultHeading.setTextColor(ui.tokens.ink);
@@ -259,10 +186,48 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         }
         if (searchMicBtn != null) {
             searchMicBtn.setColorFilter(ui.tokens.primary);
+            searchMicBtn.setOnClickListener(v -> {
+                if (voiceHelper != null) {
+                    voiceHelper.startVoiceInput(text -> {
+                        if (searchInput != null) {
+                            searchInput.setText(text);
+                            searchInput.setSelection(text.length());
+                        }
+                    });
+                }
+            });
         }
-        if (skeletonContainer != null) {
-            applyShimmerTokens(skeletonContainer);
+        if (skeletonContainer != null) applyShimmerTokens(skeletonContainer);
+
+        root.findViewById(R.id.rw_discover_hero_card).setBackground(ui.tactileCardBg());
+        root.findViewById(R.id.rw_discover_hero_art).setClipToOutline(true);
+        LinearLayout heroCta = root.findViewById(R.id.rw_discover_hero_cta);
+        GradientDrawable ctaBg = new GradientDrawable();
+        ctaBg.setColor(ui.tokens.primary);
+        ctaBg.setCornerRadius(ui.dp(24));
+        ctaBg.setStroke(ui.dp(1), ui.tokens.primaryLip);
+        heroCta.setBackground(ctaBg);
+        ImageView camIv = root.findViewById(R.id.rw_discover_hero_cta_icon);
+        if (camIv.getDrawable() != null) {
+            DrawableCompat.setTint(DrawableCompat.wrap(camIv.getDrawable().mutate()), ui.tokens.onPrimary);
         }
+        ((TextView) root.findViewById(R.id.rw_discover_hero_cta_text)).setTextColor(ui.tokens.onPrimary);
+        ui.applyTactilePress(heroCta);
+        heroCta.setOnClickListener(v -> recognize());
+
+        GradientDrawable searchBg = ui.surface(ui.tokens.surface);
+        searchBg.setCornerRadius(ui.dp(24));
+        root.findViewById(R.id.rw_discover_search_container).setBackground(searchBg);
+        searchInput.setText(query);
+        searchInput.setTextColor(ui.tokens.ink);
+        searchInput.setHintTextColor(ui.tokens.inkMuted);
+        searchInput.setOnFocusChangeListener((v, hasFocus) ->
+                searchBg.setStroke(ui.dp(hasFocus ? 2 : ui.tokens.outlineStrokeDp), hasFocus ? ui.tokens.focusRing : ui.tokens.outline));
+        searchInput.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int c, int n) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) { query = s.toString(); renderList(); }
+            public void afterTextChanged(Editable e) {}
+        });
     }
 
     private void applyShimmerTokens(ViewGroup parent) {
@@ -280,10 +245,9 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
     @Override
     public void onViewCreated(@NonNull View view, Bundle state) {
         DiscoveryHost h = host();
-        final View dispatcher = view;
         final int g = generation;
         if (h != null) {
-            unsubscribeSaves = h.subscribeSavedPlacesAccount(() -> dispatcher.post(() -> {
+            unsubscribeSaves = h.subscribeSavedPlacesAccount(() -> view.post(() -> {
                 if (generation == g && getView() != null) bindSavedAccount();
             }));
         }
@@ -319,22 +283,20 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             browseScroll.setVisibility(View.GONE);
             detailScroll.setVisibility(View.VISIBLE);
             detail();
-            detailScroll.post(() -> detailScroll.scrollTo(0, restoreScroll));
+            detailScroll.post(() -> { if (detailScroll != null) detailScroll.scrollTo(0, restoreScroll); });
             return;
         }
-
         detailScroll.setVisibility(View.GONE);
         browseScroll.setVisibility(View.VISIBLE);
         detailSavePanel = null;
-
+        detailBookmarkBtn = null;
         renderModeTabs();
         renderCategoryChips();
         updateSavedPanel();
         renderList();
-
         if (restored != null) {
             restored = null;
-            browseScroll.post(() -> browseScroll.scrollTo(0, restoreScroll));
+            browseScroll.post(() -> { if (browseScroll != null) browseScroll.scrollTo(0, restoreScroll); });
         }
     }
 
@@ -344,10 +306,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         modesRow.setOrientation(stacked ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         for (boolean only : new boolean[]{false, true}) {
             String tabLabel = ui.s(only ? R.string.rw_discover_saved_tab : R.string.rw_discover_browse_tab);
-            TextView tab = ui.chip(tabLabel, tabLabel, savedOnly == only, () -> {
-                savedOnly = only;
-                render();
-            });
+            TextView tab = ui.chip(tabLabel, tabLabel, savedOnly == only, () -> { savedOnly = only; render(); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(stacked ? -1 : 0, -2, stacked ? 0f : 1f);
             lp.setMargins(0, 0, (!only && !stacked) ? ui.dp(8) : 0, stacked ? ui.dp(6) : 0);
             modesRow.addView(tab, lp);
@@ -366,40 +325,28 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             chip.setChipSelected(active);
             chip.applyTokens(ui.tokens, ui.profile.fontScaleMultiplier);
             chip.setContentDescription(active ? ui.s(R.string.rw_discover_filter_selected, display) : display);
-            chip.setOnClickListener(v -> {
-                category = label;
-                render();
-            });
+            chip.setOnClickListener(v -> { category = label; render(); });
             categoryRow.addView(chip);
         }
     }
 
     private void renderList() {
         if (directory == null || adapter == null || selected != null) return;
-        if (skeletonContainer != null) {
-            skeletonContainer.setVisibility(View.GONE);
-        }
+        if (skeletonContainer != null) skeletonContainer.setVisibility(View.GONE);
         List<PlaceRef> rows = new ArrayList<>(directory.search(query, category));
         if (savedOnly) rows.removeIf(p -> !savesCurrent() || saved == null || !saved.ids.contains(p.getPlaceId()));
 
-        String countHeading = rows.isEmpty()
+        resultHeading.setText(rows.isEmpty()
                 ? ui.s(savedOnly ? R.string.rw_discover_saved_empty : R.string.rw_discover_empty)
-                : getResources().getQuantityString(R.plurals.rw_discover_result_count, rows.size(), rows.size());
-        resultHeading.setText(countHeading);
-
+                : getResources().getQuantityString(R.plurals.rw_discover_result_count, rows.size(), rows.size()));
+        emptyCard.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
         if (rows.isEmpty()) {
-            emptyCard.setVisibility(View.VISIBLE);
             emptyBody.setText(ui.s(savedOnly ? R.string.rw_discover_saved_empty_body : R.string.rw_discover_empty_body));
             emptyMascot.dispatchMascotEvent(new MascotEvent(
                     MascotEvent.Type.REASSURE, 15, MascotEvent.InterruptPolicy.DROP_IF_BUSY,
                     ui.profile.reducedMotionEffective, null));
-        } else {
-            emptyCard.setVisibility(View.GONE);
         }
-
-        boolean canSave = !savesBusy && savesCurrent() && saved != null && saved.status == SavedPlacesStore.Status.READY;
-        Set<String> savedSet = (savesCurrent() && saved != null) ? saved.ids : Collections.emptySet();
-        adapter.submitData(rows, savedSet, canSave);
+        adapter.submitData(rows, savesCurrent() && saved != null ? saved.ids : Collections.emptySet(), canSaveNow());
 
         missingSavedContainer.removeAllViews();
         if (savedOnly && savesCurrent() && saved != null) {
@@ -411,8 +358,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
                 mlp.topMargin = ui.dp(10);
                 missing.addView(ui.text(ui.s(R.string.rw_discover_saved_missing, id), 15, true));
                 missing.addView(ui.text(ui.s(R.string.rw_discover_saved_missing_body), 14, false));
-                JulangTactileButton remove = ui.button(
-                        ui.s(R.string.rw_discover_saved_remove_missing, id), false, () -> changeSave(id, false));
+                JulangTactileButton remove = ui.button(ui.s(R.string.rw_discover_saved_remove_missing, id), false, () -> changeSave(id, false));
                 remove.setEnabled(!savesBusy);
                 missing.addView(remove);
                 missingSavedContainer.addView(missing, mlp);
@@ -421,35 +367,30 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
     }
 
     private void detail() {
+        if (reviews != null) {
+            reviews.close();
+            reviews = null;
+        }
         detailHost.removeAllViews();
-        View detailView = LayoutInflater.from(requireContext())
-                .inflate(R.layout.rw_discover_detail_view, detailHost, false);
+        View detailView = LayoutInflater.from(requireContext()).inflate(R.layout.rw_discover_detail_view, detailHost, false);
         detailHost.addView(detailView);
 
         PlaceRef p = directory.findById(selected);
         LinearLayout topBar = detailView.findViewById(R.id.rw_discover_detail_topbar);
-        ImageButton backBtn = new ImageButton(requireContext());
-        backBtn.setImageResource(R.drawable.rw_design_ic_arrow_back);
-        backBtn.setColorFilter(ui.tokens.ink);
-        backBtn.setBackgroundResource(android.R.color.transparent);
-        backBtn.setContentDescription(ui.s(R.string.rw_discover_back));
-        backBtn.setMinimumWidth(ui.dp(48));
-        backBtn.setMinimumHeight(ui.dp(48));
-        backBtn.setOnClickListener(v -> {
+        topBar.addView(ui.iconBtn(R.drawable.rw_design_ic_arrow_back, ui.tokens.ink, ui.s(R.string.rw_discover_back), () -> {
             selected = null;
             render();
-        });
-        topBar.addView(backBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+        }), new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
         topBar.addView(new View(requireContext()), new LinearLayout.LayoutParams(0, 1, 1f));
+        detailBookmarkBtn = null;
         if (p != null) {
-            boolean isSaved = savesCurrent() && saved != null && saved.ids.contains(p.getPlaceId());
-            topBar.addView(createBookmarkIcon(p.getPlaceId(), p.getDisplayName(), isSaved),
-                    new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+            detailBookmarkBtn = ui.iconBtn(R.drawable.rw_design_ic_bookmark_outline, ui.tokens.inkMuted, "", () -> {});
+            topBar.addView(detailBookmarkBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+            syncDetailBookmark(p);
         }
 
         LinearLayout hero = detailView.findViewById(R.id.rw_discover_detail_hero);
         hero.setBackground(ui.tactileCardBg());
-
         if (p == null) {
             hero.findViewById(R.id.rw_discover_detail_thumb).setVisibility(View.GONE);
             hero.findViewById(R.id.rw_discover_detail_badge).setVisibility(View.GONE);
@@ -459,19 +400,9 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             return;
         }
 
-        com.example.julang.data.CultureRepository legacyRepo =
-                requireContext().getApplicationContext() instanceof com.example.julang.JulangApplication
-                        ? ((com.example.julang.JulangApplication) requireContext().getApplicationContext()).getCultureRepository()
-                        : new com.example.julang.data.CultureRepository(requireContext());
-        com.example.julang.data.CulturePlace legacyPlace = legacyRepo.byId(p.getPlaceId());
-        int photoRes = 0;
-        if (legacyPlace != null && legacyPlace.imageName != null) {
-            photoRes = requireContext().getResources().getIdentifier(
-                    legacyPlace.imageName.trim(), "drawable", requireContext().getPackageName());
-        }
         ImageView thumb = detailView.findViewById(R.id.rw_discover_detail_thumb);
         thumb.setClipToOutline(true);
-        thumb.setImageResource(photoRes != 0 ? photoRes : R.drawable.photo_borobudur);
+        thumb.setImageResource(DiscoverPlaceAdapter.photoResForPlace(requireContext(), p));
 
         TextView badge = detailView.findViewById(R.id.rw_discover_detail_badge);
         badge.setBackground(null);
@@ -490,28 +421,38 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         CanonicalPlaceRepository.Detail d = directory.detail(selected);
         TextView storyTv = detailView.findViewById(R.id.rw_discover_detail_story);
         storyTv.setTextColor(ui.tokens.inkMuted);
-        storyTv.setText(d.description == null ? ui.s(R.string.rw_discover_story_missing) : d.description);
+        storyTv.setText(d == null || d.description == null ? ui.s(R.string.rw_discover_story_missing) : d.description);
 
-        LinearLayout sourceSlot = detailView.findViewById(R.id.rw_discover_detail_source_slot);
-        final String sourceMsg = (legacyPlace != null && legacyPlace.photoCredit != null && !legacyPlace.photoCredit.isEmpty())
-                ? legacyPlace.photoCredit + "\n\n" + ui.s(R.string.rw_discover_source_unknown)
-                : ui.s(R.string.rw_discover_source_unknown);
-        ImageButton infoBtn = new ImageButton(requireContext());
-        infoBtn.setImageResource(R.drawable.rw_design_ic_info_help);
-        infoBtn.setColorFilter(ui.tokens.inkMuted);
-        infoBtn.setBackgroundResource(android.R.color.transparent);
-        infoBtn.setContentDescription(ui.s(R.string.rw_discover_info_source_btn));
-        infoBtn.setMinimumWidth(ui.dp(48));
-        infoBtn.setMinimumHeight(ui.dp(48));
-        infoBtn.setOnClickListener(v -> {
-            if (sourceDialog != null) sourceDialog.dismiss();
-            sourceDialog = new AlertDialog.Builder(requireContext())
-                    .setTitle(ui.s(R.string.rw_discover_info_source_title))
-                    .setMessage(sourceMsg)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-        });
-        sourceSlot.addView(infoBtn, new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
+        CulturePlace legacyPlace = DiscoverPlaceAdapter.legacyPlace(requireContext(), p.getPlaceId());
+        if (legacyPlace != null) {
+            String visitor = "\n\n" + ui.s(R.string.rw_place_address) + ": " + legacyPlace.address
+                    + "\n" + ui.s(R.string.rw_place_coordinates) + ": " + legacyPlace.lat + ", " + legacyPlace.lng
+                    + "\n" + legacyPlace.coordinateScope + " · " + legacyPlace.timezone
+                    + "\n\n" + ui.s(R.string.rw_place_visit) + "\n" + legacyPlace.visitorNotes
+                    + "\n" + ui.s(R.string.rw_place_hours) + ": " + legacyPlace.openingHours
+                    + "\n" + ui.s(R.string.rw_place_admission) + ": " + legacyPlace.admission
+                    + "\n" + ui.s(R.string.rw_place_accessibility) + ": " + legacyPlace.accessibility
+                    + "\n" + ui.s(R.string.rw_place_contact) + ": " + legacyPlace.contact;
+            storyTv.append(visitor);
+        }
+        String sourceMsg = legacyPlace == null ? ui.s(R.string.rw_discover_source_unknown)
+                : ui.s(R.string.rw_place_sources_checked, legacyPlace.sourceCheckedAt)
+                    + "\n" + String.join("\n", legacyPlace.sourceUrls)
+                    + "\n\n" + legacyPlace.photoCredit + "\n" + legacyPlace.photoRights;
+        ((LinearLayout) detailView.findViewById(R.id.rw_discover_detail_source_slot)).addView(
+                ui.iconBtn(R.drawable.rw_design_ic_info_help, ui.tokens.inkMuted, ui.s(R.string.rw_discover_info_source_btn), () -> {
+                    if (sourceDialog != null) sourceDialog.dismiss();
+                    sourceDialog = new AlertDialog.Builder(requireContext())
+                            .setTitle(ui.s(R.string.rw_discover_info_source_title))
+                            .setMessage(sourceMsg)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                    TextView message = sourceDialog.findViewById(android.R.id.message);
+                    if (message != null) {
+                        android.text.util.Linkify.addLinks(message, android.text.util.Linkify.WEB_URLS);
+                        message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+                    }
+                }), new LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)));
 
         detailSavePanel = detailView.findViewById(R.id.rw_discover_detail_save_feedback);
         updateDetailSave();
@@ -523,62 +464,51 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
                 ui.profile.soundAllowed, ui.profile.minTouchTargetDp >= 56, ui.profile.fontScaleMultiplier);
         recognizeBtn.setOnClickListener(v -> recognize());
 
-        LinearLayout actionsGrid = detailView.findViewById(R.id.rw_discover_detail_actions_grid);
+        bindDetailActions(detailView.findViewById(R.id.rw_discover_detail_actions_grid), p);
+
         DiscoveryHost h = host();
-        int[] labels = {
-                R.string.rw_discover_action_map, R.string.rw_discover_action_route,
-                R.string.rw_discover_action_weather, R.string.rw_discover_action_discussion,
-                R.string.rw_discover_action_ai, R.string.rw_discover_action_landmark
-        };
-        int[] icons = {
-                R.drawable.rw_design_ic_nav_map_outline, R.drawable.rw_design_ic_route,
-                R.drawable.rw_design_ic_weather, R.drawable.rw_design_ic_nav_community_outline,
-                R.drawable.rw_design_ic_nav_ai_outline, R.drawable.rw_design_ic_layers
-        };
+        reviews = new AndroidReviewsView(requireContext(), ui, h == null ? null : h.placesClient(), p.getPlaceId(),
+                restored == null ? null : restored.getBundle("reviews"));
+        ((FrameLayout) detailView.findViewById(R.id.rw_discover_reviews_container)).addView(reviews);
+        restored = null;
+    }
+
+    private void syncDetailBookmark(PlaceRef p) {
+        if (detailBookmarkBtn == null || p == null) return;
+        boolean isSaved = savesCurrent() && saved != null && saved.ids.contains(p.getPlaceId());
+        detailBookmarkBtn.setImageResource(isSaved ? R.drawable.rw_design_ic_bookmark_filled : R.drawable.rw_design_ic_bookmark_outline);
+        detailBookmarkBtn.setColorFilter(isSaved ? ui.tokens.primary : ui.tokens.inkMuted);
+        detailBookmarkBtn.setContentDescription(ui.s(isSaved ? R.string.rw_discover_saved_remove_named : R.string.rw_discover_saved_add_named, p.getDisplayName()));
+        detailBookmarkBtn.setSelected(isSaved);
+        detailBookmarkBtn.setEnabled(canSaveNow());
+        detailBookmarkBtn.setOnClickListener(v -> changeSave(p.getPlaceId(), !isSaved));
+    }
+
+    private void bindDetailActions(LinearLayout actionsGrid, PlaceRef p) {
+        DiscoveryHost h = host();
+        int[] labels = {R.string.rw_discover_action_map, R.string.rw_discover_action_route, R.string.rw_discover_action_weather,
+                R.string.rw_discover_action_discussion, R.string.rw_discover_action_ai, R.string.rw_discover_action_landmark};
+        int[] icons = {R.drawable.rw_design_ic_nav_map_outline, R.drawable.rw_design_ic_route, R.drawable.rw_design_ic_weather,
+                R.drawable.rw_design_ic_nav_community_outline, R.drawable.rw_design_ic_nav_ai_outline, R.drawable.rw_design_ic_layers};
         DiscoveryHost.Action[] actions = DiscoveryHost.Action.values();
         for (int i = 0; i < actions.length; i += 2) {
             LinearLayout gridRow = ui.row();
             LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
             rLp.topMargin = ui.dp(8);
-            for (int c = 0; c < 2; c++) {
+            for (int c = 0; c < 2 && i + c < actions.length; c++) {
                 int idx = i + c;
-                if (idx >= actions.length) break;
                 DiscoveryHost.Action a = actions[idx];
-                boolean available = h != null && h.supports(a, p)
-                        && (!(a == DiscoveryHost.Action.MAP || a == DiscoveryHost.Action.ROUTE || a == DiscoveryHost.Action.WEATHER) || p.hasCoordinates());
+                boolean needsCoords = a == DiscoveryHost.Action.MAP || a == DiscoveryHost.Action.ROUTE || a == DiscoveryHost.Action.WEATHER;
+                boolean available = h != null && h.supports(a, p) && (!needsCoords || p.hasCoordinates());
                 String label = ui.s(labels[idx]);
-                LinearLayout tile = buildActionTile(icons[idx], available ? label : ui.s(R.string.rw_discover_unavailable_action, label), available, () -> {
-                    if (h != null) h.open(a, p);
-                });
+                LinearLayout tile = buildActionTile(icons[idx], available ? label : ui.s(R.string.rw_discover_unavailable_action, label),
+                        available, () -> { if (h != null) h.open(a, p); });
                 LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, -2, 1f);
                 if (c == 0) tLp.setMarginEnd(ui.dp(8));
                 gridRow.addView(tile, tLp);
             }
             actionsGrid.addView(gridRow, rLp);
         }
-
-        FrameLayout reviewsHost = detailView.findViewById(R.id.rw_discover_reviews_container);
-        reviews = new AndroidReviewsView(requireContext(), ui, h == null ? null : h.placesClient(), p.getPlaceId(),
-                restored == null ? null : restored.getBundle("reviews"));
-        reviewsHost.addView(reviews);
-        restored = null;
-    }
-
-    private ImageButton createBookmarkIcon(String id, String name, boolean isSaved) {
-        ImageButton btn = new ImageButton(requireContext());
-        btn.setImageResource(isSaved
-                ? R.drawable.rw_design_ic_bookmark_filled
-                : R.drawable.rw_design_ic_bookmark_outline);
-        btn.setColorFilter(isSaved ? ui.tokens.primary : ui.tokens.inkMuted);
-        btn.setBackgroundResource(android.R.color.transparent);
-        btn.setContentDescription(ui.s(isSaved ? R.string.rw_discover_saved_remove_named : R.string.rw_discover_saved_add_named, name));
-        btn.setSelected(isSaved);
-        boolean ready = !savesBusy && savesCurrent() && saved != null && saved.status == SavedPlacesStore.Status.READY;
-        btn.setEnabled(ready);
-        btn.setMinimumWidth(ui.dp(48));
-        btn.setMinimumHeight(ui.dp(48));
-        btn.setOnClickListener(v -> changeSave(id, !isSaved));
-        return btn;
     }
 
     private LinearLayout buildActionTile(@DrawableRes int iconRes, String label, boolean enabled, Runnable onClick) {
@@ -594,12 +524,10 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             tile.setOnClickListener(v -> onClick.run());
             ui.applyTactilePress(tile);
         }
-
         ImageView iv = ui.icon(iconRes, enabled ? ui.tokens.primary : ui.tokens.inkMuted, 20);
         LinearLayout.LayoutParams icLp = new LinearLayout.LayoutParams(ui.dp(20), ui.dp(20));
         icLp.setMarginEnd(ui.dp(8));
         tile.addView(iv, icLp);
-
         TextView tv = ui.text(label, 14, true);
         tv.setPadding(0, 0, 0, 0);
         tv.setTextColor(enabled ? ui.tokens.ink : ui.tokens.inkMuted);
@@ -607,16 +535,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         return tile;
     }
 
-    @Override
-    public void onPlaceSelected(PlaceRef place) {
-        selected = place.getPlaceId();
-        render();
-    }
-
-    @Override
-    public void onToggleSaved(PlaceRef place, boolean desiredSaved) {
-        changeSave(place.getPlaceId(), desiredSaved);
-    }
+    @Override public void onPlaceSelected(PlaceRef place) { selected = place.getPlaceId(); render(); }
+    @Override public void onToggleSaved(PlaceRef place, boolean desiredSaved) { changeSave(place.getPlaceId(), desiredSaved); }
 
     @Override
     public String localizeCategory(String categoryVal) {
@@ -638,9 +558,8 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         return ContractIds.requireValidId("account", h == null ? "guest_local" : h.savedPlacesAccountId());
     }
 
-    private boolean savesCurrent() {
-        return Objects.equals(savedAccount, currentSavedAccount());
-    }
+    private boolean savesCurrent() { return Objects.equals(savedAccount, currentSavedAccount()); }
+    private boolean canSaveNow() { return !savesBusy && savesCurrent() && saved != null && saved.status == SavedPlacesStore.Status.READY; }
 
     @Override
     public void onResume() {
@@ -670,17 +589,15 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
     }
 
     private void loadSaved() {
-        final int epoch = ++savesEpoch;
-        final int g = generation;
+        final int epoch = ++savesEpoch, g = generation;
         final String account = savedAccount;
         final View dispatcher = browseScroll;
-        final android.content.Context app = requireContext().getApplicationContext();
+        final Context app = requireContext().getApplicationContext();
         savesBusy = true;
         io.execute(() -> {
             SavedPlacesStore.Session session = null;
             try {
-                SavedPlacesStore store = AndroidSavedPlacesStore.create(app);
-                session = store.open(account);
+                session = AndroidSavedPlacesStore.create(app).open(account);
                 SavedPlacesStore.Selection selection = session.load();
                 final SavedPlacesStore.Session resultSession = session;
                 dispatcher.post(() -> {
@@ -694,7 +611,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
                     savesBusy = false;
                     refreshSaves();
                 });
-            } catch (java.io.IOException e) {
+            } catch (IOException e) {
                 if (session != null) session.close();
                 dispatcher.post(() -> {
                     if (g == generation && epoch == savesEpoch && getView() != null && account.equals(currentSavedAccount())) {
@@ -754,44 +671,33 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         updateSavedPanel();
         updateDetailSave();
         if (selected == null) renderList();
-        else detail();
+        else if (directory != null) syncDetailBookmark(directory.findById(selected));
     }
 
     private void changeSave(String id, boolean desired) {
-        if (!savesCurrent()) {
-            bindSavedAccount();
-            return;
-        }
-        if (savesBusy || savedSession == null || saved == null || saved.status != SavedPlacesStore.Status.READY) return;
+        if (!savesCurrent()) { bindSavedAccount(); return; }
+        if (savedSession == null || !canSaveNow()) return;
         performSaved(session -> session.set(id, desired, directory),
                 desired ? R.string.rw_discover_saved_added : R.string.rw_discover_saved_removed);
     }
 
     private interface SavedOperation {
-        SavedPlacesStore.Selection run(SavedPlacesStore.Session session) throws java.io.IOException;
+        SavedPlacesStore.Selection run(SavedPlacesStore.Session session) throws IOException;
     }
 
     private void performSaved(SavedOperation operation, int success) {
-        if (!savesCurrent()) {
-            bindSavedAccount();
-            return;
-        }
+        if (!savesCurrent()) { bindSavedAccount(); return; }
         final SavedPlacesStore.Session session = savedSession;
         if (session == null || savesBusy) return;
         final String account = savedAccount;
-        final int epoch = ++savesEpoch;
-        final int g = generation;
+        final int epoch = ++savesEpoch, g = generation;
         final View dispatcher = browseScroll;
         savesBusy = true;
         saveFeedback = null;
         refreshSaves();
         io.execute(() -> {
             SavedPlacesStore.Selection result = null;
-            try {
-                result = operation.run(session);
-            } catch (java.io.IOException e) {
-                // Keep prior selection for retry
-            }
+            try { result = operation.run(session); } catch (IOException ignored) {}
             final SavedPlacesStore.Selection next = result;
             dispatcher.post(() -> {
                 if (g != generation || epoch != savesEpoch || getView() == null || !account.equals(currentSavedAccount())) return;
@@ -814,9 +720,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
                     if (Objects.equals(account, currentSavedAccount()) && Objects.equals(account, savedAccount)) {
                         performSaved(SavedPlacesStore.Session::clear, R.string.rw_discover_saved_cleared);
                     }
-                })
-                .create();
-        clearDialog.show();
+                }).show();
     }
 
     private void recognize() {
@@ -824,8 +728,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
             resultHeading.setText(ui.s(R.string.rw_discover_navigation_missing));
             return;
         }
-        getParentFragmentManager()
-                .beginTransaction()
+        getParentFragmentManager().beginTransaction()
                 .replace(getId(), ReworkRecognitionFragment.create(selected))
                 .addToBackStack("rw_discover_recognition")
                 .commit();
@@ -845,8 +748,7 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         state.putString("place", selected);
         state.putBoolean("savedOnly", savedOnly);
         int scrollY = (selected != null && detailScroll != null)
-                ? detailScroll.getScrollY()
-                : (browseScroll == null ? 0 : browseScroll.getScrollY());
+                ? detailScroll.getScrollY() : (browseScroll == null ? 0 : browseScroll.getScrollY());
         state.putInt("scroll", scrollY);
         if (reviews != null) state.putBundle("reviews", reviews.saveDraft());
         return state;
@@ -869,18 +771,14 @@ public final class ReworkDiscoveryFragment extends Fragment implements DiscoverP
         sourceDialog = null;
         savedPanel = null;
         detailSavePanel = null;
-        if (reviews != null) {
-            reviews.close();
-            reviews = null;
-        }
+        detailBookmarkBtn = null;
+        if (reviews != null) { reviews.close(); reviews = null; }
         if (io != null) io.shutdownNow();
         browseScroll = null;
         detailScroll = null;
         detailHost = null;
         recyclerView = null;
-        if (voiceHelper != null) {
-            voiceHelper.release();
-        }
+        if (voiceHelper != null) voiceHelper.release();
         super.onDestroyView();
     }
 }

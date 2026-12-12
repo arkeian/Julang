@@ -1,3 +1,4 @@
+import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomBytes } from "node:crypto";
@@ -6,11 +7,10 @@ import { IncomingMessage, ServerResponse } from "node:http";
 import type { Socket } from "node:net";
 import type { Express } from "express";
 import { createApp } from "../../src/app";
-import { InMemoryAuthStore } from "../../src/auth/store";
 import { loadConfig } from "../../src/config/env";
 import { createStructuredLogger } from "../../src/core/logger";
 import { loadLegacyCatalog, PlacesService } from "../../src/places/service";
-import { placesRegistrar } from "../../src/places/routes";
+import { createPlacesRouter } from "../../src/places/routes";
 import { encodePng } from "../../src/places/png";
 import { signAccessToken } from "../../src/auth/jwt";
 import { readFileSync } from "node:fs";
@@ -46,8 +46,8 @@ function fixture() {
     RATE_LIMIT_MAX_IP:"1000",
     RATE_LIMIT_MAX_ACCOUNT:"1000",
   });
-  const authStore=new InMemoryAuthStore(),service=new PlacesService(loadLegacyCatalog("../app/src/main/assets/culture_places.json"));
-  const {app}=createApp({config,authStore,registrars:[placesRegistrar({config,authStore,service})],logger:createStructuredLogger(()=>{})});
+  const authStore=new SqliteAuthStore(":memory:"),service=new PlacesService(loadLegacyCatalog("../app/src/main/assets/culture_places.json"));
+  const {app}=createApp({config,authStore,routers: { "/api/v1/places": createPlacesRouter({config,authStore,service}) },logger:createStructuredLogger(()=>{})});
   return {app,service,authStore,config};
 }
 async function register(app:Express,name:string) {
@@ -87,9 +87,8 @@ test("W03 auth to reviews/photos: guest denied, ownership, duplicate writes, pag
   assert.equal((await request(app,"GET",base+"/media/"+mediaId+"/thumbnail",undefined,b)).status,404);
   assert.equal((await request(app,"GET",base+"/media/"+mediaId+"/thumbnail",undefined,a)).status,200);
   assert.equal((await request(app,"POST",place+"/photos",Buffer.from("corrupt"),a,{"idempotency-key":"corrupt","x-photo-description":"Uji","x-photo-license":"CC0-1.0"})).status,400);
-  await register(app,"fixture_mod");
-  const moderator=(await authStore.findActiveUserByEmail("fixture_mod@example.test"))!;
-  moderator.role="MODERATOR";
+  const member=(await authStore.findActiveUserByEmail("fixture_a@example.test"))!;
+  const moderator=await authStore.createUser({ ...member, username: "fixture_mod", email: "fixture_mod@example.test", role: "MODERATOR" });
   const modToken=signAccessToken(config,{userId:moderator.userId,role:"MODERATOR",sessionId:"sess_fixture_mod"}).token;
   const queue=await request(app,"GET",base+"/moderation",undefined,modToken);
   assert.equal(queue.status,200);assert.ok(queue.json.data.items.some((x:any)=>x.mediaId===mediaId));
@@ -105,7 +104,7 @@ test("W03 auth to reviews/photos: guest denied, ownership, duplicate writes, pag
 test("keyset pages retain all hyphen/underscore IDs",async()=>{
   const f=fixture(),ids=["a_foo","a_z","a-z","a0","aa"];
   const example=f.service.place("borobudur"),service=new PlacesService(ids.map(id=>({...example,placeId:id,sourceProviderId:id})));
-  const {app}=createApp({config:f.config,authStore:f.authStore,registrars:[placesRegistrar({config:f.config,authStore:f.authStore,service})],logger:createStructuredLogger(()=>{})});
+  const {app}=createApp({config:f.config,authStore:f.authStore,routers: { "/api/v1/places": createPlacesRouter({config:f.config,authStore:f.authStore,service}) },logger:createStructuredLogger(()=>{})});
   const seen:string[]=[];let cursor="";
   do{const response=await request(app,"GET","/api/v1/places?limit=1"+(cursor?"&cursor="+cursor:""));assert.equal(response.status,200);seen.push(...response.json.data.places.map((p:any)=>p.placeId));cursor=response.json.meta.nextCursor;}while(cursor);
   assert.deepEqual([...seen].sort(),[...ids].sort());
@@ -119,4 +118,44 @@ test("review keyset cursor continues after deleting the preceding row",async()=>
   let cursor=first.json.meta.nextCursor;const rest:string[]=[];
   while(cursor){const page=await request(app,"GET",path+"?limit=1&cursor="+cursor);rest.push(...page.json.data.reviews.map((x:any)=>x.reviewId));cursor=page.json.meta.nextCursor;}
   assert.equal(rest.length,2);assert.equal(new Set(rest).size,2);assert.ok(!rest.includes(r.reviewId));
+});
+
+test("ratings use actual active reviews across pages, edits, moderation and deletion", async () => {
+  const {app,service,authStore}=fixture(), path="/api/v1/places/borobudur/reviews";
+  const read=()=>request(app,"GET",path+"?limit=1");
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:0,averageRating:null});
+  const tokens=[];
+  for(const [index,rating] of [5,1,3].entries()){
+    const token=await register(app,"aggregate_user_"+index);tokens.push(token);
+    const saved=await request(app,"PUT",path+"/mine",{rating},token,{"idempotency-key":"rating-create"});
+    assert.equal(saved.status,200);
+    assert.equal(saved.json.data.review.comment,null);
+  }
+  const page=await read();
+  assert.equal(page.json.data.reviews.length,1);
+  assert.ok(page.json.meta.nextCursor);
+  assert.deepEqual(page.json.data.aggregate,{reviewCount:3,averageRating:3});
+  assert.equal((await request(app,"PUT",path+"/mine",{rating:2},tokens[0],{"idempotency-key":"rating-edit"})).status,200);
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:3,averageRating:2});
+  const alice=(await authStore.findActiveUserByEmail("aggregate_user_0@example.test"))!;
+  const bob=(await authStore.findActiveUserByEmail("aggregate_user_1@example.test"))!;
+  const carol=(await authStore.findActiveUserByEmail("aggregate_user_2@example.test"))!;
+  const own=await request(app,"GET",path+"/mine",undefined,tokens[0]);
+  assert.equal(own.json.data.review.authorUserId,alice.userId);
+  assert.equal(own.json.data.review.rating,2);
+  assert.equal((await request(app,"DELETE",path+"/"+own.json.data.review.reviewId,undefined,tokens[1],{"idempotency-key":"wrong-delete"})).status,403);
+  service.moderate("review",service.mine("borobudur",bob.userId)!.reviewId,"HIDDEN");
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:2,averageRating:2.5});
+  assert.equal((await request(app,"DELETE",path+"/"+own.json.data.review.reviewId,undefined,tokens[0],{"idempotency-key":"rating-delete"})).status,200);
+  assert.equal((await request(app,"GET",path+"/mine",undefined,tokens[0])).json.data.review,null);
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:1,averageRating:3});
+  await authStore.deleteUser(carol.userId);
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:0,averageRating:null});
+  assert.deepEqual((await read()).json.data.reviews,[]);
+  for(const rating of [0,6,1.5,"5",null,true]){
+    assert.equal((await request(app,"PUT",path+"/mine",{rating},tokens[0],{"idempotency-key":"malformed"})).status,400);
+  }
+  assert.equal((await request(app,"PUT",path+"/mine",{rating:5},undefined,{"idempotency-key":"guest"})).status,401);
+  assert.equal((await request(app,"PUT",path+"/mine",{rating:5,authorUserId:bob.userId},tokens[0],{"idempotency-key":"wrong-owner"})).status,400);
+  assert.deepEqual((await read()).json.data.aggregate,{reviewCount:0,averageRating:null});
 });

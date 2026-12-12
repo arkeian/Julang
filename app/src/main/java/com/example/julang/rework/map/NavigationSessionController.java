@@ -73,6 +73,8 @@ public final class NavigationSessionController {
     private State state = State.IDLE;
     private RouteRef activeRoute;
     private int maneuverIndex;
+    private int completedStopCount;
+    private int requiredStopCount;
     private String lastSpokenKey = "";
 
     public State getState() {
@@ -81,6 +83,10 @@ public final class NavigationSessionController {
 
     public RouteRef getActiveRoute() {
         return activeRoute;
+    }
+
+    public int getCompletedStopCount() {
+        return completedStopCount;
     }
 
     public int getManeuverIndex() {
@@ -114,14 +120,20 @@ public final class NavigationSessionController {
     public NavigationTick startNavigation(
             RouteRef route,
             PreferencesContract.PreferencesSnapshot prefs) {
-        if (route == null || route.getGeometry().size() < 2) {
+        if (route == null || route.getGeometry().size() < 2 || route.getManeuvers().isEmpty()) {
             state = State.ERROR;
+            activeRoute = null;
             return new NavigationTick(state, 0, null, Double.NaN, Double.NaN,
                     false, false, AudioCueLevel.NONE, null, false,
-                    "Tidak dapat memulai navigasi: data rute tidak tersedia.");
+                    "Tidak dapat memulai navigasi: petunjuk rute tidak tersedia.");
         }
         this.activeRoute = route;
         this.maneuverIndex = 0;
+        this.completedStopCount = 0;
+        this.requiredStopCount = 0;
+        for (RouteRef.Maneuver maneuver : route.getManeuvers()) {
+            if (maneuver.instructionId.startsWith("stop_leg_")) requiredStopCount++;
+        }
         this.state = State.ACTIVE;
         RouteRef.Maneuver first = route.getManeuvers().isEmpty() ? null : route.getManeuvers().get(0);
         String instr = first != null ? first.instructionText : "Ikuti jalur menuju tujuan.";
@@ -152,13 +164,11 @@ public final class NavigationSessionController {
                     "Navigasi belum aktif.");
         }
         if (activeRoute == null || !MapGeoMath.isValidCoordinate(lat, lng)) {
-            state = State.ERROR;
+            AudioCueLevel cue = prefs != null && prefs.routeAudioMode == PreferencesContract.RouteAudioMode.MUTE
+                    ? AudioCueLevel.NONE : AudioCueLevel.ESSENTIAL_ALERT;
             return new NavigationTick(state, maneuverIndex, currentManeuver(), Double.NaN, Double.NaN,
-                    false, false, AudioCueLevel.ESSENTIAL_ALERT,
-                    prefs != null && prefs.routeAudioMode != PreferencesContract.RouteAudioMode.MUTE
-                            ? "Sinyal posisi tidak valid." : null,
-                    false,
-                    "Sinyal koordinat tidak valid.");
+                    true, false, cue, cue == AudioCueLevel.NONE ? null : "Sinyal posisi tidak valid.",
+                    false, "Sinyal koordinat tidak valid.");
         }
 
         List<RouteRef.LatLngPoint> geom = activeRoute.getGeometry();
@@ -171,7 +181,9 @@ public final class NavigationSessionController {
                 : prefs.routeAudioMode;
         boolean hapticsEnabled = prefs == null || prefs.hapticsEnabled;
 
-        if (distToDest <= ARRIVAL_RADIUS_METERS) {
+        if (distToDest <= ARRIVAL_RADIUS_METERS
+                && completedStopCount >= requiredStopCount
+                && maneuverIndex >= activeRoute.getManeuvers().size() - 2) {
             state = State.ARRIVED;
             String arrivalMsg = "Anda telah tiba di tujuan.";
             AudioCueLevel cue = audioMode == PreferencesContract.RouteAudioMode.MUTE
@@ -252,6 +264,7 @@ public final class NavigationSessionController {
                 lat, lng, next.location.latitude, next.location.longitude);
         if (distToNext <= MANEUVER_ADVANCE_RADIUS_METERS) {
             maneuverIndex++;
+            if (next.instructionId.startsWith("stop_leg_")) completedStopCount++;
             return true;
         }
         return false;

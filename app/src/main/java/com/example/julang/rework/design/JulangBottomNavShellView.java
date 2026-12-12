@@ -135,7 +135,7 @@ public class JulangBottomNavShellView extends FrameLayout {
     }
 
     public int getDeckHeightPx() {
-        return dp(DECK_HEIGHT_DP);
+        return Math.max(dp(DECK_HEIGHT_DP), getMeasuredHeight() - dp(ARCH_RISE_DP) - systemBottomInsetPx);
     }
 
     public int getArchRisePx() {
@@ -200,7 +200,8 @@ public class JulangBottomNavShellView extends FrameLayout {
         // Fixed typeface weight guarantees zero glyph-width jump or tab jitter
         tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         tv.setGravity(Gravity.CENTER);
-        tv.setSingleLine(true);
+        tv.setMaxLines(2);
+        tv.setPadding(dp(4), 0, dp(4), 0);
         tv.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(tv, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -307,6 +308,7 @@ public class JulangBottomNavShellView extends FrameLayout {
             boolean selected = tab == selectedTab;
 
             holder.label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f * fontScaleMultiplier);
+            holder.label.setMinLines(getResources().getConfiguration().fontScale * fontScaleMultiplier > 1.3f ? 2 : 1);
             holder.container.setSelected(selected);
 
             if (holder.isCenterOrb) {

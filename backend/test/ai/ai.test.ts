@@ -1,3 +1,4 @@
+import { SqliteAuthStore } from "../../src/auth/sqliteStore";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { IncomingMessage, ServerResponse } from "node:http";
@@ -5,10 +6,9 @@ import type { Socket } from "node:net";
 import { Duplex } from "node:stream";
 import { test } from "node:test";
 import type { Express } from "express";
-import { aiRegistrar } from "../../src/ai/routes";
+import { createAiRouter } from "../../src/ai/routes";
 import { createApp } from "../../src/app";
 import { signAccessToken } from "../../src/auth/jwt";
-import { InMemoryAuthStore } from "../../src/auth/store";
 import { createCommunityRetrieval } from "../../src/community/retrieval";
 import { CommunityStore } from "../../src/community/store";
 import { loadConfig } from "../../src/config/env";
@@ -83,7 +83,7 @@ test("W07 AI routes enforce auth, privacy/block isolation, stale warning, inject
     RATE_LIMIT_MAX_IP: "1000",
     RATE_LIMIT_MAX_ACCOUNT: "1000",
   });
-  const authStore = new InMemoryAuthStore();
+  const authStore = new SqliteAuthStore(":memory:");
   const communityStore = new CommunityStore(":memory:");
   try {
     const alice = await authStore.createUser({
@@ -150,15 +150,13 @@ test("W07 AI routes enforce auth, privacy/block isolation, stale warning, inject
     const { app } = createApp({
       config,
       authStore,
-      registrars: [
-        aiRegistrar({
+      routers: { "/api/v1/ai": createAiRouter({
           config,
           authStore,
           retrieval,
           placesService,
           nowMs: () => nowFixed + 20 * 24 * 60 * 60 * 1000,
-        }),
-      ],
+        }) },
       logger: createStructuredLogger(() => {}),
     });
 

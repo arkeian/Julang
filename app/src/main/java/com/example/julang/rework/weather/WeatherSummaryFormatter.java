@@ -30,17 +30,22 @@ public final class WeatherSummaryFormatter {
 
     public static String formatStalenessStatus(WeatherSnapshot snapshot, long nowEpochMs) {
         if (snapshot == null) {
-            return "[PERINGATAN] Data cuaca belum tersedia.";
+            return "Data cuaca belum tersedia.";
         }
         String age = formatAgeIndonesian(nowEpochMs - snapshot.getObservedOrIssuedAtEpochMs());
         if (snapshot.isStaleAt(nowEpochMs)) {
-            return "[KEDALUWARSA · " + age + "] Data bukan kondisi terkini; muat ulang saat daring.";
+            return "Data terakhir diperbarui " + age + ". Sambungkan internet lalu muat ulang.";
         }
-        return "[TERKINI · " + age + "] Zona waktu: " + snapshot.getIanaTimezone();
+        return "Diperbarui " + age + " · zona waktu " + snapshot.getIanaTimezone();
     }
 
     public static String formatConditionBadge(WmoWeatherCatalog.Entry entry) {
-        return "[" + entry.severity.badgePrefix + "] " + entry.label;
+        if (entry.severity == WmoWeatherCatalog.Severity.NORMAL) {
+            return entry.label;
+        }
+        // Severity stays in text so it never depends on color alone.
+        String prefix = entry.severity.badgePrefix.charAt(0) + entry.severity.badgePrefix.substring(1).toLowerCase(Locale.ROOT);
+        return prefix + " · " + entry.label;
     }
 
     public static String formatObservationSummary(WeatherBundle bundle, long nowEpochMs) {
@@ -65,9 +70,9 @@ public final class WeatherSummaryFormatter {
         int rainChance = bundle.hourlyForecasts.isEmpty() || bundle.hourlyForecasts.get(0).getRainProbabilityPercent() == null
                 ? 0 : bundle.hourlyForecasts.get(0).getRainProbabilityPercent();
         String base = WmoWeatherCatalog.travelCaution(code, rainChance);
-        String disclaimer = " Prakiraan bersifat indikatif, bukan jaminan cuaca; rujuk peringatan resmi BMKG bila tersedia.";
+        String disclaimer = " Prakiraan bukan jaminan, jadi cek peringatan resmi BMKG sebelum berangkat.";
         if (bundle.officialWarning != null && bundle.warningHeadline != null) {
-            return "[PERINGATAN RESMI BMKG] " + bundle.warningHeadline + " — " + base + disclaimer;
+            return "Peringatan resmi BMKG: " + bundle.warningHeadline + ". " + base + disclaimer;
         }
         return base + disclaimer;
     }

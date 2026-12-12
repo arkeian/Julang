@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_desc">Changements de météo ou de vent dans les destinations enregistrées</string>
+    <string name="rw_notif_channel_community_desc">Nouvelles réponses dans vos fils de discussion</string>
+    <string name="rw_notif_channel_general_desc">Rappels d’itinéraire et conseils de visite culturelle</string>
+    <string name="rw_notif_status_permission_needed">Autorisation des notifications inactive · Touchez pour l’activer</string>
+    <string name="rw_notif_status_active_count">Notifications actives (%1$d catégories sur 3) · Touchez pour tester</string>
+    <string name="rw_notif_permission_required_msg">Activez l’autorisation des notifications de l’appareil pour afficher les rappels.</string>
+    <string name="rw_notif_test_title">Julang est prêt à vous accompagner en voyage</string>
+    <string name="rw_notif_test_body">Les notifications météo, les réponses aux discussions et les indications d’itinéraire sont actives.</string>
+    <string name="rw_notif_channel_disabled">La catégorie des notifications météo est désactivée dans les paramètres.</string>
+</resources>

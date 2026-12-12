@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_recognize_context">Een foto bij deze plek herkennen</string>
+    <string name="rw_discover_navigation_missing">De herkenningsweergave kan niet vanaf deze pagina worden geopend.</string>
+    <string name="rw_discover_info_source_btn">Broninformatie</string>
+    <string name="rw_discover_info_source_title">Over informatie over deze plek</string>
+    <string name="rw_discover_source_unknown">De gegevens komen uit de basiscatalogus van Julang. Openingstijden, officiële contactgegevens en datums van controle ter plaatse zijn niet beschikbaar. Controleer deze vóór je bezoek bij de beheerder.</string>
+    <string name="rw_discover_camera_denied">Cameratoegang is niet toegestaan. Je kunt nog steeds een foto uit de galerij kiezen of toestemming geven via Instellingen.</string>
+    <string name="rw_discover_picker_only">Kies een foto met de afbeeldingskiezer van het apparaat.</string>
+    <string name="rw_discover_privacy_info_title">Privacy bij fotoherkenning</string>
+    <string name="rw_discover_privacy_intro">Alle beeldanalyse vindt plaats op je apparaat zonder je foto of locatie te uploaden. De beeldlabels zijn voorlopige schattingen en bevestigen niet de officiële identiteit van een plek.</string>
+    <string name="rw_discover_photo_choose">Maak of kies een foto om culturele objecten te herkennen.</string>
+    <string name="rw_discover_photo_alt">Voorbeeld van foto voor herkenning op het apparaat</string>
+    <string name="rw_discover_camera_consent_title">Cameratoegang toestaan?</string>
+    <string name="rw_discover_camera_consent_body">Foto’s worden alleen op je apparaat geanalyseerd en niet automatisch geüpload. Fotografeer geen gezichten, privédocumenten of gevoelige informatie.</string>
+    <string name="rw_discover_demo">Voorbeeld bekijken</string>
+    <string name="rw_discover_upload_action">Een foto delen bij deze plek</string>
+    <string name="rw_discover_account_reset">Het account is gewijzigd. Kies de foto opnieuw om je privacy te beschermen.</string>
+    <string name="rw_discover_camera_missing">Achtercamera niet beschikbaar. Gebruik de galerij of de voorbeeldillustratie.</string>
+    <string name="rw_discover_camera_active">Camera gereed. Richt op het object en tik op Nu vastleggen.</string>
+    <string name="rw_discover_camera_canceled">Foto maken geannuleerd.</string>
+    <string name="rw_discover_camera_error">Camera kon niet worden geopend. Probeer opnieuw of kies een foto uit de galerij.</string>
+    <string name="rw_discover_camera_first">Open eerst de camera voordat je een foto maakt.</string>
+    <string name="rw_discover_capture_error">Afbeelding opslaan mislukt. Probeer opnieuw.</string>
+    <string name="rw_discover_storage_error">Tijdelijke opslag is vol of niet beschikbaar. Kies een afbeelding uit de galerij.</string>
+    <string name="rw_discover_busy">Wacht tot de analyse klaar is…</string>
+    <string name="rw_discover_preparing">Foto voorbereiden…</string>
+    <string name="rw_discover_image_error">De afbeelding kan niet worden gelezen of is te groot (maximaal 12 MB / 24 MP).</string>
+    <string name="rw_discover_analyzing">Vormen en visuele kenmerken herkennen…</string>
+    <string name="rw_discover_model_error">Herkenning op het apparaat is nog niet gereed. Probeer het later opnieuw.</string>
+</resources>

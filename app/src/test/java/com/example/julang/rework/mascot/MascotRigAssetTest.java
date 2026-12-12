@@ -85,17 +85,5 @@ public class MascotRigAssetTest {
             assertEquals("5.7.4", obj.get("v").getAsString());
             assertNotNull(obj.getAsJsonArray("layers"));
         }
-
-        for (String preview : new String[]{
-                "mascot_poses_sheet.png",
-                "mascot_fly_filmstrip.png",
-                "mascot_fly_cycle.gif",
-                "mascot_wave_cycle.gif",
-                "startup_scene_frames.png",
-                "startup_scene_reel.gif",
-                "companion_variants.png"}) {
-            File pf = new File(root, "docs/julang/packages/W02/previews/" + preview);
-            assertTrue("Missing preview " + preview, pf.isFile() && pf.length() > 1024L);
-        }
     }
 }

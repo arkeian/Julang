@@ -1,11 +1,16 @@
 package com.example.julang.rework.discover;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -36,6 +41,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.example.julang.JulangApplication;
 import com.example.julang.R;
 import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.ContractIds;
@@ -44,7 +50,7 @@ import com.example.julang.rework.design.JulangSubpageHeader;
 import com.example.julang.rework.design.JulangTactileButton;
 import com.example.julang.rework.mascot.JulangMascotView;
 import com.example.julang.rework.reviews.PlacesClient;
-import com.example.julang.rework.settings.JulangPreferencesStore;
+import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.label.ImageLabel;
 import com.google.mlkit.vision.label.ImageLabeler;
@@ -55,6 +61,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -63,18 +70,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * XML-backed visual recognition journey featuring live JulangMascotView character reactions,
- * tactile Nusantara stage framing, high-craft Candi example, and visual match progress bars.
- */
+/** Visual recognition journey with honest camera hardware/permission gating, gallery fallback, and ML Kit labeling. */
 public final class ReworkRecognitionFragment extends Fragment {
     private AndroidDiscoveryUi ui;
-    private LinearLayout body;
-    private LinearLayout controlsPanel;
-    private LinearLayout resultsCard;
+    private LinearLayout body, controlsPanel, resultsCard;
     private TextView status;
-    private ImageView stagePlaceholder;
-    private ImageView image;
+    private ImageView stagePlaceholder, image;
     private PreviewView preview;
     private JulangMascotView mascotView;
     private ProcessCameraProvider camera;
@@ -83,28 +84,20 @@ public final class ReworkRecognitionFragment extends Fragment {
     private ImageLabeler labeler;
     private Bitmap bitmap;
     private ExecutorService io;
-    private String contextPlace;
-    private String uploadKey = UUID.randomUUID().toString();
-    private boolean busy;
-    private boolean demo;
-    private boolean cameraActive;
-    private int generation;
+    private String contextPlace, pickerAccount, lastDescription = "", uploadKey = UUID.randomUUID().toString();
+    private boolean busy, demo, cameraActive, created;
+    private int generation, pickerGeneration, cameraRequestGeneration, cameraBindingGeneration;
     private Runnable unsubscribe = () -> {};
-    private AlertDialog uploadDialog;
-    private AlertDialog privacyDialog;
-    private AlertDialog consentDialog;
-    private String lastDescription = "";
-    private String pickerAccount;
-    private int pickerGeneration;
-    private int cameraRequestGeneration;
-    private boolean created;
+    private AlertDialog uploadDialog, privacyDialog, consentDialog;
     private JulangTactileButton permissionSettings;
 
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (getView() == null || cameraRequestGeneration != generation) return;
-                if (granted) startCamera();
-                else {
+                if (granted) {
+                    permissionSettings.setVisibility(View.GONE);
+                    startCamera();
+                } else {
                     status.setText(ui.s(R.string.rw_discover_camera_denied));
                     permissionSettings.setVisibility(View.VISIBLE);
                 }
@@ -137,12 +130,11 @@ public final class ReworkRecognitionFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup parent, Bundle state) {
         generation++;
-        busy = false;
-        demo = false;
-        cameraActive = false;
+        busy = demo = cameraActive = false;
         contextPlace = getArguments() == null ? null : getArguments().getString("place");
         io = Executors.newSingleThreadExecutor();
-        ui = new AndroidDiscoveryUi(requireContext(), JulangPreferencesStore.create(requireContext(), "guest_local").snapshot());
+        ui = new AndroidDiscoveryUi(requireContext(),
+                ((JulangApplication) requireActivity().getApplication()).getPreferencesStore().snapshot());
 
         View root = inflater.inflate(R.layout.rw_discover_recognition_fragment, parent, false);
         root.setBackgroundColor(ui.tokens.canvas);
@@ -170,16 +162,14 @@ public final class ReworkRecognitionFragment extends Fragment {
 
         ((TextView) root.findViewById(R.id.rw_discover_recog_heading)).setTextColor(ui.tokens.ink);
         ((TextView) root.findViewById(R.id.rw_discover_recog_sub)).setTextColor(ui.tokens.inkMuted);
-
-        View stage = root.findViewById(R.id.rw_discover_recog_stage);
-        stage.setBackground(ui.tactileCardBg());
+        root.findViewById(R.id.rw_discover_recog_stage).setBackground(ui.tactileCardBg());
         stagePlaceholder = root.findViewById(R.id.rw_discover_recog_placeholder);
         preview = root.findViewById(R.id.rw_discover_recog_preview);
         image = root.findViewById(R.id.rw_discover_recog_image);
-
         status = root.findViewById(R.id.rw_discover_recog_status);
         status.setTextColor(ui.tokens.inkMuted);
-        status.setText(ui.s(created || state != null ? R.string.rw_discover_image_reselect : R.string.rw_discover_photo_choose));
+        status.setText(ui.s(!hasCameraHardware() ? R.string.rw_discover_camera_missing
+                : (created || state != null ? R.string.rw_discover_image_reselect : R.string.rw_discover_photo_choose)));
         created = true;
 
         resultsCard = root.findViewById(R.id.rw_discover_recog_results_card);
@@ -190,9 +180,8 @@ public final class ReworkRecognitionFragment extends Fragment {
         permissionSettings.setButtonStyle(JulangTactileButton.Style.SECONDARY);
         permissionSettings.applyTokens(ui.tokens, ui.profile.reducedMotionEffective, ui.profile.hapticsAllowed,
                 ui.profile.soundAllowed, ui.profile.minTouchTargetDp >= 56, ui.profile.fontScaleMultiplier);
-        permissionSettings.setOnClickListener(v -> startActivity(new android.content.Intent(
-                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                android.net.Uri.parse("package:" + requireContext().getPackageName()))));
+        permissionSettings.setOnClickListener(v -> startActivity(new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + requireContext().getPackageName()))));
 
         controlsPanel = root.findViewById(R.id.rw_discover_recog_controls);
         renderControls();
@@ -209,8 +198,7 @@ public final class ReworkRecognitionFragment extends Fragment {
             privacyDialog = new AlertDialog.Builder(requireContext())
                     .setTitle(ui.s(R.string.rw_discover_privacy_info_title))
                     .setMessage(ui.s(R.string.rw_discover_privacy_intro))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    .setPositiveButton(android.R.string.ok, null).show();
         });
 
         DiscoveryHost host = requireActivity() instanceof DiscoveryHost ? (DiscoveryHost) requireActivity() : null;
@@ -220,7 +208,7 @@ public final class ReworkRecognitionFragment extends Fragment {
                 generation++;
                 if (uploadDialog != null) uploadDialog.dismiss();
                 stopCamera();
-                if (labeler != null) labeler.close();
+                closeLabeler();
                 busy = false;
                 bitmap = null;
                 image.setImageDrawable(null);
@@ -233,32 +221,44 @@ public final class ReworkRecognitionFragment extends Fragment {
             }));
         }
 
-        File captureDirectory = requireContext().getNoBackupFilesDir();
+        File captureDir = requireContext().getNoBackupFilesDir();
         io.execute(() -> {
-            File[] files = captureDirectory.listFiles((dir, name) ->
-                    name.startsWith("rw_discover_capture_") && name.endsWith(".jpg"));
+            File[] files = captureDir.listFiles((dir, name) -> name.startsWith("rw_discover_capture_") && name.endsWith(".jpg"));
             if (files != null) {
-                for (File f : files) {
-                    if (f.lastModified() < System.currentTimeMillis() - 300000L) f.delete();
-                }
+                for (File f : files) if (f.lastModified() < System.currentTimeMillis() - 300000L) f.delete();
             }
         });
         return root;
     }
 
+    private boolean hasCameraHardware() {
+        PackageManager pm = requireContext().getPackageManager();
+        return pm != null && pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (permissionSettings != null && hasCameraHardware()
+                && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            permissionSettings.setVisibility(View.GONE);
+        }
+    }
+
     private void renderControls() {
         if (controlsPanel == null) return;
         controlsPanel.removeAllViews();
-
         if (cameraActive) {
             controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_capture), true, this::takePhoto));
             controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_close_camera), false, this::stopCamera));
             return;
         }
-
         if (bitmap == null) {
-            controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_camera_open), true, this::promptAndOpenCamera));
-            controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_gallery), false, this::launchGallery));
+            boolean hasCamera = hasCameraHardware();
+            if (hasCamera) {
+                controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_camera_open), true, this::promptAndOpenCamera));
+            }
+            controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_gallery), !hasCamera, this::launchGallery));
             TextView demoLink = ui.chip(ui.s(R.string.rw_discover_demo), ui.s(R.string.rw_discover_demo), false, this::demo);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2);
             dlp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -266,7 +266,6 @@ public final class ReworkRecognitionFragment extends Fragment {
             controlsPanel.addView(demoLink, dlp);
             return;
         }
-
         if (!demo && contextPlace != null) {
             controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_upload_action), true, this::upload));
             controlsPanel.addView(ui.button(ui.s(R.string.rw_discover_recognition_retry), false, this::resetToIdle));
@@ -284,7 +283,7 @@ public final class ReworkRecognitionFragment extends Fragment {
         image.setVisibility(View.GONE);
         stagePlaceholder.setVisibility(View.VISIBLE);
         resultsCard.setVisibility(View.GONE);
-        status.setText(ui.s(R.string.rw_discover_photo_choose));
+        status.setText(ui.s(hasCameraHardware() ? R.string.rw_discover_photo_choose : R.string.rw_discover_camera_missing));
         renderControls();
     }
 
@@ -293,11 +292,15 @@ public final class ReworkRecognitionFragment extends Fragment {
         pickerGeneration = generation;
         pickerAccount = account();
         gallery.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                .build());
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
     }
 
     private void promptAndOpenCamera() {
+        if (busy) return;
+        if (!hasCameraHardware()) {
+            status.setText(ui.s(R.string.rw_discover_camera_missing));
+            return;
+        }
         if (consentDialog != null) consentDialog.dismiss();
         consentDialog = new AlertDialog.Builder(requireContext())
                 .setTitle(ui.s(R.string.rw_discover_camera_consent_title))
@@ -306,25 +309,36 @@ public final class ReworkRecognitionFragment extends Fragment {
                 .setPositiveButton(ui.s(R.string.rw_discover_continue), (d, w) -> {
                     if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
                             == PackageManager.PERMISSION_GRANTED) {
+                        permissionSettings.setVisibility(View.GONE);
                         startCamera();
                     } else {
                         cameraRequestGeneration = generation;
                         permission.launch(Manifest.permission.CAMERA);
                     }
-                })
-                .show();
+                }).show();
     }
 
     private void startCamera() {
-        if (getView() == null || busy) return;
-        final int g = generation;
-        com.google.common.util.concurrent.ListenableFuture<ProcessCameraProvider> future =
-                ProcessCameraProvider.getInstance(requireContext());
+        if (getView() == null || !isResumed() || isHidden() || busy) return;
+        if (!hasCameraHardware()) {
+            status.setText(ui.s(R.string.rw_discover_camera_missing));
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            status.setText(ui.s(R.string.rw_discover_camera_denied));
+            permissionSettings.setVisibility(View.VISIBLE);
+            return;
+        }
+        final int g = generation, binding = ++cameraBindingGeneration;
+        ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(requireContext());
         future.addListener(() -> {
-            if (g != generation || getView() == null) return;
+            if (g != generation || binding != cameraBindingGeneration || getView() == null || !isResumed() || isHidden()) return;
             try {
                 camera = future.get();
-                if (!camera.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) {
+                CameraSelector selector = camera.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+                        ? CameraSelector.DEFAULT_BACK_CAMERA
+                        : camera.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) ? CameraSelector.DEFAULT_FRONT_CAMERA : null;
+                if (selector == null) {
                     status.setText(ui.s(R.string.rw_discover_camera_missing));
                     return;
                 }
@@ -332,7 +346,7 @@ public final class ReworkRecognitionFragment extends Fragment {
                 previewUseCase = new Preview.Builder().build();
                 capture = new ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build();
                 previewUseCase.setSurfaceProvider(preview.getSurfaceProvider());
-                camera.bindToLifecycle(getViewLifecycleOwner(), CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, capture);
+                camera.bindToLifecycle(getViewLifecycleOwner(), selector, previewUseCase, capture);
                 cameraActive = true;
                 stagePlaceholder.setVisibility(View.GONE);
                 image.setVisibility(View.GONE);
@@ -349,6 +363,7 @@ public final class ReworkRecognitionFragment extends Fragment {
     }
 
     private void stopCamera() {
+        cameraBindingGeneration++;
         if (camera != null) {
             if (previewUseCase != null) camera.unbind(previewUseCase);
             if (capture != null) camera.unbind(capture);
@@ -362,7 +377,7 @@ public final class ReworkRecognitionFragment extends Fragment {
     }
 
     private void takePhoto() {
-        if (capture == null || busy) {
+        if (!cameraActive || capture == null || busy) {
             status.setText(ui.s(R.string.rw_discover_camera_first));
             return;
         }
@@ -375,18 +390,11 @@ public final class ReworkRecognitionFragment extends Fragment {
                     ContextCompat.getMainExecutor(requireContext()), new ImageCapture.OnImageSavedCallback() {
                         @Override
                         public void onImageSaved(@NonNull ImageCapture.OutputFileResults r) {
-                            if (g != generation || getView() == null) {
-                                file.delete();
-                                return;
-                            }
+                            if (g != generation || getView() == null) { file.delete(); return; }
                             busy = false;
                             stopCamera();
                             load(() -> new FileInputStream(file) {
-                                @Override
-                                public void close() throws IOException {
-                                    super.close();
-                                    file.delete();
-                                }
+                                @Override public void close() throws IOException { super.close(); file.delete(); }
                             }, false);
                         }
 
@@ -409,10 +417,7 @@ public final class ReworkRecognitionFragment extends Fragment {
     }
 
     private void load(StreamSource source, boolean demoMode) {
-        if (busy) {
-            status.setText(ui.s(R.string.rw_discover_busy));
-            return;
-        }
+        if (busy) { status.setText(ui.s(R.string.rw_discover_busy)); return; }
         busy = true;
         status.setText(ui.s(R.string.rw_discover_preparing));
         final int g = generation;
@@ -421,12 +426,8 @@ public final class ReworkRecognitionFragment extends Fragment {
             try {
                 Bitmap b = LocalImageDecoder.decode(source.open());
                 dispatcher.post(() -> {
-                    if (g == generation && getView() != null) {
-                        busy = false;
-                        analyze(b, demoMode);
-                    } else {
-                        b.recycle();
-                    }
+                    if (g == generation && getView() != null) { busy = false; analyze(b, demoMode); }
+                    else b.recycle();
                 });
             } catch (IOException | RuntimeException e) {
                 dispatcher.post(() -> {
@@ -446,18 +447,12 @@ public final class ReworkRecognitionFragment extends Fragment {
         Canvas c = new Canvas(b);
         c.drawColor(ui.tokens.primaryContainer);
         Drawable drawable = ContextCompat.getDrawable(requireContext(), R.drawable.rw_discover_demo_candi);
-        if (drawable != null) {
-            drawable.setBounds(0, 0, 480, 320);
-            drawable.draw(c);
-        }
+        if (drawable != null) { drawable.setBounds(0, 0, 480, 320); drawable.draw(c); }
         analyze(b, true);
     }
 
     private void analyze(Bitmap b, boolean isDemo) {
-        if (bitmap != b) {
-            uploadKey = UUID.randomUUID().toString();
-            lastDescription = "";
-        }
+        if (bitmap != b) { uploadKey = UUID.randomUUID().toString(); lastDescription = ""; }
         bitmap = b;
         demo = isDemo;
         stagePlaceholder.setVisibility(View.GONE);
@@ -470,63 +465,64 @@ public final class ReworkRecognitionFragment extends Fragment {
         status.setText(ui.s(R.string.rw_discover_analyzing));
         emit(MascotEvent.Type.THINK);
         final int g = generation;
-        labeler = ImageLabeling.getClient(new ImageLabelerOptions.Builder().setConfidenceThreshold(0.35F).build());
-        final ImageLabeler active = labeler;
-        active.process(InputImage.fromBitmap(b, 0)).addOnSuccessListener(labels -> {
-            active.close();
-            if (g != generation || getView() == null) return;
-            busy = false;
-            List<RecognitionEvidence.Label> evidence = new ArrayList<>();
-            for (ImageLabel l : labels) evidence.add(new RecognitionEvidence.Label(l.getText(), l.getConfidence()));
-            showResultsCard(new RecognitionEvidence(evidence, contextPlace, isDemo));
-            emit(evidence.isEmpty() ? MascotEvent.Type.REASSURE : MascotEvent.Type.SUCCESS);
-        }).addOnFailureListener(error -> {
-            active.close();
-            if (g == generation && getView() != null) {
+        try {
+            closeLabeler();
+            labeler = ImageLabeling.getClient(new ImageLabelerOptions.Builder().setConfidenceThreshold(0.35F).build());
+            final ImageLabeler active = labeler;
+            active.process(InputImage.fromBitmap(b, 0)).addOnSuccessListener(labels -> {
+                active.close();
+                if (g != generation || getView() == null) return;
                 busy = false;
-                status.setText(ui.s(R.string.rw_discover_model_error));
-                emit(MascotEvent.Type.ERROR);
-            }
-        });
+                List<RecognitionEvidence.Label> evidence = new ArrayList<>();
+                for (ImageLabel l : labels) evidence.add(new RecognitionEvidence.Label(l.getText(), l.getConfidence()));
+                showResultsCard(new RecognitionEvidence(evidence, contextPlace, isDemo));
+                emit(evidence.isEmpty() ? MascotEvent.Type.REASSURE : MascotEvent.Type.SUCCESS);
+            }).addOnFailureListener(error -> {
+                active.close();
+                if (g == generation && getView() != null) {
+                    busy = false;
+                    status.setText(ui.s(R.string.rw_discover_model_error));
+                    emit(MascotEvent.Type.ERROR);
+                }
+            });
+        } catch (RuntimeException e) {
+            busy = false;
+            status.setText(ui.s(R.string.rw_discover_model_error));
+            emit(MascotEvent.Type.ERROR);
+        }
     }
 
     private void showResultsCard(RecognitionEvidence evidence) {
         resultsCard.removeAllViews();
         resultsCard.setBackground(ui.tactileCardBg());
         resultsCard.setVisibility(View.VISIBLE);
-
         if (evidence.demo) {
             TextView demoTag = ui.badge(ui.s(R.string.rw_discover_labels_demo_tag), ui.tokens.primaryContainer, ui.tokens.primary);
             LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(-2, -2);
             dLp.bottomMargin = ui.dp(6);
             resultsCard.addView(demoTag, dLp);
         }
-
         resultsCard.addView(ui.text(ui.s(R.string.rw_discover_labels_heading), 16, true));
-
         if (evidence.labels.isEmpty()) {
             resultsCard.addView(ui.text(ui.s(R.string.rw_discover_labels_empty), 14, false));
         } else {
-            java.text.NumberFormat percent = java.text.NumberFormat.getPercentInstance();
+            NumberFormat percent = NumberFormat.getPercentInstance();
             for (int i = 0; i < Math.min(4, evidence.labels.size()); i++) {
                 RecognitionEvidence.Label label = evidence.labels.get(i);
                 LinearLayout row = ui.row();
                 LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
                 rLp.topMargin = ui.dp(8);
-
                 TextView labelTv = ui.text(label.text, 14, true);
                 labelTv.setPadding(0, 0, 0, 0);
                 row.addView(labelTv, new LinearLayout.LayoutParams(0, -2, 1f));
-
-                TextView pctTv = ui.badge(percent.format(label.confidence), ui.tokens.primaryContainer, ui.tokens.primary);
-                row.addView(pctTv);
+                row.addView(ui.badge(percent.format(label.confidence), ui.tokens.primaryContainer, ui.tokens.primary));
                 resultsCard.addView(row, rLp);
 
                 ProgressBar bar = new ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal);
                 bar.setMax(100);
                 bar.setProgress(Math.round(label.confidence * 100f));
-                bar.setProgressTintList(android.content.res.ColorStateList.valueOf(ui.tokens.primary));
-                bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(ui.tokens.primaryContainer));
+                bar.setProgressTintList(ColorStateList.valueOf(ui.tokens.primary));
+                bar.setProgressBackgroundTintList(ColorStateList.valueOf(ui.tokens.primaryContainer));
                 LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(-1, ui.dp(6));
                 bLp.topMargin = ui.dp(4);
                 resultsCard.addView(bar, bLp);
@@ -542,23 +538,15 @@ public final class ReworkRecognitionFragment extends Fragment {
         if (uploadDialog != null && uploadDialog.isShowing()) return;
         DiscoveryHost host = requireActivity() instanceof DiscoveryHost ? (DiscoveryHost) requireActivity() : null;
         PlacesClient client = host == null ? null : host.placesClient();
-        if (contextPlace == null) {
-            status.setText(ui.s(R.string.rw_discover_place_first));
-            return;
-        }
-        if (bitmap == null || demo || busy) {
-            status.setText(ui.s(R.string.rw_discover_own_photo_first));
-            return;
-        }
-        if (client == null || "guest_local".equals(client.accountId())) {
-            status.setText(ui.s(R.string.rw_discover_upload_signin));
-            return;
-        }
+        if (contextPlace == null) { status.setText(ui.s(R.string.rw_discover_place_first)); return; }
+        if (bitmap == null || demo || busy) { status.setText(ui.s(R.string.rw_discover_own_photo_first)); return; }
+        if (client == null || "guest_local".equals(client.accountId())) { status.setText(ui.s(R.string.rw_discover_upload_signin)); return; }
+
         LinearLayout form = ui.column();
         form.setPadding(ui.dp(16), ui.dp(8), ui.dp(16), ui.dp(4));
         EditText alt = ui.input(ui.s(R.string.rw_discover_upload_description), true);
         alt.setText(lastDescription);
-        alt.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
+        alt.setFilters(new InputFilter[]{new InputFilter.LengthFilter(200)});
         form.addView(alt);
         CheckBox consent = new CheckBox(requireContext());
         consent.setTextColor(ui.tokens.ink);
@@ -578,19 +566,13 @@ public final class ReworkRecognitionFragment extends Fragment {
                 .create();
         uploadDialog = dialog;
         dialog.setOnShowListener(v -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
-            if (g != generation || getView() == null || !expected.equals(client.accountId())) {
-                dialog.dismiss();
-                return;
-            }
-            if (!consent.isChecked() || alt.getText().toString().trim().isEmpty() || alt.length() > 200) {
+            if (g != generation || getView() == null || !expected.equals(client.accountId())) { dialog.dismiss(); return; }
+            String description = alt.getText().toString().trim();
+            if (!consent.isChecked() || description.isEmpty() || description.length() > 200) {
                 alt.setError(ui.s(R.string.rw_discover_upload_invalid));
                 return;
             }
-            String description = alt.getText().toString();
-            if (!description.equals(lastDescription)) {
-                uploadKey = UUID.randomUUID().toString();
-                lastDescription = description;
-            }
+            if (!description.equals(lastDescription)) { uploadKey = UUID.randomUUID().toString(); lastDescription = description; }
             final String k = uploadKey;
             dialog.dismiss();
             busy = true;
@@ -625,39 +607,29 @@ public final class ReworkRecognitionFragment extends Fragment {
 
     private void emit(MascotEvent.Type type) {
         MascotEvent ev = new MascotEvent(type, 30, MascotEvent.InterruptPolicy.DROP_IF_BUSY, ui.profile.reducedMotionEffective, null);
-        if (mascotView != null) {
-            mascotView.dispatchMascotEvent(ev);
-        }
-        if (requireActivity() instanceof DiscoveryHost) {
-            ((DiscoveryHost) requireActivity()).mascot(ev);
+        if (mascotView != null) mascotView.dispatchMascotEvent(ev);
+        if (requireActivity() instanceof DiscoveryHost) ((DiscoveryHost) requireActivity()).mascot(ev);
+    }
+
+    private void closeLabeler() {
+        if (labeler != null) {
+            try { labeler.close(); } catch (RuntimeException ignored) {}
+            labeler = null;
         }
     }
 
-    @Override
-    public void onStop() {
-        stopCamera();
-        super.onStop();
-    }
+    @Override public void onPause() { stopCamera(); super.onPause(); }
 
     @Override
     public void onDestroyView() {
         generation++;
         unsubscribe.run();
-        if (uploadDialog != null) {
-            uploadDialog.dismiss();
-            uploadDialog = null;
-        }
-        if (privacyDialog != null) {
-            privacyDialog.dismiss();
-            privacyDialog = null;
-        }
-        if (consentDialog != null) {
-            consentDialog.dismiss();
-            consentDialog = null;
-        }
+        if (uploadDialog != null) { uploadDialog.dismiss(); uploadDialog = null; }
+        if (privacyDialog != null) { privacyDialog.dismiss(); privacyDialog = null; }
+        if (consentDialog != null) { consentDialog.dismiss(); consentDialog = null; }
         stopCamera();
-        if (labeler != null) labeler.close();
-        io.shutdownNow();
+        closeLabeler();
+        if (io != null) io.shutdownNow();
         mascotView = null;
         image = null;
         stagePlaceholder = null;

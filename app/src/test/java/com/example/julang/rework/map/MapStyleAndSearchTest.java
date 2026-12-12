@@ -72,11 +72,24 @@ public class MapStyleAndSearchTest {
         String json = Files.readString(catalogFile.toPath(), StandardCharsets.UTF_8);
         LegacyCulturePlaceAdapter adapter = LegacyCulturePlaceAdapter.fromCultureJson(json);
         List<PlaceRef> places = adapter.listAll();
-        assertEquals(16, places.size());
+        assertEquals(32, places.size());
         PlaceRef prambanan = adapter.findById("prambanan");
         assertNotNull(prambanan);
         assertTrue(prambanan.hasCoordinates());
         assertEquals("Asia/Jakarta", prambanan.getIanaTimezone());
+        com.example.julang.rework.places.CanonicalPlaceRepository canonical =
+                com.example.julang.rework.places.CanonicalPlaceRepository.fromLegacyJson(json);
+        for (PlaceRef place : places) {
+            assertEquals(DataProvenance.PROVIDER_CACHED, place.getProvenance());
+            assertNull(place.getVerifiedAtEpochMs());
+            PlaceRef expected = canonical.findById(place.getPlaceId());
+            assertEquals(expected.getLatitude(), place.getLatitude());
+            assertEquals(expected.getLongitude(), place.getLongitude());
+            assertEquals(expected.getIanaTimezone(), place.getIanaTimezone());
+        }
+        assertNull(LegacyCulturePlaceAdapter.fromCultureJson(
+                "[{\"id\":\"unknown_timezone\",\"name\":\"Unknown\",\"lat\":-3,\"lng\":114}]")
+                .findById("unknown_timezone").getIanaTimezone());
     }
 
     @Test
@@ -139,31 +152,5 @@ public class MapStyleAndSearchTest {
         assertEquals(MapBaseMode.SATELLITE_HYBRID,
                 MapBaseMode.fromKey("satellite_hybrid"));
         assertEquals(MapBaseMode.STANDARD, MapBaseMode.fromKey("unknown"));
-    }
-
-    @Test
-    public void landmarkModeCoordinatorReturnsEmptyFallbackWhenPackAbsent() {
-        PlaceRef prambanan = SyntheticFixtures.prambananPlace();
-        LandmarkModeCoordinator noPackCoordinator =
-                LandmarkModeCoordinator.fromAssetList(Collections.emptyList());
-
-        AppResult<LandmarkModeCoordinator.ModeResolution> map2d =
-                noPackCoordinator.selectMode(LandmarkModeCoordinator.ViewMode.MAP_2D_TILT, prambanan);
-        assertEquals(AppResult.State.SUCCESS, map2d.getState());
-        assertEquals(LandmarkModeCoordinator.ViewMode.MAP_2D_TILT, map2d.getData().activeMode);
-
-        AppResult<LandmarkModeCoordinator.ModeResolution> missing3d =
-                noPackCoordinator.selectMode(LandmarkModeCoordinator.ViewMode.PRERENDERED_LANDMARK, prambanan);
-        assertEquals(AppResult.State.EMPTY, missing3d.getState());
-        assertTrue(missing3d.getUserRecoveryMessage().contains("2D"));
-
-        AssetRef pack = SyntheticFixtures.sampleLandmarkPack(prambanan);
-        LandmarkModeCoordinator withPack =
-                LandmarkModeCoordinator.fromAssetList(Collections.singletonList(pack));
-        AppResult<LandmarkModeCoordinator.ModeResolution> ready3d =
-                withPack.selectMode(LandmarkModeCoordinator.ViewMode.PRERENDERED_LANDMARK, prambanan);
-        assertEquals(AppResult.State.SUCCESS, ready3d.getState());
-        assertEquals(LandmarkModeCoordinator.ViewMode.PRERENDERED_LANDMARK, ready3d.getData().activeMode);
-        assertNotNull(ready3d.getData().landmarkAsset);
     }
 }

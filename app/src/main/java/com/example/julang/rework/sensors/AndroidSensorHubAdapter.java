@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.os.Build;
+import android.os.SystemClock;
 
 import androidx.core.content.ContextCompat;
 
@@ -12,36 +13,27 @@ import com.example.julang.sensor.LocationTracker;
 import com.example.julang.sensor.SensorHub;
 import com.example.julang.sensor.SensorSnapshot;
 
-/**
- * Android adapter connecting baseline SensorHub into W04's foreground-only SensorDiagnosticsController.
- */
+/** Android adapter connecting SensorHub into foreground-only SensorDiagnosticsController. */
 public final class AndroidSensorHubAdapter implements SensorDiagnosticsController.SensorBackend {
 
     private final Context appContext;
     private final SensorHub sensorHub;
+    private final boolean managesLifecycle;
     private boolean listening;
 
     public AndroidSensorHubAdapter(Context context, SensorHub sensorHub) {
+        this(context, sensorHub, true);
+    }
+
+    public AndroidSensorHubAdapter(Context context, SensorHub sensorHub, boolean managesLifecycle) {
         this.appContext = context.getApplicationContext();
         this.sensorHub = sensorHub;
+        this.managesLifecycle = managesLifecycle;
     }
 
-    @Override
-    public void startForegroundListening() {
-        listening = true;
-        sensorHub.start();
-    }
-
-    @Override
-    public void stopAllListening() {
-        listening = false;
-        sensorHub.stop();
-    }
-
-    @Override
-    public boolean isListening() {
-        return listening;
-    }
+    @Override public void startForegroundListening() { listening = true; if (managesLifecycle) sensorHub.start(); }
+    @Override public void stopAllListening() { listening = false; if (managesLifecycle) sensorHub.stop(); }
+    @Override public boolean isListening() { return listening; }
 
     public SensorState.RawSensorReading toRawReading(SensorSnapshot snap) {
         SensorState.RawSensorReading r = new SensorState.RawSensorReading();
@@ -60,26 +52,29 @@ public final class AndroidSensorHubAdapter implements SensorDiagnosticsControlle
                 r.hasFix = true;
                 r.latitude = loc.getLatitude();
                 r.longitude = loc.getLongitude();
-                r.accuracyMeters = loc.hasAccuracy() ? loc.getAccuracy() : 0f;
-                r.fixTimestampEpochMs = loc.getTime() > 0 ? loc.getTime() : snap.updatedAt;
+                r.accuracyMeters = loc.hasAccuracy() ? loc.getAccuracy() : Float.NaN;
+                r.fixTimestampEpochMs = loc.getTime();
+                long fixNanos = loc.getElapsedRealtimeNanos();
+                long nowNanos = SystemClock.elapsedRealtimeNanos();
+                r.fixAgeMs = fixNanos > 0 && nowNanos >= fixNanos
+                        ? (nowNanos - fixNanos) / 1_000_000L : Long.MAX_VALUE;
                 r.hasGpsAltitude = loc.hasAltitude();
                 r.gpsAltitudeMeters = loc.hasAltitude() ? (float) loc.getAltitude() : 0f;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    r.mockOrDemo = loc.isMock();
-                } else {
-                    @SuppressWarnings("deprecation")
-                    boolean mock = loc.isFromMockProvider();
-                    r.mockOrDemo = mock;
-                }
+                r.mockOrDemo = isMockLocation(loc);
             }
-            r.compassAvailable = snap.hasCompass;
+            r.compassAvailable = snap.hasCompass && snap.compassReady;
             r.azimuthDegrees = snap.azimuth;
             r.compassAccuracyLevel = snap.compassAccuracy;
-            r.barometerAvailable = snap.hasBarometer;
+            r.barometerAvailable = snap.hasBarometerReading();
             r.pressureHpa = snap.pressureHpa;
             r.baroAltitudeMeters = snap.baroAltitude;
             r.locationError = snap.locationError == null ? "" : snap.locationError;
         }
         return r;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean isMockLocation(Location loc) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? loc.isMock() : loc.isFromMockProvider();
     }
 }

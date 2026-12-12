@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_place_first">Pilih tempat daripada Teroka dahulu jika anda ingin berkongsi foto.</string>
+    <string name="rw_discover_own_photo_first">Ambil atau pilih foto anda sendiri untuk dikongsi; imej contoh tidak boleh dimuat naik.</string>
+    <string name="rw_discover_upload_signin">Log masuk ke akaun Julang sebelum berkongsi foto.</string>
+    <string name="rw_discover_upload_description">Ceritakan kandungan foto ini (maks. 200 aksara)</string>
+    <string name="rw_discover_upload_rights">Saya pemilik foto ini, foto ini bebas daripada data peribadi orang lain, dan saya bersetuju berkongsinya di bawah lesen CC BY 4.0 atas nama akaun saya.</string>
+    <string name="rw_discover_upload_title">Kongsi foto ke tempat ini?</string>
+    <string name="rw_discover_upload_body">Metadata lokasi dibuang sebelum penghantaran. Foto akan disemak oleh moderator sebelum dipaparkan kepada umum dan boleh dipadamkan pada bila-bila masa.</string>
+    <string name="rw_discover_upload_send">Hantar foto</string>
+    <string name="rw_discover_upload_invalid">Lengkapkan keterangan foto dan tandakan pernyataan hak penggunaan.</string>
+    <string name="rw_discover_uploading">Menghantar foto…</string>
+    <string name="rw_discover_encoded_large">Foto masih terlalu besar selepas diproses. Pilih foto lain.</string>
+    <string name="rw_discover_upload_received">Foto diterima dan menunggu semakan moderator.</string>
+    <string name="rw_discover_upload_account_changed">Akaun bertukar sebelum penghantaran selesai.</string>
+    <string name="rw_discover_region_unknown">Indonesia</string>
+    <string name="rw_discover_filter_selected">Kategori aktif: %1$s</string>
+    <string name="rw_discover_explore_place">Buka butiran %1$s</string>
+    <string name="rw_discover_unavailable_action">%1$s · akan datang</string>
+    <string name="rw_discover_labels_heading">Hasil visual pada peranti</string>
+    <string name="rw_discover_labels_demo_tag">Contoh ilustrasi candi Nusantara</string>
+    <string name="rw_discover_labels_empty">Tiada ciri visual yang menonjol. Cuba foto yang lebih terang dan jelas.</string>
+    <string name="rw_discover_labels_warning">Panduan awal pada peranti—bandingkan dengan papan maklumat setempat.</string>
+    <string name="rw_discover_image_reselect">Untuk melindungi privasi anda, pilih semula foto jika mahu meneruskan analisis.</string>
+    <string name="rw_discover_illustration_alt">Ilustrasi lembah budaya Nusantara dengan candi, pura meru, pokok kelapa dan laluan batu</string>
+</resources>

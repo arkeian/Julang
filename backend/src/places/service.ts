@@ -1,15 +1,17 @@
 import { randomUUID, createHash } from "node:crypto";
 import { readFileSync, existsSync, mkdirSync, openSync, writeFileSync, fsyncSync, closeSync, renameSync, unlinkSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { AppError } from "../core/errors";
+import { ensurePrivateFile } from "../core/privateFile";
 import { sanitizePng } from "./png";
 
 export const ID = /^[a-z][a-z0-9_-]{1,63}$/;
 export function validId(value:string): string { if(!ID.test(value)) throw new AppError(400,"VALIDATION_ERROR","ID tidak valid"); return value; }
 export interface Place {
   placeId:string;sourceNamespace:string;sourceProviderId:string;displayName:string;category:string;
-  latitude:number|null;longitude:number|null;region:string|null;provenance:"PROVIDER_CACHED";
-  updatedAtEpochMs:null;verifiedAtEpochMs:null;ianaTimezone:null;description:string|null;license:null;
+  latitude:number|null;longitude:number|null;region:string|null;
+  provenance:"VERIFIED_CATALOG"|"COMMUNITY_UGC"|"PROVIDER_LIVE"|"PROVIDER_CACHED"|"MODEL_INFERENCE"|"FIXTURE";
+  updatedAtEpochMs:number|null;verifiedAtEpochMs:number|null;ianaTimezone:null;description:string|null;license:null;
 }
 export function loadLegacyCatalog(file:string): Place[] {
   const raw:unknown=JSON.parse(readFileSync(file,"utf8"));
@@ -42,6 +44,7 @@ export class PlacesService {
   constructor(places:readonly Place[],private readonly file?:string) {
     this.directory=new Map(places.map(p=>[validId(p.placeId),structuredClone(p)]));
     if(this.directory.size!==places.length) throw new Error("Duplicate directory ID");
+    if(file && existsSync(file))ensurePrivateFile(resolve(file));
     this.state=file && existsSync(file)?JSON.parse(readFileSync(file,"utf8")):empty();
     if(this.state.version!==1 || !Array.isArray(this.state.reviews) || !Array.isArray(this.state.photos) || !Array.isArray(this.state.holds)) throw new Error("Unsupported places state; migration required");
   }

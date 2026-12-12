@@ -72,7 +72,7 @@ public class OsrmRouteAndNavigationTest {
         RoutePlannerService planner = new RoutePlannerService(url -> {
             requestedUrls.add(url);
             if (url.contains("exclude=toll")) {
-                throw new IOException("HTTP 400 exclude=toll unsupported");
+                throw new IOException("HTTP 400");
             }
             return carJson;
         }, () -> SyntheticFixtures.FIXED_TIMESTAMP_MS);

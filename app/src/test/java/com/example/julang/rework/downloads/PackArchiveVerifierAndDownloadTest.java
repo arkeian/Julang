@@ -177,4 +177,79 @@ public class PackArchiveVerifierAndDownloadTest {
         assertEquals(AssetPackDownloadManager.Status.AVAILABLE, canceled.status);
         assertFalse(new File(storeRoot, manifest.packId + ".part").exists());
     }
+    @Test
+    public void rejectsUnsafePackIdAndOversizedTransfer() throws Exception {
+        AssetPackManifest manifest = loadPrimaryManifest();
+        File root = tempFolder.newFolder("bounded");
+        AssetPackDownloadManager manager = new AssetPackDownloadManager(root, (m, offset, consumer, canceled) -> {
+            byte[] block = new byte[8192];
+            while (true) consumer.onChunk(block, block.length);
+        });
+        manifest.packId = "../outside";
+        try {
+            manager.deleteInstalled(manifest, null);
+            fail("Unsafe pack ID must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertTrue(root.isDirectory());
+        }
+        manifest.packId = "safe_pack";
+        AssetPackDownloadManager.PackState result = manager.startOrResume(
+                manifest, false, true, 64L * 1024L * 1024L, null);
+        assertEquals(AssetPackDownloadManager.Status.FAILED, result.status);
+        assertTrue(new File(root, "safe_pack.part").length() <= manifest.byteSize);
+    }
+
+    @Test
+    public void recoversInterruptedActivationAndRejectsUnmarkedInstall() throws Exception {
+        AssetPackManifest manifest = loadPrimaryManifest();
+        File root = tempFolder.newFolder("recovery");
+        File target = new File(root, manifest.packId);
+        File backup = PackArchiveVerifier.backupDir(target);
+        assertTrue(backup.mkdir());
+        Files.write(new File(backup, "scene.json").toPath(), new byte[] {1});
+        AssetPackDownloadManager manager = new AssetPackDownloadManager(root, (m, o, c, x) -> {});
+        assertEquals(AssetPackDownloadManager.Status.AVAILABLE, manager.inspectInitialState(manifest).status);
+        assertTrue(new File(target, "scene.json").isFile());
+        Files.write(new File(target, ".verified-sha256").toPath(), manifest.sha256.getBytes(StandardCharsets.US_ASCII));
+        assertEquals(AssetPackDownloadManager.Status.INSTALLED, manager.inspectInitialState(manifest).status);
+        manifest.sha256 = "different-version";
+        assertEquals(AssetPackDownloadManager.Status.AVAILABLE, manager.inspectInitialState(manifest).status);
+    }
+
+    @Test
+    public void cancellationDuringExtractionPreservesPreviousPack() throws Exception {
+        AssetPackManifest manifest = loadPrimaryManifest();
+        File archive = resolveFile("assets/downloads/packs/" + manifest.fileName);
+        File root = tempFolder.newFolder("cancel_extract");
+        File target = new File(root, manifest.packId);
+        assertTrue(target.mkdir());
+        File oldScene = new File(target, "scene.json");
+        Files.write(oldScene.toPath(), "old".getBytes(StandardCharsets.UTF_8));
+        final int[] checks = {0};
+        try {
+            PackArchiveVerifier.verifyAndExtract(archive, target, manifest.sha256, manifest.byteSize,
+                    () -> ++checks[0] > 2, new Object());
+            fail("Expected cancellation");
+        } catch (PackArchiveVerifier.VerificationException e) {
+            assertEquals("CANCELED", e.code);
+        }
+        assertEquals("old", new String(Files.readAllBytes(oldScene.toPath()), StandardCharsets.UTF_8));
+        assertFalse(new File(root, manifest.packId + ".staging").exists());
+    }
+
+    @Test
+    public void cancelAtVerificationDoesNotInstall() throws Exception {
+        AssetPackManifest manifest = loadPrimaryManifest();
+        byte[] bytes = Files.readAllBytes(resolveFile("assets/downloads/packs/" + manifest.fileName).toPath());
+        File root = tempFolder.newFolder("cancel_verify");
+        AssetPackDownloadManager manager = new AssetPackDownloadManager(root,
+                (m, offset, consumer, canceled) -> consumer.onChunk(bytes, bytes.length));
+        AssetPackDownloadManager.PackState result = manager.startOrResume(
+                manifest, false, true, 64L * 1024L * 1024L, state -> {
+                    if (state.status == AssetPackDownloadManager.Status.VERIFYING) manager.cancel(manifest, null);
+                });
+        assertEquals(AssetPackDownloadManager.Status.AVAILABLE, result.status);
+        assertFalse(new File(root, manifest.packId).exists());
+    }
+
 }

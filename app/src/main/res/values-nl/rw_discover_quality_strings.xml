@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_discover_saved_missing">%1$s is niet meer beschikbaar</string>
+    <string name="rw_discover_saved_missing_body">Deze plek staat niet meer in de huidige catalogus.</string>
+    <string name="rw_discover_saved_remove_missing">%1$s verwijderen</string>
+    <string name="rw_discover_saved_error">De opgeslagen lijst kon niet worden bijgewerkt.</string>
+    <string name="rw_discover_saved_remove_named">%1$s uit opgeslagen plekken verwijderen</string>
+    <string name="rw_discover_saved_add_named">%1$s opslaan</string>
+    <string name="rw_discover_saved_busy">Lijst bijwerken…</string>
+    <string name="rw_discover_saved_version">Opslagformaat wordt niet ondersteund.</string>
+    <string name="rw_discover_saved_corrupt">De opgeslagen lijst moet worden hersteld.</string>
+    <string name="rw_discover_saved_guest">De opgeslagen lijst staat lokaal op dit apparaat.</string>
+    <string name="rw_discover_saved_private">De opgeslagen lijst is gekoppeld aan je account.</string>
+    <string name="rw_discover_saved_retry">Opnieuw proberen</string>
+    <string name="rw_discover_saved_clear">Wissen</string>
+    <string name="rw_discover_saved_added">Opgeslagen als favoriet.</string>
+    <string name="rw_discover_saved_removed">Verwijderd uit opgeslagen plekken.</string>
+    <string name="rw_discover_saved_open_recovery">Herstel de opgeslagen lijst via het tabblad Ontdekken.</string>
+    <string name="rw_discover_saved_clear_title">Opgeslagen lijst wissen?</string>
+    <string name="rw_discover_saved_clear_body">Alle plekken die op dit apparaat zijn opgeslagen worden verwijderd.</string>
+    <string name="rw_discover_saved_cleared">Opgeslagen lijst gewist.</string>
+    <string name="rw_discover_place_missing">Plek niet gevonden</string>
+    <string name="rw_discover_place_missing_body">Deze link verwijst naar een plek die nog niet beschikbaar is. Zoek via het tabblad Ontdekken.</string>
+    <string name="rw_discover_story_missing">Het verhaal van deze plek is nog niet beschikbaar.</string>
+</resources>

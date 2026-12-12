@@ -6,6 +6,7 @@ import { createApp } from "../../src/app";
 import { loadConfig } from "../../src/config/env";
 import { createStructuredLogger } from "../../src/core/logger";
 import { issueNewSession, rotateRefreshSession } from "../../src/auth/tokens";
+import { hashPassword } from "../../src/auth/password";
 
 function config() {
   return loadConfig({
@@ -100,6 +101,28 @@ describe("foundation concurrency and log privacy regressions", () => {
       assert.ok(logs.length >= 2);
       assert.doesNotMatch(serialized, /SYNTHETIC_PRIVATE_QUERY|-7\.250445|SYNTHETIC_PRIVATE_PATH/);
       assert.ok(logs.every(line => JSON.parse(line).requestId));
+    });
+  });
+
+  it("rejects an old password when recovery completes after the login loaded its user snapshot", async () => {
+    await withServer(async ({ baseUrl, bundle }) => {
+      const body = registration();
+      assert.equal((await post(baseUrl, "/api/v1/auth/register", body)).status, 201);
+      const store = bundle.authStore, user = await store.findActiveUserByEmail(body.email); assert.ok(user);
+      const newPassword = "ReplacementPassword456", newHash = await hashPassword(newPassword);
+      await store.saveRecoveryToken({ tokenHash: "login_race_reset", userId: user.userId, expiresAtEpochMs: Date.now() + 60000, usedAtEpochMs: null });
+      const find = store.findActiveUserByEmail.bind(store);
+      let resetDuringLogin = true;
+      store.findActiveUserByEmail = async email => {
+        const snapshot = structuredClone(await find(email));
+        if (resetDuringLogin) {
+          resetDuringLogin = false;
+          assert.equal(await store.confirmPasswordRecovery("login_race_reset", newHash, Date.now()), true);
+        }
+        return snapshot;
+      };
+      assert.equal((await post(baseUrl, "/api/v1/auth/login", { email: body.email, password: body.password })).status, 401);
+      assert.equal((await post(baseUrl, "/api/v1/auth/login", { email: body.email, password: newPassword })).status, 200);
     });
   });
 });

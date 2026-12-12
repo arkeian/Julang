@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_map_search_results_title">Hasil carian</string>
+    <string name="rw_map_search_loading">Mencari lokasi pada peta…</string>
+    <string name="rw_map_search_empty">Lokasi tidak ditemui. Cuba kata kunci lain.</string>
+    <string name="rw_map_search_submit_hint">Tekan butang cari untuk mencari lokasi pada peta.</string>
+    <string name="rw_map_search_offline">Carian lokasi dalam talian tidak tersedia. Memaparkan hasil setempat.</string>
+    <string name="rw_map_search_result_desc">Hasil carian lokasi daripada OpenStreetMap.</string>
+    <string name="rw_map_route_stop_count">%1$d destinasi</string>
+    <string name="rw_map_route_stop_added">Destinasi ditambah: %1$s</string>
+    <string name="rw_map_route_stop_limit">Maksimum %1$d destinasi dalam satu laluan.</string>
+    <string name="rw_map_style_cd">Pilih jenis peta</string>
+    <string name="rw_map_style_title">Jenis peta</string>
+    <string name="rw_map_style_standard">Peta standard</string>
+    <string name="rw_map_style_terrain">Bentuk muka bumi</string>
+    <string name="rw_map_style_satellite">Satelit hibrid</string>
+    <string name="rw_map_attribution_terrain">© OSM · EOX Terrain</string>
+    <string name="rw_map_attribution_satellite">© Esri · Maxar · OSM</string>
+    <string name="rw_map_theme_toggle_dark">Tema: Gelap</string>
+    <string name="rw_map_theme_toggle_light">Tema: Cerah</string>
+    <string name="rw_map_theme_switched_dark">Tema gelap diaktifkan</string>
+    <string name="rw_map_theme_switched_light">Tema cerah diaktifkan</string>
+</resources>

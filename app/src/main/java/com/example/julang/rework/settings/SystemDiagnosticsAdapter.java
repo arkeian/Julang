@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.sensors.ConnectivityMonitor;
+import com.example.julang.sensor.LocationTracker;
 
 /**
  * Real Android permission state, App Settings launcher, and sensor hardware diagnostics ([AX024], [AX027]).
@@ -58,11 +59,18 @@ public final class SystemDiagnosticsAdapter {
 
         boolean finePerm = ContextCompat.checkSelfPermission(context,
                 Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean coarsePerm = ContextCompat.checkSelfPermission(context,
+                Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean locEnabled = LocationTracker.isGpsEnabled(context);
         boolean stepPerm = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                 || ContextCompat.checkSelfPermission(context,
                 Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED;
 
-        return "GPS: " + yesNo(hasGps) + (finePerm ? " (presisi aktif)" : " (perkiraan/izin belum aktif)")
+        String locState = !locEnabled ? " (lokasi perangkat nonaktif)"
+                : (finePerm ? " (presisi aktif)"
+                : (coarsePerm ? " (perkiraan aktif)" : " (izin belum aktif)"));
+
+        return "GPS: " + yesNo(hasGps) + locState
                 + "\nKompas: " + yesNo(hasRot || (hasAccel && hasMag)) + (hasRot ? " (Rotation Vector)" : "")
                 + "\nBarometer: " + yesNo(hasBaro)
                 + "\nKamera: " + yesNo(hasCam)
@@ -81,6 +89,17 @@ public final class SystemDiagnosticsAdapter {
             return AppResult.success("Membuka setelan sistem aplikasi.");
         } catch (Exception e) {
             return AppResult.error("Tidak dapat membuka setelan sistem.", e.getMessage(), false);
+        }
+    }
+
+    public static AppResult<String> openLocationSettings(Context context) {
+        try {
+            Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return AppResult.success("Membuka setelan lokasi perangkat.");
+        } catch (Exception e) {
+            return AppResult.error("Tidak dapat membuka setelan lokasi.", e.getMessage(), false);
         }
     }
 

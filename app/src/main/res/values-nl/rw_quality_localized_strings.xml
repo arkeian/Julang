@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rw_downloads_intro">Download vooraf gerenderde 3D-scènes om ze offline te bekijken.</string>
+    <string name="rw_downloads_wifi_only">Alleen downloaden via wifi</string>
+    <string name="rw_downloads_empty">Er zijn nog geen extra pakketten beschikbaar.</string>
+    <string name="rw_downloads_state_available">Klaar om te downloaden</string>
+    <string name="rw_downloads_state_waiting_wifi">Wachten op wifi</string>
+    <string name="rw_downloads_state_downloading">Downloaden · %1$d%%</string>
+    <string name="rw_downloads_state_paused">Gepauzeerd</string>
+    <string name="rw_downloads_state_verifying">SHA-256-integriteit controleren…</string>
+    <string name="rw_downloads_state_installed">Geïnstalleerd en gecontroleerd</string>
+    <string name="rw_downloads_state_failed">Mislukt · tik op Opnieuw</string>
+    <string name="rw_downloads_state_storage">Apparaatopslag is vol</string>
+    <string name="rw_downloads_action_download">Pakket downloaden</string>
+    <string name="rw_downloads_action_pause">Pauzeren</string>
+    <string name="rw_downloads_action_resume">Hervatten</string>
+    <string name="rw_downloads_action_cancel">Annuleren</string>
+    <string name="rw_downloads_action_retry">Opnieuw</string>
+    <string name="rw_downloads_action_delete">Pakket verwijderen</string>
+    <string name="rw_downloads_meta_line">Versie %1$s · %2$s · Licentie %3$s · Bijgewerkt %4$s</string>
+    <string name="rw_downloads_confirm_title">Scènepakket downloaden?</string>
+    <string name="rw_downloads_confirm_body">Pakket \"%1$s\" is %2$s groot, wordt op het apparaat opgeslagen en met SHA-256 gecontroleerd.</string>
+    <string name="rw_downloads_confirm_yes">Download starten</string>
+    <string name="rw_downloads_confirm_no">Annuleren</string>
+    <string name="rw_downloads_delete_title">Offline pakket verwijderen?</string>
+    <string name="rw_downloads_delete_body">Pakket \"%1$s\" wordt verwijderd om opslagruimte vrij te maken.</string>
+    <string name="rw_downloads_delete_yes">Verwijderen</string>
+    <string name="rw_landmarks_zoom_toggle">Standpunt vergroten</string>
+    <string name="rw_landmarks_hotspots_heading">Verhaalpunten (tekstalternatief)</string>
+    <string name="rw_landmarks_hotspot_select">Tik op een punt in de afbeelding of kies er een uit de lijst om het verhaal te lezen.</string>
+    <string name="rw_landmarks_missing_title">3D-scène niet beschikbaar</string>
+    <string name="rw_landmarks_missing_body">Voor deze plek is nog geen 3D-pakket beschikbaar. Bekijk de kaart of 2D-details.</string>
+    <string name="rw_landmarks_low_ram_notice">Geheugenbesparende modus actief: een lagere resolutie houdt het apparaat soepel.</string>
+    <string name="rw_landmarks_fallback_2d">2D-voorbeeld aanbevolen: het apparaat heeft beperkt grafisch geheugen voor 3D-scènes.</string>
+    <string name="rw_landmarks_image_desc">%1$s, illustratieve reconstructie vanuit standpunt %2$s</string>
+</resources>

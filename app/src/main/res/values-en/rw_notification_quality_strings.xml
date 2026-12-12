@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rw_notif_channel_weather_desc">Weather or wind changes at saved destinations</string>
+    <string name="rw_notif_channel_community_desc">New replies and responses in your discussion threads</string>
+    <string name="rw_notif_channel_general_desc">Route reminders and cultural visit tips</string>
+    <string name="rw_notif_status_permission_needed">Notification permission is off · Tap to enable</string>
+    <string name="rw_notif_status_active_count">Notifications active (%1$d of 3 categories) · Tap to test</string>
+    <string name="rw_notif_permission_required_msg">Enable device notification permission to show reminders.</string>
+    <string name="rw_notif_test_title">Julang is ready to accompany your journey</string>
+    <string name="rw_notif_test_body">Destination weather, discussion replies, and route guidance notifications are active.</string>
+    <string name="rw_notif_channel_disabled">The weather notification category is disabled in Settings.</string>
+</resources>

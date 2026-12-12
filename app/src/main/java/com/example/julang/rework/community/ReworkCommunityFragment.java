@@ -192,6 +192,7 @@ public final class ReworkCommunityFragment extends Fragment
     }
 
     private static final String ARG_PLACE = "arg_place";
+    private static final String ARG_THREAD = "arg_thread";
     private static final String ARG_DRAFT_TITLE = "arg_draft_title";
     private static final String ARG_DRAFT_BODY = "arg_draft_body";
 
@@ -199,6 +200,14 @@ public final class ReworkCommunityFragment extends Fragment
         ReworkCommunityFragment f = new ReworkCommunityFragment();
         Bundle args = new Bundle();
         args.putString(ARG_PLACE, placeId);
+        f.setArguments(args);
+        return f;
+    }
+
+    public static ReworkCommunityFragment createForThread(String threadId) {
+        ReworkCommunityFragment f = new ReworkCommunityFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_THREAD, threadId);
         f.setArguments(args);
         return f;
     }
@@ -230,6 +239,11 @@ public final class ReworkCommunityFragment extends Fragment
                 });
         if (state == null && getArguments() != null) {
             placeFilter = getArguments().getString(ARG_PLACE);
+            String targetThread = getArguments().getString(ARG_THREAD);
+            if (targetThread != null && !targetThread.trim().isEmpty()) {
+                threadId = targetThread.trim();
+                screen = "detail";
+            }
             String dTitle = getArguments().getString(ARG_DRAFT_TITLE);
             String dBody = getArguments().getString(ARG_DRAFT_BODY);
             if (dTitle != null || dBody != null) {

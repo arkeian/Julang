@@ -17,47 +17,24 @@ export interface AuthenticatedRequest extends Request {
 }
 
 function extractBearer(header: string | undefined): string | null {
-  if (!header) {
-    return null;
-  }
+  if (!header) return null;
   const match = /^Bearer\s+([A-Za-z0-9._~+/=-]+)$/i.exec(header.trim());
   return match ? match[1] : null;
 }
 
 export function createRequireAuth(config: AppConfig, store: AuthStore) {
-  return async (
-    req: AuthenticatedRequest,
-    _res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  return async (req: AuthenticatedRequest, _res: Response, next: NextFunction): Promise<void> => {
     try {
       const token = extractBearer(req.header("Authorization"));
-      if (!token) {
-        next(new AppError(401, "UNAUTHORIZED", "Autentikasi diperlukan"));
-        return;
-      }
-
+      if (!token) { next(new AppError(401, "UNAUTHORIZED", "Autentikasi diperlukan")); return; }
       const claims = verifyAccessToken(config, token);
-      if (
-        (await store.isJtiRevoked(claims.jti)) ||
-        (await store.isSessionFamilyRevoked(claims.sid))
-      ) {
+      if ((await store.isJtiRevoked(claims.jti)) || (await store.isSessionFamilyRevoked(claims.sid))) {
         next(new AppError(401, "UNAUTHORIZED", "Sesi telah dicabut. Silakan masuk kembali."));
         return;
       }
-
       const user = await store.findActiveUserById(claims.sub);
-      if (!user) {
-        next(new AppError(401, "UNAUTHORIZED", "Akun tidak ditemukan atau telah dihapus"));
-        return;
-      }
-
-      req.auth = {
-        userId: user.userId,
-        role: user.role,
-        sessionId: claims.sid,
-        jti: claims.jti,
-      };
+      if (!user) { next(new AppError(401, "UNAUTHORIZED", "Akun tidak ditemukan atau telah dihapus")); return; }
+      req.auth = { userId: user.userId, role: user.role, sessionId: claims.sid, jti: claims.jti };
       next();
     } catch (err) {
       next(err);
@@ -66,50 +43,18 @@ export function createRequireAuth(config: AppConfig, store: AuthStore) {
 }
 
 export function createOptionalAuth(config: AppConfig, store: AuthStore) {
-  return async (
-    req: AuthenticatedRequest,
-    _res: Response,
-    next: NextFunction
-  ): Promise<void> => {
-    const token = extractBearer(req.header("Authorization"));
-    if (!token) {
-      next();
-      return;
-    }
-    try {
-      const claims = verifyAccessToken(config, token);
-      if (
-        !(await store.isJtiRevoked(claims.jti)) &&
-        !(await store.isSessionFamilyRevoked(claims.sid))
-      ) {
-        const user = await store.findActiveUserById(claims.sub);
-        if (user) {
-          req.auth = {
-            userId: user.userId,
-            role: user.role,
-            sessionId: claims.sid,
-            jti: claims.jti,
-          };
-        }
-      }
-      next();
-    } catch {
-      next(new AppError(401, "UNAUTHORIZED", "Token sesi tidak valid"));
-    }
+  const requireAuth = createRequireAuth(config, store);
+  return async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
+    if (req.header("Authorization") === undefined) { next(); return; }
+    await requireAuth(req, res, next);
   };
 }
 
 export function requireRoles(...allowed: UserRole[]) {
   const allowedSet = new Set<UserRole>(allowed);
   return (req: AuthenticatedRequest, _res: Response, next: NextFunction): void => {
-    if (!req.auth) {
-      next(new AppError(401, "UNAUTHORIZED", "Autentikasi diperlukan"));
-      return;
-    }
-    if (!allowedSet.has(req.auth.role)) {
-      next(new AppError(403, "FORBIDDEN", "Anda tidak memiliki izin untuk tindakan ini"));
-      return;
-    }
+    if (!req.auth) { next(new AppError(401, "UNAUTHORIZED", "Autentikasi diperlukan")); return; }
+    if (!allowedSet.has(req.auth.role)) { next(new AppError(403, "FORBIDDEN", "Anda tidak memiliki izin untuk tindakan ini")); return; }
     next();
   };
 }

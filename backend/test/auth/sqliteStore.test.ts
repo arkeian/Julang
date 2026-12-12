@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { SqliteAuthStore } from '../../src/auth/sqliteStore';
-import type { StoredUser } from '../../src/auth/store';
+import type { StoredUser } from "../../src/auth/store";
 
 const input = (name = 'sari'): Omit<StoredUser, 'userId'|'createdAtEpochMs'|'updatedAtEpochMs'|'deletedAtEpochMs'> => ({
  username:name,email:name+'@example.test',displayName:'Synthetic account',role:'MEMBER',badge:null,avatarUrl:null,bio:'',interests:[],language:'id',privacy:{profileVisibility:'PRIVATE',remoteAiConsent:false},authProvider:'PASSWORD',googleSub:null,passwordHash:'synthetic-prehashed-password',
@@ -15,6 +15,22 @@ function fixture() {
  return {directory,path:join(directory,'auth.sqlite'),cleanup:()=>rmSync(directory,{recursive:true,force:true})};
 }
 describe('durable SQLite auth repository',()=>{
+ it('invalidates all outstanding recovery tokens after a successful password reset in both adapters',async()=>{
+  const f=fixture(),durable=new SqliteAuthStore(f.path);
+  try {
+   for(const store of [new SqliteAuthStore(":memory:"),durable]) {
+    const u=await store.createUser(input('recovery_all'));
+    const other=await store.createUser(input('recovery_other'));
+    const now=Date.now();
+    for(const tokenHash of ['first_reset','second_reset'])await store.saveRecoveryToken({tokenHash,userId:u.userId,expiresAtEpochMs:now+60000,usedAtEpochMs:null});
+    await store.saveRecoveryToken({tokenHash:'other_account_reset',userId:other.userId,expiresAtEpochMs:now+60000,usedAtEpochMs:null});
+    const results=await Promise.all([store.confirmPasswordRecovery('first_reset','new_hash',now),store.confirmPasswordRecovery('second_reset','stolen_old_hash',now)]);
+    assert.deepEqual(results,[true,false]);
+    assert.equal((await store.findActiveUserById(u.userId))?.passwordHash,'new_hash');
+    assert.equal(await store.confirmPasswordRecovery('other_account_reset','other_new_hash',now),true);
+   }
+  } finally {durable.close();f.cleanup();}
+ });
  it('persists independent account/profile/session/recovery records after restart',async()=>{
   const f=fixture();let store=new SqliteAuthStore(f.path);
   try {

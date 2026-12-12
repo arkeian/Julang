@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Julang</string>
+    <string name="app_tagline">Celebrando la cultura, explorando el archipiélago</string>
+    <string name="team_name">Grupo 12</string>
+    <string name="ok">Entendido</string>
+    <string name="cancel">Cancelar</string>
+    <string name="close">Cerrar</string>
+    <string name="save">Guardar</string>
+    <string name="retry">Reintentar</string>
+    <string name="loading">Cargando…</string>
+    <string name="back">Volver</string>
+    <string name="share">Compartir</string>
+    <string name="delete">Eliminar</string>
+    <string name="settings">Ajustes</string>
+    <string name="unknown">Desconocido</string>
+    <string name="offline">Sin conexión</string>
+    <string name="online">En línea</string>
+    <string name="optional">Opcional</string>
+    <string name="splash_loading">Preparando el mapa cultural…</string>
+</resources>
