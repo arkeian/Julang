@@ -1,6 +1,23 @@
-# Julang
+# Julang: Aplikasi Peta dan Navigasi Cerdas 3D berbasis AI untuk Pengenalan Budaya Daerah dengan Integrasi Perkiraan Cuaca dan Ruang Diskusi untuk Berbagi Informasi mengenai Destinasi Sekitar
 
-**Julang: Aplikasi Peta dan Navigasi Cerdas 3D berbasis AI untuk Pengenalan Budaya Daerah dengan Integrasi Perkiraan Cuaca dan Ruang Diskusi untuk Berbagi Informasi mengenai Destinasi Sekitar**
+<p align="center">
+  <img src="assets/mascot/rig/julang_rig_master.svg" alt="Julang Mascot" width="200" />
+</p>
+
+<p align="center">
+  <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Mobile-Android%20(Java)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android Java" /></a>
+  <a href="https://m3.material.io/"><img src="https://img.shields.io/badge/UI-Material%203-6750A4?style=flat-square&logo=materialdesign&logoColor=white" alt="Material 3" /></a>
+  <a href="https://maplibre.org/"><img src="https://img.shields.io/badge/Maps%203D-MapLibre-396CB2?style=flat-square&logo=maplibre&logoColor=white" alt="MapLibre" /></a>
+  <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/Backend-Express%20%2B%20TS-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="Express + TypeScript" /></a>
+  <br />
+  <a href="https://www.sqlite.org/"><img src="https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" /></a>
+  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/AI-Google%20Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Google Gemini" /></a>
+  <a href="https://developers.google.com/ml-kit"><img src="https://img.shields.io/badge/On--Device%20ML-ML%20Kit-4285F4?style=flat-square&logo=google&logoColor=white" alt="Google ML Kit" /></a>
+  <a href="https://open-meteo.com/"><img src="https://img.shields.io/badge/Weather-Open--Meteo-F59E0B?style=flat-square" alt="Open-Meteo" /></a>
+  <a href="https://project-osrm.org/"><img src="https://img.shields.io/badge/Routing-OSRM%20(OSM)-7EBC6F?style=flat-square&logo=openstreetmap&logoColor=white" alt="OSRM OpenStreetMap" /></a>
+</p>
+
+---
 
 Proyek Final — **Kelompok 12**
 
