@@ -44,6 +44,7 @@ import com.example.julang.rework.auth.AuthSessionManager;
 import com.example.julang.rework.auth.GoogleSignInBridge;
 import com.example.julang.rework.auth.LanguagePickerFragment;
 import com.example.julang.rework.auth.OnboardingWelcomeFragment;
+import com.example.julang.rework.community.BundledCommunitySeedStore;
 import com.example.julang.rework.community.CommunityHost;
 import com.example.julang.rework.community.CommunityLocalStore;
 import com.example.julang.rework.community.CommunityPlaceLookup;
@@ -51,6 +52,7 @@ import com.example.julang.rework.community.CommunityRepository;
 import com.example.julang.rework.community.CommunitySessionBinding;
 import com.example.julang.rework.community.HttpCommunityApi;
 import com.example.julang.rework.community.ReworkCommunityFragment;
+import com.example.julang.rework.community.SeededFallbackCommunityApi;
 import com.example.julang.rework.core.contracts.AccountRef;
 import com.example.julang.rework.core.contracts.AppResult;
 import com.example.julang.rework.core.contracts.DesignTokenContract;
@@ -229,6 +231,7 @@ public class MainActivity extends AppCompatActivity implements
 
         placesClient = new HttpPlacesClient(sessionManager, endpointConfig, getResources());
         communityLocalStore = new CommunityLocalStore(this);
+        BundledCommunitySeedStore bundledSeedStore = BundledCommunitySeedStore.fromAssets(getAssets());
         communitySessionBinding = new CommunitySessionBinding(
                 sessionManager,
                 communityLocalStore,
@@ -236,7 +239,9 @@ public class MainActivity extends AppCompatActivity implements
                 () -> {});
         communityRepository = new CommunityRepository(
                 communitySessionBinding,
-                new HttpCommunityApi(endpointConfig, sessionManager),
+                new SeededFallbackCommunityApi(
+                        new HttpCommunityApi(endpointConfig, sessionManager),
+                        bundledSeedStore),
                 communityLocalStore);
         communityPlaceLookup = new CommunityPlaceLookup() {
             @Override

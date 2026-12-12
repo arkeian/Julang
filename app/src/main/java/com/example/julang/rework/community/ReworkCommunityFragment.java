@@ -955,7 +955,8 @@ public final class ReworkCommunityFragment extends Fragment
             }
 
             for (CommunityModels.Content c : r.data.items) {
-                renderContent(parent, c, true, c.parentId != null && !ids.contains(c.parentId));
+                boolean hasCommentParent = c.parentId != null && !c.parentId.equals(threadId);
+                renderContent(parent, c, true, hasCommentParent && !ids.contains(c.parentId));
             }
 
             if (r.data.nextCursor != null) {
@@ -973,7 +974,8 @@ public final class ReworkCommunityFragment extends Fragment
                 .inflate(R.layout.rw_community_comment_card, parent, false);
 
         View rail = rowView.findViewById(R.id.rw_community_reply_rail);
-        if (comment && c.parentId != null) {
+        boolean isNestedReply = comment && c.parentId != null && !c.parentId.equals(c.threadId);
+        if (isNestedReply) {
             rail.setVisibility(View.VISIBLE);
             GradientDrawable railBg = new GradientDrawable();
             railBg.setColor(ui.tokens.primary);
@@ -989,7 +991,7 @@ public final class ReworkCommunityFragment extends Fragment
             ctxTv.setVisibility(View.VISIBLE);
             ctxTv.setTextColor(ui.tokens.inkMuted);
             ctxTv.setText(R.string.rw_community_parent_unavailable);
-        } else if (comment && c.parentId != null) {
+        } else if (isNestedReply) {
             ctxTv.setVisibility(View.VISIBLE);
             ctxTv.setTextColor(ui.tokens.primary);
             ctxTv.setText(R.string.rw_community_reply_context);
