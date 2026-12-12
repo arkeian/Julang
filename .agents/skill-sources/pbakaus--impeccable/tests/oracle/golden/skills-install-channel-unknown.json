@@ -1,7 +1,0 @@
-{
-  "stdout": "",
-  "stderr": "Unknown channel: nightly. Use --channel stable or --channel beta.\n",
-  "exit": 1,
-  "signal": null,
-  "files": {}
-}
